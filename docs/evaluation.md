@@ -61,7 +61,7 @@ python -m determinagent.eval score golden/v1/pilot.yaml run.jsonl --rubric golde
 
 The workbook works like the golden-set one. Grey columns hold the case, the model output and Claude's proposal. In the yellow columns, Agree takes the proposal, and Correct takes the answers Joel enters. A blank answer keeps the proposal.
 
-**First label file.** [`golden/v1/rubric/pilot-screens.yaml`](../golden/v1/rubric/pilot-screens.yaml) holds the 33 pilot outputs from the models chosen in 0.4: 15 T1 outputs from Qwen3 14B (screen 5) and 18 T3 outputs from Qwen3 8B (screen 3). Claude proposed an answer for every check. Joel has labelled the T1 rows, and the T3 rows are still pending.
+**First label file.** [`golden/v1/rubric/pilot-screens.yaml`](../golden/v1/rubric/pilot-screens.yaml) holds the 33 pilot outputs from the models chosen in 0.4: 15 T1 outputs from Qwen3 14B (screen 5) and 18 T3 outputs from Qwen3 8B (screen 3). Claude proposed an answer for every check, and Joel has labelled all 33.
 
 **T1 rubric results (2026-11-29, expert labels).** Qwen3 14B's T1 success on the pilot falls from 85% to **70%** (14 of 20), below the 85% target. Three drafts that pass every checker fail the rubric:
 
@@ -69,7 +69,15 @@ The workbook works like the golden-set one. Grey columns hold the case, the mode
 - **P014:** "badge in" is an event at arrival, and "while on site" allows a later badge-in. "ID" is not the vocabulary's badge (facts, completeness, terms).
 - **P016:** "must not have more than 3 guests" lets three guests and a non-guest share the room. The limit covers every occupant (subject, nothing added, completeness, terms).
 
-Joel agreed with Claude's proposal on 12 of 15 rows and on 84 of 90 answers. All six changed answers were yes changed to no, and four of them were R5 (complete). So Claude, as a proposer, is too lenient on whether a statement covers every case the intent covers. Any automated judge has to be checked for the same bias.
+**T3 rubric results (2026-11-29, expert labels).** Qwen3 8B's T3 success on the pilot falls from 95% to **25%** (5 of 20: the ask case P017, plus P002, P006, P010 and P016), far below the 85% target. Of the 18 drafts that pass the Gherkin profile and criteria coverage, 14 fail the rubric:
+
+- **Boundaries (G2), 9 cases:** the feature tests one side of a limit, or a far value such as $600 for a $500 limit or 3 MB for a 5 MB one (P001, P003, P004, P009, P011, P013, P015, P019, P020).
+- **Acceptance checks not tested, 12 cases:** most often the second side of a rule, such as approval and rejection (P008), a new device (P012) or the existing booking left unchanged (P005).
+- **Scenario shape (G3), 6 cases:** a When that is a non-event (P008), timing put in a Then (P001, P011, P019), Givens that don't set up the data (P007), or Thens that state a policy without an event that tests it (P018).
+
+The model's own `covered_criteria` claims every criterion is covered in all 18. Most of those claims are false.
+
+**How Claude's proposals compared.** Joel agreed with Claude on 27 of 33 rows and on 167 of 178 answers. All 11 changed answers were yes changed to no. In T1, four of the six were R5 (complete). In T3 they were missed preconditions and Thens with no triggering event (P007, P018) and an unasserted refusal (P009). So Claude, as a proposer, is too lenient, and never too strict. Any automated judge has to be checked for the same bias.
 
 The labels are also the calibration set for any automated judge later. A judge could only propose answers, as Claude does here, and it would need to agree with Joel's labels before its proposals were trusted.
 

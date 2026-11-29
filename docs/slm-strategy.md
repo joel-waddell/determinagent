@@ -221,6 +221,8 @@ Joel ran T1 only, on Qwen3 8B and 14B, with prompt 1.4.0 (the ambiguity checklis
 
 **Rubric check (2026-11-29).** On Joel's rubric labels, Qwen3 14B's T1 success is 70%, not 85%. Three drafts that pass the checker change the rule's scope: P002, P014 and P016 ([evaluation.md](evaluation.md#rubric-checks)). The deterministic score was an upper bound, and T1 is below target again. The misses are about scope and completeness, not asking, so the next T1 prompt work should target them.
 
+On the same labels, Qwen3 8B's T3 success is 25%, not 95%. Most features test only one side of a boundary, or skip an acceptance check that its `covered_criteria` claims to cover. T3 is the larger gap. The first fixes to try are a prompt that requires a scenario on each side of every limit, and a runner check that each acceptance check has a scenario that names it.
+
 **Runner guard (after screen 5).** The binding item can only be open when the quoted words are should, ought, expected to or supposed to; otherwise the runner sends it back to be set closed. This targets 8B's five false asks. Whether 8B then drafts those cases correctly needs a run, so screen 5's numbers stay as measured.
 
 **Next.** Run T1 on batch 2 with Qwen3 14B (and 8B, for comparison) once Joel's batch 2 labels are in, for the first held-out numbers. The remaining 14B misses, period and either_or, are the items to watch there: batch 2 has "every year" (an ask case) and several stated windows (draft cases).
