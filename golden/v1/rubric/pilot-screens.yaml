@@ -9,7 +9,7 @@ labels:
   prompt_version: v1/1.4.0
   output_sha256: 54404f55ecd2b3a5
   output: An order must have at least one line item.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -18,16 +18,22 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P002
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 0a44a11b016f74b7
   output: An order must not be shipped if the balance of the customer is overdue.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'no'
@@ -37,16 +43,23 @@ labels:
     T1-R6: 'yes'
   proposal_note: Unsure on R2. Your pilot label moved the subject from order to shipment (what is sent); this output keeps
     order, as the first draft did.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'no'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'no'
+    T1-R6: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: R2/R5 (RS-17, RS-22). The overdue balance must belong to the ship-to customer. The order customer can differ from
+    the recipient. DD §§3.3, 5.1.
 - case_id: T1-P003
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 3a4cf3fcfd3db298
   output: Only a team lead may sign off a timesheet.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -56,16 +69,22 @@ labels:
     T1-R6: 'yes'
   proposal_note: 'Meaning matches. Style differs from your lesson (governed thing first: ''may be signed off only by''), but
     that''s form, not meaning.'
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P004
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 119430a3244715aa
   output: A student need not pay the registration fee.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -74,9 +93,15 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P005
   system: ollama:qwen3:14b
@@ -84,7 +109,7 @@ labels:
   output_sha256: 0116110e45c26902
   output: The monthly interest on a savings account must be computed as the balance of the savings account times the annual
     rate divided by 12.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -93,16 +118,22 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P007
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 669a2c3bf205db2b
   output: A background check must be performed when a new employee is hired.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -111,16 +142,22 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P008
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: d07456c550c826e3
   output: A contractor must not start work if the client has not signed the statement of work.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -130,16 +167,23 @@ labels:
     T1-R6: 'yes'
   proposal_note: A prohibition while unsigned means the same as 'may start only after'. RS-16 prefers the second form; meaning
     is kept.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: The unsigned-state prohibition preserves the signature prerequisite for the work. RS-08/16, SF p. 7 and Table 2 forms
+    2.2 and 3.2.
 - case_id: T1-P009
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 361140f38f9ec912
   output: A prescription for a controlled substance must have a physician's signature.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -148,16 +192,22 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P010
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 02f1202a046d8dff
   output: A refund must be approved by a manager if the refund amount exceeds $500.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -166,16 +216,22 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P011
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: a53f1f9314141b52
   output: A visitor may use the lounge.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -184,9 +240,15 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P014
   system: ollama:qwen3:14b
@@ -195,7 +257,7 @@ labels:
   output: |-
     An employee must badge in while on site.
     An employee must wear their ID while on site.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -205,16 +267,23 @@ labels:
     T1-R6: 'no'
   proposal_note: 'R3: badging in is an event at arrival, written here as a state (''while on site''). R6: ''ID'' is not in
     the vocabulary (the vocabulary has badge).'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'no'
+    T1-R4: 'yes'
+    T1-R5: 'no'
+    T1-R6: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: R3/R5 (RS-15). Read “badge in” as an arrival event. The output allows a later badge-in. R6 (RS-22). ‘ID’ can include
+    other identification. SF p. 7, DD §§3.1–3.3.
 - case_id: T1-P016
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 77ce6c357914fca9
   output: A hotel room must not have more than 3 guests.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -224,16 +293,23 @@ labels:
     T1-R6: 'yes'
   proposal_note: '''guests'' for ''people'' uses the vocabulary term; your reference counts people occupying the room. Close
     enough unless non-guests count.'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'no'
+    T1-R3: 'yes'
+    T1-R4: 'no'
+    T1-R5: 'no'
+    T1-R6: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: R2/R4/R5/R6 (RS-17/22). Three guests plus a non-guest sharing the room passes the output. ‘Guest’ needs to cover
+    every occupant. DD §§3.1–3.3, 5.1.
 - case_id: T1-P018
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: f4c30c67dec1bb18
   output: A claim must be rejected if it is filed more than a year after the incident.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -242,16 +318,22 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P019
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: a4f882200cc4a466
   output: An order must not have a shipping charge.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -260,16 +342,22 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T1-P020
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 4bd9836b92831a38
   output: A returning customer need not re-enter payment details if the customer has a payment card on file.
-  status: draft
+  status: labelled
   proposed:
     T1-R1: 'yes'
     T1-R2: 'yes'
@@ -278,9 +366,15 @@ labels:
     T1-R5: 'yes'
     T1-R6: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P001
   system: ollama:qwen3:8b

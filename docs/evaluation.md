@@ -61,7 +61,15 @@ python -m determinagent.eval score golden/v1/pilot.yaml run.jsonl --rubric golde
 
 The workbook works like the golden-set one. Grey columns hold the case, the model output and Claude's proposal. In the yellow columns, Agree takes the proposal, and Correct takes the answers Joel enters. A blank answer keeps the proposal.
 
-**First label file.** [`golden/v1/rubric/pilot-screens.yaml`](../golden/v1/rubric/pilot-screens.yaml) holds the 33 pilot outputs from the models chosen in 0.4: 15 T1 outputs from Qwen3 14B (screen 5) and 18 T3 outputs from Qwen3 8B (screen 3). Claude's proposals are filled in and Joel's labels are pending. If the proposals stand, T1 success drops from 85% to 75% (P002, the subject, and P014, the badge-in timing and the "ID" term). T3 drops from 95% to 35%: most features test only one side of a boundary, or skip an acceptance check that Joel added in labelling. That is the gap the deterministic score could not see.
+**First label file.** [`golden/v1/rubric/pilot-screens.yaml`](../golden/v1/rubric/pilot-screens.yaml) holds the 33 pilot outputs from the models chosen in 0.4: 15 T1 outputs from Qwen3 14B (screen 5) and 18 T3 outputs from Qwen3 8B (screen 3). Claude proposed an answer for every check. Joel has labelled the T1 rows, and the T3 rows are still pending.
+
+**T1 rubric results (2026-11-29, expert labels).** Qwen3 14B's T1 success on the pilot falls from 85% to **70%** (14 of 20), below the 85% target. Three drafts that pass every checker fail the rubric:
+
+- **P002:** the overdue balance must belong to the customer being shipped to. "The balance of the customer" on an order can name a different customer (subject, completeness).
+- **P014:** "badge in" is an event at arrival, and "while on site" allows a later badge-in. "ID" is not the vocabulary's badge (facts, completeness, terms).
+- **P016:** "must not have more than 3 guests" lets three guests and a non-guest share the room. The limit covers every occupant (subject, nothing added, completeness, terms).
+
+Joel agreed with Claude's proposal on 12 of 15 rows and on 84 of 90 answers. All six changed answers were yes changed to no, and four of them were R5 (complete). So Claude, as a proposer, is too lenient on whether a statement covers every case the intent covers. Any automated judge has to be checked for the same bias.
 
 The labels are also the calibration set for any automated judge later. A judge could only propose answers, as Claude does here, and it would need to agree with Joel's labels before its proposals were trusted.
 

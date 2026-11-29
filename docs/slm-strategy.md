@@ -219,6 +219,8 @@ Joel ran T1 only, on Qwen3 8B and 14B, with prompt 1.4.0 (the ambiguity checklis
 
 **Decision.** T1 goes to Qwen3 14B, and T2 and T3 stay on Qwen3 8B, subject to batch 2 held-out results. Both fit the free T4, one at a time.
 
+**Rubric check (2026-11-29).** On Joel's rubric labels, Qwen3 14B's T1 success is 70%, not 85%. Three drafts that pass the checker change the rule's scope: P002, P014 and P016 ([evaluation.md](evaluation.md#rubric-checks)). The deterministic score was an upper bound, and T1 is below target again. The misses are about scope and completeness, not asking, so the next T1 prompt work should target them.
+
 **Runner guard (after screen 5).** The binding item can only be open when the quoted words are should, ought, expected to or supposed to; otherwise the runner sends it back to be set closed. This targets 8B's five false asks. Whether 8B then drafts those cases correctly needs a run, so screen 5's numbers stay as measured.
 
 **Next.** Run T1 on batch 2 with Qwen3 14B (and 8B, for comparison) once Joel's batch 2 labels are in, for the first held-out numbers. The remaining 14B misses, period and either_or, are the items to watch there: batch 2 has "every year" (an ask case) and several stated windows (draft cases).
