@@ -39,7 +39,7 @@ The batches live in [`golden/v1/`](../golden/v1/). Every case has `id`, `task`, 
 
 T1 intents are kept as free text because they are what a business user types today. The typed request carries them in `intent.free_text`, and typed fields can be added once the 0.6 intake sprint picks a pattern. Every golden case converts to a valid v1 request (`determinagent.golden.to_request`), and a test checks this.
 
-Generated outputs are not compared word for word against a reference statement or feature. The reference shows one acceptable answer. Acceptance comes from the deterministic checkers plus a rubric built from `rs_refs` (T1) or `acceptance_checks` (T3). The rubric is defined in 0.3.
+Generated outputs are not compared word for word against a reference statement or feature. The reference shows one acceptable answer. Acceptance comes from the deterministic checkers plus a rubric built from `rs_refs` (T1) or `acceptance_checks` (T3). The rubric checks are defined in [evaluation.md](evaluation.md#rubric-checks).
 
 ## Labelling workflow
 

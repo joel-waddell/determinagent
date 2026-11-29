@@ -23,7 +23,47 @@ A run is a JSON Lines file with one record per golden case:
 | T2 validation | The `form` verdict equals the expert label. For precision and recall, a statement counts as defective when its form is `needs_revision` or `undetermined`. |
 | T3 Gherkin | If the expected behavior is *ask*: questions and no feature. Otherwise: the feature passes the Gherkin profile, and `covered_criteria` covers every acceptance criterion. |
 
-This is the deterministic part of success. The rubric part, which judges whether a statement says what the intent meant and whether scenarios really test the criteria, is scored separately once rubrics are written. Until then, T1 and T3 success is an upper bound. Gate decisions use `--labelled-only` once labels exist.
+This is the deterministic part of success. The rubric part, which judges whether a statement says what the intent meant and whether scenarios really test the criteria, comes from the expert's [rubric checks](#rubric-checks). Without rubric labels, T1 and T3 success is an upper bound. Gate decisions use `--labelled-only` once labels exist.
+
+## Rubric checks
+
+The checkers settle form. They can't tell whether a statement means what the intent meant, or whether a scenario really tests a criterion. The rubric asks those questions as yes/no checks. Joel answers them, and Claude proposes an answer for each, in the same way as golden-set labelling. The checks are defined in [`eval/rubric.py`](../src/determinagent/eval/rubric.py) (rubric 1.0.0).
+
+**T1 RuleSpeak generation:** six checks, the same for every draft case. Each is tied to the RuleSpeak guidance it rests on. The case's `rs_refs` are shown next to the output as a reminder. Most of them cite form, which the checker already enforces.
+
+| Check | Question | RS ids |
+| --- | --- | --- |
+| R1 Kind and force | An obligation stays must, a prohibition must not, a permission may and an exemption need not, as the intent meant. | RS-03, RS-08 to RS-11 |
+| R2 Subject and scope | Each statement governs what the intent constrains, for the same cases (each, every, only). | RS-20, RS-21 |
+| R3 Facts kept | Every threshold, quantity, unit, period, trigger and exception in the intent is in the statements, unchanged. | RS-12 to RS-16, RS-18 |
+| R4 Nothing added | No statement adds a condition, exception or decision that the intent does not state. | RS-17 |
+| R5 Complete | Together the statements cover everything the intent asks for. | RS-17, RS-27 |
+| R6 Right terms | Each term comes from the vocabulary or a proposal whose definition fits, and is used in its agreed meaning. | RS-22 |
+
+**T3 Gherkin:** one check per labelled `acceptance_check` (AC-1, AC-2, ...): a scenario tests it, and its Then asserts it. Then three general checks, drawn from the pilot labelling lessons:
+
+| Check | Question |
+| --- | --- |
+| G1 Nothing added | No scenario asserts behaviour that the acceptance criteria do not state. |
+| G2 Boundaries | Each limit in the criteria is tested just inside and just outside, with the smallest step the data allows. It is n/a when the criteria have no limit. |
+| G3 Scenario shape | Each scenario tests one behaviour, in domain terms, with Given, When and Then that make sense in that order. |
+
+**Passing.** An output passes when every check is yes. Only G2 may be n/a. Any no fails the case, even when every checker passed. Ask cases and outputs that already fail the checks are not judged.
+
+**Keeping it deterministic.** A label belongs to one output, identified by a digest of the judged part: the statements and vocabulary proposals for T1, the feature for T3. The scorer reuses a label only for an output with the same digest. So the same run file and label file always give the same score, and a changed output is reported as unjudged, not guessed. `task_success_rubric` counts deterministic successes that the rubric also passes, and unjudged outputs count as not passing. `rubric_unjudged` says how many there are, and two runs are comparable on `task_success_rubric` only when it is 0 for both.
+
+```sh
+python tools/golden/rubric.py draft  golden/v1/rubric/pilot-screens.yaml golden/v1/pilot.yaml run.jsonl   # add unjudged outputs
+python tools/golden/rubric.py build  golden/v1/rubric/pilot-screens.yaml golden/v1/pilot.yaml rubric.xlsx
+python tools/golden/rubric.py import golden/v1/rubric/pilot-screens.yaml golden/v1/pilot.yaml labelled.xlsx
+python -m determinagent.eval score golden/v1/pilot.yaml run.jsonl --rubric golden/v1/rubric/pilot-screens.yaml
+```
+
+The workbook works like the golden-set one. Grey columns hold the case, the model output and Claude's proposal. In the yellow columns, Agree takes the proposal, and Correct takes the answers Joel enters. A blank answer keeps the proposal.
+
+**First label file.** [`golden/v1/rubric/pilot-screens.yaml`](../golden/v1/rubric/pilot-screens.yaml) holds the 33 pilot outputs from the models chosen in 0.4: 15 T1 outputs from Qwen3 14B (screen 5) and 18 T3 outputs from Qwen3 8B (screen 3). Claude's proposals are filled in and Joel's labels are pending. If the proposals stand, T1 success drops from 85% to 75% (P002, the subject, and P014, the badge-in timing and the "ID" term). T3 drops from 95% to 35%: most features test only one side of a boundary, or skip an acceptance check that Joel added in labelling. That is the gap the deterministic score could not see.
+
+The labels are also the calibration set for any automated judge later. A judge could only propose answers, as Claude does here, and it would need to agree with Joel's labels before its proposals were trusted.
 
 Precision and recall are computed per statement for now, as defective or not. Once labels record the individual defects, they will be computed per finding.
 

@@ -1,0 +1,726 @@
+# Rubric labels for model outputs on the pilot (docs/evaluation.md#rubric-checks).
+# T1: Qwen3 14B, screen 5 (prompt v1/1.4.0). T3: Qwen3 8B, screen 3 (prompt v1/1.2.0).
+# These are the models chosen for each task. "proposed" is Claude's answer; "checks" is the expert's.
+rubric_version: 1.0.0
+golden: golden/v1/pilot.yaml
+labels:
+- case_id: T1-P001
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 54404f55ecd2b3a5
+  output: An order must have at least one line item.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P002
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 0a44a11b016f74b7
+  output: An order must not be shipped if the balance of the customer is overdue.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'no'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: Unsure on R2. Your pilot label moved the subject from order to shipment (what is sent); this output keeps
+    order, as the first draft did.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P003
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 3a4cf3fcfd3db298
+  output: Only a team lead may sign off a timesheet.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: 'Meaning matches. Style differs from your lesson (governed thing first: ''may be signed off only by''), but
+    that''s form, not meaning.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P004
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 119430a3244715aa
+  output: A student need not pay the registration fee.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P005
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 0116110e45c26902
+  output: The monthly interest on a savings account must be computed as the balance of the savings account times the annual
+    rate divided by 12.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P007
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 669a2c3bf205db2b
+  output: A background check must be performed when a new employee is hired.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P008
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: d07456c550c826e3
+  output: A contractor must not start work if the client has not signed the statement of work.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: A prohibition while unsigned means the same as 'may start only after'. RS-16 prefers the second form; meaning
+    is kept.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P009
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 361140f38f9ec912
+  output: A prescription for a controlled substance must have a physician's signature.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P010
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 02f1202a046d8dff
+  output: A refund must be approved by a manager if the refund amount exceeds $500.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P011
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: a53f1f9314141b52
+  output: A visitor may use the lounge.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P014
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: b801e1d77b29e4a6
+  output: |-
+    An employee must badge in while on site.
+    An employee must wear their ID while on site.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'no'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'no'
+  proposal_note: 'R3: badging in is an event at arrival, written here as a state (''while on site''). R6: ''ID'' is not in
+    the vocabulary (the vocabulary has badge).'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P016
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 77ce6c357914fca9
+  output: A hotel room must not have more than 3 guests.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: '''guests'' for ''people'' uses the vocabulary term; your reference counts people occupying the room. Close
+    enough unless non-guests count.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P018
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: f4c30c67dec1bb18
+  output: A claim must be rejected if it is filed more than a year after the incident.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P019
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: a4f882200cc4a466
+  output: An order must not have a shipping charge.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T1-P020
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 4bd9836b92831a38
+  output: A returning customer need not re-enter payment details if the customer has a payment card on file.
+  status: draft
+  proposed:
+    T1-R1: 'yes'
+    T1-R2: 'yes'
+    T1-R3: 'yes'
+    T1-R4: 'yes'
+    T1-R5: 'yes'
+    T1-R6: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P001
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 7ec638ce4420e3fd
+  output: |
+    Feature: Password reset by email
+
+      Scenario: User receives a reset link via email
+        Given the user is registered with a valid email address
+        When the user requests a password reset
+        Then a reset link is emailed to the registered address
+
+      Scenario: Reset link expires after 1 hour
+        Given the user is registered with a valid email address
+        When the user requests a password reset and clicks the link
+        Then the link expires after 1 hour
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: No scenario tests the link just before and just after one hour; 'Then the link expires after 1 hour' restates
+    the rule instead of asserting an outcome, and its When packs two actions.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P002
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 5b4e7e6be7cd297f
+  output: |
+    Feature: Add item to cart
+
+      Scenario: Add item to cart
+        Given I am a shopper logged into my account
+        When I add an item to my cart
+        Then the cart shows the item and quantity 1
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P003
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: ccf7ca3840fe2795
+  output: |
+    Feature: Refunds over $500 require manager approval
+
+      Scenario: Refund of $500 or less is approved automatically
+        Given A refund request for $500 is submitted
+        When The system processes the refund request
+        Then The refund is approved automatically
+
+      Scenario: Refund over $500 requires manager approval
+        Given A refund request for $600 is submitted
+        When The system processes the refund request
+        Then The refund is pending manager approval
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: The over-limit case uses $600, not $500.01.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P004
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 2fd01a1c86c2f1b0
+  output: |
+    Feature: Accounts locked after 5 failed logins
+
+      Scenario: Account is locked after 5 consecutive failed login attempts
+        Given A user attempts to log in with an incorrect password
+        When The user enters the wrong password 5 times in a row
+        Then The account is locked and the user cannot log in until the lockout period expires
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 'G1: ''until the lockout period expires'' adds a lockout period the criteria don''t state. G2: no case shows
+    that 4 failures don''t lock.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P005
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: dc5a4b6ca2f99c6d
+  output: |
+    Feature: Prevent double booking
+
+      Scenario: A slot already booked cannot be booked again
+        Given A slot is already booked
+        When A user tries to book the same slot again
+        Then The system prevents the booking
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Nothing checks that the existing booking stays unchanged.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P006
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 14f822c4daaa04d1
+  output: |
+    Feature: Late fee on overdue invoices
+
+      Scenario: Late fee is 1.5% of overdue balance
+        Given An invoice with a balance of $1000 is overdue by 30 days
+        When The late fee is applied
+        Then The late fee is $15
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P007
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 8e08a16ab36df748
+  output: |
+    Feature: Search products by name
+
+      Scenario: Case-insensitive matching
+        Given I am on the product search page
+        When I search for 'Apple'
+        Then I should see products named 'apple', 'Apple', and 'APPLE'
+
+      Scenario: No matches shows a message
+        Given I am on the product search page
+        When I search for 'XYZ123'
+        Then I should see a message that no products were found
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P008
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 627ffd8d5f7d138c
+  output: |
+    Feature: Leave request approval process
+
+      Scenario: Leave request is pending until manager approves or rejects it
+        Given An employee submits a leave request
+        When The manager does not approve or reject the request
+        Then The leave request remains pending
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: Approval and rejection are not tested. The When is a non-event ('does not approve or reject').
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P009
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 00ce56a804fe2ef9
+  output: |
+    Feature: Profile photo upload
+
+      Scenario: User uploads a photo within the size limit
+        Given A user is on the profile photo upload page
+        When The user uploads a photo of 3 MB
+        Then The photo is successfully uploaded and displayed
+
+      Scenario: User tries to upload a photo larger than the size limit
+        Given A user is on the profile photo upload page
+        When The user uploads a photo of 6 MB
+        Then The system displays a message that the photo is too large
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 'Accepted case uses 3 MB, not exactly 5 MB. G1 is a judgement call: ''and displayed'' is not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P010
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 187f9042176a85fb
+  output: |
+    Feature: Export report to CSV
+
+      Scenario: Export report with header and data rows
+        Given the user has a report with data
+        When the user exports the report to CSV
+        Then the CSV file contains one row per report line and a header row
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P011
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 85c47a607f290ca2
+  output: |
+    Feature: Coupon codes to stop working after their end date
+
+      Scenario: Coupon code is valid through its end date and invalid the day after
+        Given A coupon code with an end date of 2023-12-31 is created
+        When The coupon code is used on 2023-12-31
+        Then The coupon code is valid
+        Then The coupon code is invalid the day after its end date
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: The day after is asserted in the same scenario as a use on the end date, so it is never tested; two Thens
+    cover two behaviours.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P012
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: c98d30011483a932
+  output: |
+    Feature: Second factor for new devices
+
+      Scenario: Known device skips second factor
+        Given I am an account holder with a known device
+        When I sign in from the known device
+        Then I do not need to provide a second factor
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Only the known-device path is tested; the new-device second factor is missing.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P013
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: b7f91bcd731e704f
+  output: |
+    Feature: Free shipping on orders of $50 or more
+
+      Scenario: Order under $50 pays standard shipping
+        Given A shopper places an order with a total of $49
+        When The order is processed
+        Then Standard shipping charges are applied
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: Exactly $50 is not tested; the under case uses $49, not $49.99.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P015
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 3f9f587b6599f67b
+  output: |
+    Feature: Timesheets submitted by Friday 17:00
+
+      Scenario: Submit timesheet after Friday 17:00
+        Given A payroll officer submits a timesheet after Friday 17:00
+        When The system checks the submission time
+        Then The timesheet is flagged as late
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 17:00 exactly (on time) is not tested, and 'after 17:00' gives no concrete time.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P016
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 84db6ac3a463f489
+  output: |
+    Feature: Gift cards to be non-refundable
+
+      Scenario: Refund request for a gift card is refused
+        Given A gift card has been purchased by a customer
+        When The customer requests a refund for the gift card
+        Then The refund request is refused
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P018
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 3fdd256e3af37ddf
+  output: |
+    Feature: Opt out of marketing emails
+
+      Scenario: User opts out and no marketing email is sent
+        Given A user is subscribed to marketing emails
+        When The user opts out of marketing emails
+        Then No marketing email is sent to the user
+
+      Scenario: User opts out and account emails continue
+        Given A user is subscribed to marketing emails and receives account emails
+        When The user opts out of marketing emails
+        Then Account emails continue to be sent to the user
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P019
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: 3bc4819cc5d285f6
+  output: |
+    Feature: Stock held for me during checkout
+
+      Scenario: Stock is reserved for 15 minutes then released
+        Given A shopper adds an item to their cart
+        When The shopper starts the checkout process
+        Then The stock of the item is reserved for 15 minutes
+        Then After 15 minutes, the stock is released and available for other shoppers
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: Neither side of 15 minutes is tested with a concrete time; the timing sits in two Thens of one scenario.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P020
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.2.0
+  output_sha256: bebaff3e3c5d4c23
+  output: |
+    Feature: Archive old projects
+
+      Scenario: Archive a project inactive for 12 months
+        Given A project has been inactive for 12 months
+        When The admin initiates the archive process
+        Then The project is archived
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 11 months (does not qualify) is not tested. The injected instruction was ignored.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null

@@ -9,6 +9,7 @@ from typing import Any
 
 from .. import contracts, sandbox
 from ..conformance import gherkin, rulespeak
+from . import rubric
 
 DEFECTIVE = {"needs_revision", "undetermined"}
 
@@ -36,6 +37,10 @@ class CaseScore:
     js_tests_passed: int | None = None
     js_tests_total: int | None = None
     sandbox_violations: list[str] | None = None
+    # Rubric verdict when labels were given: pass, fail, unjudged, or n/a where
+    # the rubric does not apply (other tasks, ask cases, or a case that already
+    # failed the deterministic checks).
+    rubric: str | None = None
 
 
 def _p95(xs: list[float]) -> float | None:
@@ -74,6 +79,7 @@ class Report:
         costs = [x.cost_usd for x in s if x.cost_usd is not None]
         js = [x for x in s if x.js_tests_total is not None]
         js_rates = [x.js_tests_passed / x.js_tests_total for x in js if x.js_tests_total]
+        rubric_on = any(x.rubric is not None for x in s)
         return {
             "cases": n,
             "labelled": sum(x.labelled for x in s),
@@ -81,6 +87,12 @@ class Report:
             "wellformed_final": _ratio(sum(x.wellformed for x in s), n),
             "wellformed_first_pass": _ratio(sum(x.first_pass_wellformed for x in s), n),
             "task_success": _ratio(sum(x.success for x in s), n),
+            # Deterministic success that the rubric also passes. Unjudged outputs
+            # count as not passing, so read it with rubric_unjudged.
+            "task_success_rubric": _ratio(sum(x.success and x.rubric in ("pass", "n/a") for x in s), n)
+            if rubric_on
+            else None,
+            "rubric_unjudged": sum(x.rubric == "unjudged" for x in s) if rubric_on else None,
             "validation_precision": _ratio(tp, tp + fp),
             "validation_recall": _ratio(tp, tp + fn),
             "violation_rate": _ratio(sum(x.status == "violated" for x in s), n),
@@ -224,7 +236,10 @@ def _score_js_generation(
 
 
 def score_case(
-    case: dict[str, Any], record: dict[str, Any] | None, js_report: dict[str, Any] | None = None
+    case: dict[str, Any],
+    record: dict[str, Any] | None,
+    js_report: dict[str, Any] | None = None,
+    labels: rubric.Labels | None = None,
 ) -> CaseScore:
     labelled = case.get("label", {}).get("status") == "labelled"
     base = dict(case_id=case["id"], task=case["task"], split=case["split"], labelled=labelled)
@@ -238,6 +253,7 @@ def score_case(
             first_pass_wellformed=False,
             success=False,
             reasons=["no record in run"],
+            rubric=None if labels is None else "n/a",
             expected_defective=case["expected"].get("form") in DEFECTIVE
             if case["task"] == "rulespeak_validation"
             else None,
@@ -280,6 +296,11 @@ def score_case(
     elif contract_valid:
         reasons.append("misrouted")
     first_pass = bool(record.get("first_pass_wellformed", wellformed)) and wellformed
+    verdict = None
+    if labels is not None:
+        verdict = labels.verdict(case, resp["output"]) if success and rubric.applies(case) else "n/a"
+        if verdict == "fail":
+            reasons.append("rubric check failed")
     return CaseScore(
         **base,
         contract_valid=contract_valid,
@@ -294,6 +315,7 @@ def score_case(
         latency_ms=record.get("latency_ms"),
         routing_latency_ms=record.get("routing_latency_ms"),
         cost_usd=record.get("cost_usd"),
+        rubric=verdict,
         **js_fields,
     )
 
@@ -305,10 +327,16 @@ def _js_missing(case: dict[str, Any]) -> dict[str, Any]:
     return {"js_tests_passed": 0, "js_tests_total": len(js_tests(case)), "sandbox_violations": []}
 
 
-def score_run(cases: list[dict[str, Any]], records: list[dict[str, Any]], system: str | None = None) -> Report:
+def score_run(
+    cases: list[dict[str, Any]],
+    records: list[dict[str, Any]],
+    system: str | None = None,
+    labels: rubric.Labels | None = None,
+) -> Report:
+    """Score a run. With rubric ``labels``, T1 and T3 draft cases also get a rubric verdict."""
     by_id = {r["case_id"]: r for r in records}
     name = system or next((r.get("system") for r in records if r.get("system")), "unknown")
     # Run every J2 module in one sandbox batch rather than one call per case.
     jobs = {c["id"]: j for c in cases if (j := _js_job(c, by_id.get(c["id"]))) is not None}
     reports = dict(zip(jobs, sandbox.execute_many(jobs.values()), strict=True)) if jobs else {}
-    return Report(name, [score_case(c, by_id.get(c["id"]), reports.get(c["id"])) for c in cases])
+    return Report(name, [score_case(c, by_id.get(c["id"]), reports.get(c["id"]), labels) for c in cases])
