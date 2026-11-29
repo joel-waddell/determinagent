@@ -140,5 +140,13 @@ def test_cli_score_takes_rubric_labels(tmp_path, oracle, capsys):
     run.write_text("".join(json.dumps(r) + "\n" for r in oracle), encoding="utf-8")
     assert eval_main(["score", str(PILOT), str(run), "--rubric", str(LABELS)]) == 0
     m = json.loads(capsys.readouterr().out)["metrics"]
-    # The committed labels judge model outputs, not the references, so every reference is unjudged.
-    assert m["rubric_unjudged"] == sum(rubric.applies(c) for c in CASES)
+    # The committed labels judge model outputs. A reference is judged only where a model wrote it word for word.
+    labels = rubric.load([LABELS])
+    judged = {
+        r["case_id"]
+        for r in oracle
+        if rubric.applies(BY_ID[r["case_id"]])
+        and (r["case_id"], rubric.digest(BY_ID[r["case_id"]]["task"], r["response"]["output"])) in labels.by_key
+    }
+    assert judged  # e.g. T1-P004, where Qwen3 14B wrote the reference statement
+    assert m["rubric_unjudged"] == sum(rubric.applies(c) for c in CASES) - len(judged)
