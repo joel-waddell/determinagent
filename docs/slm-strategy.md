@@ -430,7 +430,7 @@ Joel ran T3 on Qwen3 8B with prompt 1.4.0, now with the three checks from PR 33 
 **Next.**
 
 1. **Joel labels the screen 9 workbooks**: `golden-set/rubric-v1-screen9-pilot-labelling.xlsx` and `rubric-v1-screen9-batch2-labelling.xlsx`, 3 rows each.
-2. **Merge PR 34 and run the 14B half of screen 9.** The notebook would rerun 8B too; set `MODELS = ["qwen3:14b"]` to skip it.
+2. **Merge PR 34 and run the 14B half of screen 9.** The notebook is set to 14B only (`screen-9-14b`).
 
 ## LLM baseline
 
