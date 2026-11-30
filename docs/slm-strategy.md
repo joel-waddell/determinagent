@@ -443,7 +443,7 @@ Joel ran the same settings on Qwen3 14B. The run is in the project files as `gol
 
 8B's column has Joel's labels except for its 6 new screen 9 outputs; 14B's is all proposed.
 
-**Where 14B is better.** Its features are cleaner when it produces one. On the proposed labels, 14B passes 11 cases that 8B fails, mostly through the faults Joel has flagged most often: boundaries to the second (B2-023, B2-024), no added messages or confirmations (B2-030, B2-031), the action in the When (B2-023), no unsupported totals (B2-005) and the requirement read correctly (P020, the inactivity wording). Of its 52 drafts, 38 pass.
+**Where 14B is better.** Its features are cleaner when it produces one. On the proposed labels, 14B passes 11 cases that 8B fails, mostly through the faults Joel has flagged most often: boundaries to the second (B2-023, B2-024), no added outcomes (B2-030, B2-031), the action in the When (B2-023), no unsupported totals (B2-005) and the requirement read correctly (P020, the inactivity wording). Of its 52 drafts, 38 pass.
 
 **Where 14B is worse.** It fails the deterministic gate more often:
 
@@ -452,7 +452,7 @@ Joel ran the same settings on Qwen3 14B. The run is in the project files as `gol
 - **1 ask case drafted:** B2-035. Both models still draft B2-037 and B2-038.
 - **Latency:** p95 is about 70 seconds, against about 45 for 8B, and 30% of first answers fail the checks.
 
-8B passes 6 cases that 14B fails; 3 of those are 14B's violations or timeout.
+8B passes 6 cases that 14B fails: B2-012 is a 14B violation, P007, P012 and P018 miss a criterion or a setup, and P001 and P013 are marked unsure.
 
 **Reading.** On the proposed labels, 14B is 3 points ahead overall: worse on the pilot because 3 of its 20 pilot cases never resolve, and better on batch 2 (75%), including held-out (69% against 62%). Neither model reaches 85%. 14B's lead comes from feature quality, and its losses from reliability, so the two problems need different fixes. If Joel's labels confirm the batch 2 lead, 14B with more retries (or a longer timeout) is the stronger T3 candidate. The unsure rows can move the pilot by up to 4 cases either way.
 
