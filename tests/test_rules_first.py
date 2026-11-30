@@ -73,10 +73,16 @@ def test_import_round_trip(tmp_path):
     for row in q.iter_rows(min_row=2):
         if row[0].value in rf._ask_ids():
             row[6].value = "B"  # ignored: ask-case questions stay unanswered
+    for row in ws.iter_rows(min_row=2):
+        if row[0].value == "T3-B2-037":
+            row[7].value = "Drop"
+    ps = wb["Prose spot-check"]
+    rejected = (ps["A2"].value, ps["B2"].value)
+    ps["E2"], ps["F2"] = "No", "says more"
     wb.save(out)
 
     counts = rf.import_labels(out, rules)
-    assert counts["Correct"] == 1 and counts["Drop"] == 1 and counts["answered"] == 1
+    assert counts["Correct"] == 1 and counts["Drop"] == 2 and counts["answered"] == 1
     data = yaml.safe_load(rules.read_text(encoding="utf-8"))
     cases = {c["id"]: c for c in data["cases"]}
     st = next(s for s in cases[first_case]["statements"] if s["id"] == first_rule)
@@ -85,3 +91,8 @@ def test_import_round_trip(tmp_path):
     for cid in rf._ask_ids():
         assert all("answer" not in q for q in cases[cid]["open_questions"])
     assert rules.read_text(encoding="utf-8").startswith("# Governing rules")
+    b037 = cases["T3-B2-037"]
+    assert b037["proposed_behavior"] == "ask" and b037["statements"] == [] and b037["tag"] is None
+    st = next(s for s in cases[rejected[0]]["statements"] if s["id"] == rejected[1])
+    assert st["prose_status"] == "to write" and st["prose_check"]["same_content"] == "No"
+    assert counts["prose_rejected"] == 1

@@ -339,7 +339,7 @@ def import_labels(xlsx_path: Path, rules_path: Path = RULES, labeller: str = "bu
     data = load_rules(rules_path)
     cases = {c["id"]: c for c in data["cases"]}
     asks = _ask_ids()
-    counts = {"Agree": 0, "Correct": 0, "Drop": 0, "answered": 0, "added": 0, "labelled": 0}
+    counts = {"Agree": 0, "Correct": 0, "Drop": 0, "answered": 0, "added": 0, "labelled": 0, "prose_rejected": 0}
 
     def rows(name):
         ws = wb[name]
@@ -365,6 +365,11 @@ def import_labels(xlsx_path: Path, rules_path: Path = RULES, labeller: str = "bu
         if ans in ("A", "B", "Other"):
             c["tag"] = "adds information"
             counts["answered"] += 1
+    prose_checks: dict[tuple[str, str], tuple[str, str | None]] = {}
+    for r in rows("Prose spot-check"):
+        v = (r["same content?"] or "").strip()
+        if v:
+            prose_checks[(r["case"], r["rule"])] = (v, r["comment"])
     for r in rows("Cases"):
         c = cases[r["case"]]
         if r["comment"]:
@@ -402,6 +407,17 @@ def import_labels(xlsx_path: Path, rules_path: Path = RULES, labeller: str = "bu
                 st["prose_status"] = "to write"
             kept.append(st)
         c["statements"] = kept
+        for st in kept:
+            pc = prose_checks.get((c["id"], st["id"]))
+            if pc:
+                st["prose_check"] = {"same_content": pc[0]} | ({"comment": pc[1]} if pc[1] else {})
+                if pc[0] == "No":
+                    st["prose_status"] = "to write"
+                    counts["prose_rejected"] += 1
+        if drafted and not kept:
+            # Every drafted rule was dropped: the owner has validated the case as an ask.
+            c["proposed_behavior"] = "ask"
+            c["tag"] = None
         if drafted and all((c["id"], sid) in verdicts for sid in drafted):
             c["label"] = {"status": "labelled", "labeller": labeller}
             counts["labelled"] += 1
