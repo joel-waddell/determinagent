@@ -35,6 +35,7 @@ from .. import contracts, prompts, sandbox
 from ..conformance import gherkin, rulespeak
 from ..golden import to_request
 from ..models import Adapter, ModelError
+from . import scenario_checks
 from .baselines import TS, _route
 
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
@@ -342,6 +343,7 @@ def _problems(task: str, reply: dict[str, Any], request: dict[str, Any]) -> list
             bad = sorted({i for sc in reply["scenarios"] for i in sc["criteria"] if not 0 <= i < n})
             if bad:
                 out.append(f"criteria numbers {bad} do not exist; the criteria are numbered 0 to {n - 1}")
+            out += scenario_checks.problems(reply, pay["requirement"])
     elif task == "js_generation":
         code, qs = reply["code"].strip(), reply["questions"]
         if not code and not qs:

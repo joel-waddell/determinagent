@@ -274,6 +274,23 @@ The rubric columns use Claude's proposed answers in [`golden/v1/rubric/batch2-sc
    - T2: add worked examples of `undetermined`, and add the multi-sentence guard.
    - T1: add the period and `except` items to the ambiguity checklist.
 
+## T3 prompt 1.3.0 and scenario checks (after the rubric)
+
+The rubric labels showed that T3's 95% was mostly form. The runner now checks the scenario faults it can see, and the prompt asks for what it can't check. Both are in place for the next T3 run.
+
+- **Prompt 1.3.0.** Every limit is tested on both sides at the smallest step the data allows. The examples use phrases that are in neither the pilot nor batch 2: 30 kg and 30.01 kg, 9:59 and 10:01 minutes, 14:00 and 14:01, the 2nd and the 3rd wrong PIN. Each criterion's other path gets its own scenario (allowed and refused, approved and rejected), and a refusal also asserts what stays unchanged. Givens set up the data and the elapsed time, the When is one event that happens, and the Then asserts only the outcome.
+- **Runner scenario checks** ([`eval/scenario_checks.py`](../src/determinagent/eval/scenario_checks.py)). These run as retry feedback, like the Gherkin profile:
+  - Each limit in the capability or criteria must be tested by at least two scenarios or Examples rows, with different values of the same kind. Kinds are money, clock time, duration, size, weight, count and date, and a duration or date limit can be tested with clock times.
+  - A When must hold exactly one action and must not describe an absence.
+  - A Then must not state elapsed time.
+  - When a scenario tests the limit value itself, another value must sit next to it, one unit or the finest decimal away. This catches 25 kg tested against a 20 kg limit, or 600 against 500. The distance check covers plain numbers only, because times and dates mix units.
+- **What it catches.** The checks were replayed on Qwen3 8B's features:
+  - **Screen 3 (pilot, Joel's rubric labels):** 9 of 14 rubric failures are flagged, and no rubric pass is flagged. The misses skip a path (P005, P012, P018), have Givens that don't set up the data (P007), or test 3 MB for a 5 MB limit (P009), where no scenario tests the limit itself.
+  - **Screen 6 (batch 2, Claude's proposed rubric answers):** 6 of 12 are flagged. One proposed pass is flagged: B2-030, whose Whens both read "enter ... and submit the form". The rubric did not count that as two actions, and the runner does. The misses include B2-019 ("five weeks' rent" is spelled out, so no number is found), B2-022 (a 14-day trial with no limit word), and B2-023 (both sides tested in clock times, which the distance check skips).
+- **Every reference passes.** All 56 T3 reference features in the pilot and batch 2 pass, except P004. Its reference tested only the 5th failure, the same one-sided gap that Joel's rubric label marked in the model's P004. The reference now also tests that a 4th failure does not lock the account. Joel reviews that golden change in the PR.
+
+**Next:** screen 7, T3 only, on Qwen3 8B with prompt 1.3.0 over the pilot and batch 2, scored with `--rubric`. This answers item 3 of screen 6's next steps for T3. Outputs whose wording is new are reported as unjudged and go to Joel through `tools/golden/rubric.py`.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.
