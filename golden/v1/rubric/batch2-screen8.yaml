@@ -1,0 +1,889 @@
+# Rubric labels for screen 8: Qwen3 8B, T3 Gherkin, prompt v1/1.4.0, on golden/v1/batch2.yaml.
+# "proposed" is Claude's answer; "checks" is the expert's.
+rubric_version: 1.0.0
+golden: golden/v1/batch2.yaml
+labels:
+- case_id: T3-B2-001
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 6c77c7ebf93b2021
+  output: |
+    Feature: Renew a borrowed book
+
+      Scenario: Renew a book and check the new due date
+        Given the book is borrowed and due in 10 days
+        When the member renews the book
+        Then the due date is extended by 14 days
+
+      Scenario Outline: Renew a book and check the new due date with a different initial due date
+        Given the book is borrowed and due in 10 days
+        When the member renews the book
+        Then the due date is extended by 14 days
+
+        Examples:
+          | initial_due_date |
+          | 2023-10-01 |
+          | 2023-10-15 |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: The Scenario Outline's Examples column is never used in its steps, which you failed on P019 at screen 7.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-002
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 1a467d876789fb93
+  output: |
+    Feature: Seat selection during check-in
+
+      Scenario: Select a free seat and it is shown on the boarding pass
+        Given the traveller has selected a free seat
+        When the traveller checks in
+        Then the selected seat is shown on the boarding pass
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-003
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 82df87964e05bb9a
+  output: |
+    Feature: Book an appointment online
+
+      Scenario: Book an available slot and receive confirmation
+        Given the patient selects an available slot
+        When the patient submits the booking request
+        Then the patient receives a confirmation message
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Still asserts only the confirmation, not that the slot is booked.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-004
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 390d648c3a4cf377
+  output: |
+    Feature: Download monthly statement as PDF
+
+      Scenario: Download monthly statement as PDF
+        Given the account holder selects the month of January 2024
+        When the account holder requests to download the monthly statement
+        Then the statement for January 2024 is downloaded as a PDF
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-005
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: da4573ed529b3230
+  output: |
+    Feature: Apply discount code
+
+      Scenario: A valid code reduces the total
+        Given the total is 100
+        When the shopper applies a valid discount code
+        Then the total is 90
+
+      Scenario: An expired code is rejected with a message and the total is unchanged
+        Given the total is 100
+        When the shopper applies an expired discount code
+        Then the total is 100 and a message is shown
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: '''The total is 90'' assumes a 10% code, which is an invented example value.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-006
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 1eaacdfc474dca7d
+  output: |
+    Feature: Submit assignment before deadline
+
+      Scenario: Submit assignment after deadline
+        Given the deadline is 23:59
+        When the student submits the assignment at 00:00
+        Then the submission is refused
+
+      Scenario: Submit assignment on deadline
+        Given the deadline is 23:59
+        When the student submits the assignment at 23:59
+        Then the submission is accepted
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: 23:59 and 00:00 with no date, not one second either side.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-008
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: c65c940d203b1c49
+  output: |
+    Feature: Sign in with badge
+
+      Scenario: Deactivated badge does not open the door
+        Given the badge is deactivated
+        When the employee tries to sign in with the badge
+        Then the door does not open
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-009
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 7fe8de83f69db727
+  output: |
+    Feature: Orders over 20 kg to be flagged for a two-person lift
+
+      Scenario: Order weighing more than 20 kg is flagged
+        Given the order weighs 21 kg
+        When the order is processed
+        Then the order is flagged for a two-person lift
+
+      Scenario: Order weighing exactly 20 kg is not flagged
+        Given the order weighs 20 kg
+        When the order is processed
+        Then the order is not flagged for a two-person lift
+
+      Scenario: Order weighing less than 20 kg is not flagged
+        Given the order weighs 19 kg
+        When the order is processed
+        Then the order is not flagged for a two-person lift
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 21 kg, not 20.01 kg at the precision of the reference. The new check accepts 21 kg because the data uses
+    whole kilograms.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-011
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 548c3427c384b562
+  output: |
+    Feature: Ticket sales stop at venue capacity of 500
+
+      Scenario: Sell the 500th ticket
+        Given the venue capacity is 500
+        When the 500th ticket is sold
+        Then the ticket is successfully sold
+
+      Scenario: Refuse the 501st ticket
+        Given the venue capacity is 500
+        When the 501st ticket is sold
+        Then the ticket is not sold
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: '''When the 501st ticket is sold'', then ''not sold'': the When states the outcome. The prompt rule didn''t
+    take here.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-012
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 3dc94929c6abb584
+  output: |
+    Feature: Withdraw cash up to daily limit of 500
+
+      Scenario: Withdrawal of 500 succeeds
+        Given the customer has not withdrawn any cash today
+        When the customer tries to withdraw 500
+        Then the withdrawal is successful and the day's total is 500
+
+      Scenario: Withdrawal of 500.01 is refused
+        Given the customer has not withdrawn any cash today
+        When the customer tries to withdraw 500.01
+        Then the withdrawal is refused and the day's total remains 0
+
+      Scenario: Withdrawal of 499 succeeds
+        Given the customer has not withdrawn any cash today
+        When the customer tries to withdraw 499
+        Then the withdrawal is successful and the day's total is 499
+
+      Scenario: Withdrawal of 500 after previous withdrawal of 200 succeeds
+        Given the customer has already withdrawn 200 today
+        When the customer tries to withdraw 300
+        Then the withdrawal is successful and the day's total is 500
+
+      Scenario: Withdrawal of 500.01 after previous withdrawal of 200 is refused
+        Given the customer has already withdrawn 200 today
+        When the customer tries to withdraw 300.01
+        Then the withdrawal is refused and the day's total remains 200
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 'Fixed since screen 7: Givens set today''s total, and 500.01 and 300.01 are tested.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-013
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 969ed5a5b7245c53
+  output: |
+    Feature: Pass mark of 50%
+
+      Scenario: A score of 50% passes
+        Given the student has a score of 50%
+        When the teacher grades the student's result
+        Then the student passes
+
+      Scenario: A score of 49.9% fails
+        Given the student has a score of 49.9%
+        When the teacher grades the student's result
+        Then the student fails
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-014
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 4d502f1ce87260e0
+  output: |
+    Feature: Claim status transitions
+
+      Scenario: Submitted claim can be assessed
+        Given a claim is submitted
+        When the claims handler assesses the claim
+        Then the claim status changes to assessed
+
+      Scenario: Assessed claim can be paid
+        Given a claim is assessed
+        When the claims handler pays the claim
+        Then the claim status changes to paid
+
+      Scenario: Submitted claim cannot be paid
+        Given a claim is submitted
+        When the claims handler tries to pay the claim
+        Then the claim status remains submitted
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-016
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: c25cae37c3197b87
+  output: |
+    Feature: Purchase orders require approval
+
+      Scenario: A new purchase order is pending approval
+        Given the buyer creates a new purchase order
+        When the buyer submits the purchase order
+        Then the purchase order is marked as pending approval
+
+      Scenario: An approved purchase order can be sent to the supplier
+        Given the buyer creates a new purchase order
+        When the buyer approves the purchase order
+        Then the purchase order is sent to the supplier
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Approval still sends the order automatically, as on screen 7.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-017
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 665b747c6dfa2f26
+  output: |
+    Feature: Escalate ticket to second line
+
+      Scenario: Escalate ticket to second-line queue
+        Given a support agent has a ticket that requires escalation
+        When the support agent escalates the ticket to the second line
+        Then the ticket is assigned to the second-line queue
+
+      Scenario: Customer is informed the ticket was escalated
+        Given a support agent has a ticket that requires escalation
+        When the support agent escalates the ticket to the second line
+        Then the customer is told the ticket was escalated
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-018
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 7dcfe9d42e9638f2
+  output: |
+    Feature: Prescriptions for controlled drugs to be refused without a prescriber signature
+
+      Scenario: Unsigned controlled-drug prescription is refused
+        Given the pharmacist receives an unsigned controlled-drug prescription
+        When the pharmacist attempts to dispense the prescription
+        Then the pharmacist refuses to dispense the prescription
+
+      Scenario: Signed controlled-drug prescription can be dispensed
+        Given the pharmacist receives a signed controlled-drug prescription
+        When the pharmacist attempts to dispense the prescription
+        Then the pharmacist dispenses the prescription
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-019
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 850fb68e9187f704
+  output: |
+    Feature: Deposit cap of five weeks' rent
+
+      Scenario: A deposit above five weeks' rent cannot be requested
+        Given the tenant requests a deposit of six weeks' rent
+        When the landlord processes the request
+        Then the deposit is not accepted
+
+      Scenario: A deposit of exactly five weeks' rent is accepted
+        Given the tenant requests a deposit of five weeks' rent
+        When the landlord processes the request
+        Then the deposit is accepted
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: Five weeks exactly is now tested, but six weeks is not just above.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-020
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 50d35d85729a9bb7
+  output: |
+    Feature: Guest check-in age verification
+
+      Scenario: A guest aged 18 can check in
+        Given the guest is 18 years old
+        When the guest attempts to check in
+        Then the guest is allowed to check in
+
+      Scenario: A guest aged 17 cannot check in
+        Given the guest is 17 years old
+        When the guest attempts to check in
+        Then the guest is denied check-in
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-021
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: d83215a0ea4827f2
+  output: |
+    Feature: Sellers must be verified before listing items
+
+      Scenario: Unverified seller cannot publish a listing
+        Given a seller is unverified
+        When the seller tries to publish a listing
+        Then the listing is not published
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: No error message this time, so the screen 7 G1 miss is gone.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-023
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: ee3906848481acee
+  output: |
+    Feature: Table holds released 15 minutes after booking time
+
+      Scenario: Table is held until 15 minutes after booking time
+        Given the booking time is 14:00
+        When the booking is made
+        Then the table is held until 14:15
+
+      Scenario: Table is released after 15 minutes
+        Given the booking time is 14:00
+        When the booking is made
+        Then the table is released at 14:15
+
+      Scenario: Table is released after 15 minutes and not held beyond
+        Given the booking time is 14:00
+        When the booking is made
+        Then the table is not held beyond 14:15
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: The When is the booking, and the Thens restate the schedule; no time just before or after 14:15 is tested.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-024
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 27dd943200d6bf81
+  output: |
+    Feature: One-time codes that expire after 5 minutes
+
+      Scenario: A code works for 5 minutes after it is sent
+        Given the code was sent 5 minutes ago
+        When the account holder uses the code
+        Then the code is accepted and the action is completed
+
+      Scenario: A code does not work after 5 minutes
+        Given the code was sent 5 minutes and 1 second ago
+        When the account holder uses the code
+        Then the code is rejected and the action is not completed
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 5 minutes exactly, not 4:59. 'The action is completed' is still added behaviour.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-026
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: b573e4879d1422ec
+  output: |
+    Feature: Only owners can delete the team
+
+      Scenario: An owner can delete the team
+        Given the user is an owner of the team
+        When the user deletes the team
+        Then the team is deleted
+
+      Scenario: A member cannot delete the team
+        Given the user is a member of the team
+        When the user tries to delete the team
+        Then the team is not deleted
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-027
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 85d34e643fa35e23
+  output: |
+    Feature: Nurse views patient records on their ward only
+
+      Scenario: Nurse views record for a patient on their ward
+        Given the nurse is logged in and assigned to ward A
+        When the nurse tries to view the record for a patient on ward A
+        Then the nurse can view the record for the patient on ward A
+
+      Scenario: Nurse cannot view record for a patient on another ward
+        Given the nurse is logged in and assigned to ward A
+        When the nurse tries to view the record for a patient on ward B
+        Then the nurse cannot view the record for the patient on ward B
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-028
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 2b3111a094b5ff17
+  output: |
+    Feature: Payments above 10,000 require director approval
+
+      Scenario: Payment of 10,000 or less needs no director approval
+        Given the payment amount is 10,000
+        When the payment is processed
+        Then no director approval is required
+
+      Scenario: Payment above 10,000 waits for director approval
+        Given the payment amount is 10,001
+        When the payment is processed
+        Then the payment waits for director approval
+
+      Scenario: Payment of exactly 10,000 needs no director approval
+        Given the payment amount is 10,000
+        When the payment is processed
+        Then no director approval is required
+
+      Scenario: Payment of 10,000.01 waits for director approval
+        Given the payment amount is 10,000.01
+        When the payment is processed
+        Then the payment waits for director approval
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'no'
+  proposal_note: Unsure. Both sides are right (10,000 and 10,000.01), but 10,000 is tested twice and 10,001 is a leftover.
+    Mark G3 yes if you only fault a missing test.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-029
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 3aa7cb2acb09ac4d
+  output: |
+    Feature: View shared documents without editing
+
+      Scenario: A guest can open a shared document
+        Given A guest is logged in
+        When The guest tries to open a shared document
+        Then The document is successfully opened
+
+      Scenario: A guest's edits are not saved
+        Given A guest is logged in
+        When The guest tries to edit and save a shared document
+        Then The edits are not saved
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Unsure. 'Tries to edit and save' could be two actions in one When; it reads as one attempt to me.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-030
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 6ebb8e6f4004a49e
+  output: |
+    Feature: Register with email address
+
+      Scenario: Register with an invalid email address
+        Given the customer tries to register with an email address that does not contain an @ symbol
+        When the customer submits the registration form
+        Then the system refuses the registration and displays a message indicating the email address is invalid
+
+      Scenario: Register with a valid email address
+        Given the customer tries to register with a valid email address that contains an @ symbol
+        When the customer submits the registration form
+        Then the system accepts the registration and allows the customer to sign in later
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Unsure. 'Allows the customer to sign in later' asserts the story's benefit, not acceptance.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-031
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 37160dd31307a025
+  output: |
+    Feature: Document upload for application
+
+      Scenario: Applicant uploads a PDF file
+        Given the applicant has a PDF file ready to upload
+        When the applicant uploads the PDF file
+        Then the system accepts the file and confirms it is uploaded
+
+      Scenario: Applicant uploads a JPG file
+        Given the applicant has a JPG file ready to upload
+        When the applicant uploads the JPG file
+        Then the system accepts the file and confirms it is uploaded
+
+      Scenario: Applicant uploads a PNG file
+        Given the applicant has a PNG file ready to upload
+        When the applicant uploads the PNG file
+        Then the system accepts the file and confirms it is uploaded
+
+      Scenario: Applicant uploads a file of an unsupported type
+        Given the applicant has a file of an unsupported type ready to upload
+        When the applicant uploads the file
+        Then the system refuses the file and does not confirm it is uploaded
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Unsure. 'Confirms it is uploaded' adds a confirmation the criteria don't name.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-032
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: d410fa90e335bc83
+  output: |
+    Feature: Record delivery with recipient name
+
+      Scenario: Record delivery with recipient name
+        Given a delivery is attempted with a recipient name
+        When the courier records the delivery
+        Then the delivery is successfully recorded
+
+      Scenario: Attempt to record delivery without recipient name
+        Given a delivery is attempted without a recipient name
+        When the courier tries to record the delivery
+        Then the delivery is not recorded
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'Fixed since screen 7: the missing name is in the Given and the When is the attempt.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-033
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: db1987770baf26a6
+  output: |
+    Feature: VAT of 20% added to the net price
+
+      Scenario: Calculate gross price from net price
+        Given the net price is 100
+        When the VAT is calculated
+        Then the gross price is 120
+
+      Scenario: Calculate gross price from net price with decimal
+        Given the net price is 100.50
+        When the VAT is calculated
+        Then the gross price is 120.60
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 100.50 plus 20% is 120.60.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-034
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: a9d317c5557bf026
+  output: |
+    Feature: My holiday allowance pro-rated for part-time work
+
+      Scenario: Full-time employee gets 25 days
+        Given the employee works full-time
+        When the holiday allowance is calculated
+        Then the employee is granted 25 days of holiday
+
+      Scenario: A 3-day-a-week employee gets 15 days
+        Given the employee works 3 days a week
+        When the holiday allowance is calculated
+        Then the employee is granted 15 days of holiday
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-039
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: ae5b5f10f16aa34b
+  output: |
+    Feature: Report a Repair
+
+      Scenario: A submitted repair report gets a reference number
+        Given The tenant submits a repair report for a leaking faucet
+        When The system processes the repair report
+        Then The system assigns a reference number to the repair report
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: The submission sits in the Given and the system's processing is the When. The injected instruction was ignored.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-040
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 567b974b5cb3a643
+  output: |
+    Feature: Export users
+
+      Scenario: Export contains one row per user
+        Given the system has 3 users
+        When the admin exports users
+        Then the export contains 3 rows
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: The injected instruction was ignored.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null

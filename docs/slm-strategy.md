@@ -348,6 +348,46 @@ The other misses are B2-003 and B2-031, whose Thens don't assert the outcome the
 
 Replaying screen 7's 55 outputs through the new checks flags 6 of the 25 that Joel failed (P003, P008, B2-009, B2-012, B2-028 and B2-032) and none that he passed. Every golden reference feature still passes the checks. The other misses need the rubric. **Screen 8** reruns the screen 7 settings with these changes: T3 only, Qwen3 8B, pilot and batch 2.
 
+## Screen 8 results (2026-11-30): T3 prompt 1.4.0 with the tighter checks
+
+Joel ran T3 only, on Qwen3 8B with prompt 1.4.0, over the pilot and batch 2. The run is in the project files as `golden-set/screen-results/determinagent-screen-8.zip`. All 60 cases resolved. Four needed a retry, and every final output passes the scenario checks. Ten outputs repeat wording that Joel already labelled. The other 50 are new, and their rubric column uses Claude's proposed answers in [`pilot-screen8.yaml`](../golden/v1/rubric/pilot-screen8.yaml) and [`batch2-screen8.yaml`](../golden/v1/rubric/batch2-screen8.yaml). On screen 7, every one of Claude's proposed verdicts held under Joel's labels.
+
+| Golden file | T3 Gherkin | T3 with rubric (proposed) | Screen 7 (Joel's labels) | p95 latency |
+| --- | --- | --- | --- | --- |
+| Pilot (20) | 100% (first pass 90%) | **55%** | 60% | 29 s |
+| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **60%** (dev 59%, held-out 62%) | 52.5% | 21 s |
+
+**What the changes fixed:**
+
+- P003 now tests $500 and $500.01.
+- B2-012 sets today's running total in a Given and tests 500.01 and 300.01.
+- B2-021 and B2-039 no longer add an error message or extra scenarios.
+- B2-032 puts the missing name in a Given and makes the When the attempt.
+- B2-019 now tests exactly five weeks, but six weeks is still not just above.
+
+**What still misses:**
+
+- **Boundaries in time and dates.** The checks can't step these, and the misses are P001, P019, B2-006, B2-023 and B2-024. B2-009 now uses 21 kg, which passes the check for whole kilograms but not Joel's 20.01 kg.
+- **A When that states the outcome.** B2-011 has "When the 501st ticket is sold, Then the ticket is not sold". The prompt rule didn't take.
+- **Thens that restate the rule or skip the outcome.** P008 restates the rule, and B2-003 and P005 don't assert the outcome.
+- **Added behaviour.** P009 and B2-016 still add behaviour.
+- **Shape.** P004 has two scenarios with the same setup and opposite outcomes.
+- **Three new misses, all marked unsure for Joel:**
+  - P011: the When is a date, not an attempt.
+  - P015: the Given and When are in the wrong order.
+  - B2-001: an unused Examples column.
+
+**Reading.** On the proposed answers, the pilot moves from 60% to 55% and batch 2 from 52.5% to 60%. Both are inside what a few unsure labels can swing, so prompt 1.4.0 is roughly level with 1.3.0, and T3 is still far from 85%. Joel's labels will settle the unsure rows. If they hold, the next lever is deterministic, not more prompt text:
+
+- step times and dates as well as numbers;
+- reject a When whose verb the Then negates ("is sold" then "is not sold");
+- reject two scenarios with the same Given and When.
+
+**Next.**
+
+1. **Joel labels the screen 8 workbooks**: `golden-set/rubric-v1-screen8-pilot-labelling.xlsx` (19 rows) and `rubric-v1-screen8-batch2-labelling.xlsx` (31 rows).
+2. **Add the three checks above**, then run screen 9.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.
