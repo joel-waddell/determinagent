@@ -143,6 +143,24 @@ def _instances(sc: dict[str, Any]) -> list[str]:
     return out
 
 
+# Families whose values are plain numbers in one unit, so a step to the limit can be measured.
+_STEPPED = {"money", "count", "size", "weight", "distance", "percent"}
+
+
+def _number(fam: str, text: str) -> float | None:
+    """The first quantity of ``fam`` in ``text``, as a number."""
+    for f, v in _family(text):
+        if f == fam and (m := re.search(_NUM, v)):
+            return float(m.group(0).replace(",", ""))
+    return None
+
+
+def _step(limit: float, values: set[float]) -> float:
+    """The smallest step the data allows: one unit for whole numbers, else the finest decimal used."""
+    places = [len(repr(x).split(".")[1].rstrip("0")) if x != int(x) else 0 for x in {limit, *values}]
+    return 10.0 ** -max(places) if max(places) else 1.0
+
+
 def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
     """Retry feedback for a Gherkin reply's scenarios. Empty when the scenarios pass."""
     out: list[str] = []
@@ -163,6 +181,24 @@ def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
             out.append(
                 f"the requirement sets a limit ({words!r}): test it on both sides, in separate scenarios or "
                 f"Examples rows, with {what}"
+            )
+            continue
+        # Both sides are tested. When a scenario tests the limit value itself, check that another
+        # value sits next to it, not far from it (25 kg for a 20 kg limit, 600 for 500). Only for plain
+        # numbers in one unit; times and dates mix units.
+        limit = _number(fam, words)
+        if limit is None or fam not in _STEPPED:
+            continue
+        values = {n for vs in per for v in vs if (n := _number(fam, v)) is not None}
+        if limit not in values:
+            # The scenarios don't test the limit value itself (a daily total reached by adding two
+            # amounts, say), so the distance to it can't be read off the steps.
+            continue
+        step = _step(limit, values)
+        if not any(0 < abs(v - limit) <= step + 1e-9 for v in values):
+            out.append(
+                f"the requirement sets a limit ({words!r}), but no scenario tests a value next to it; add one "
+                f"just across the limit, {step:g} away (the smallest step the data allows), not a distant value"
             )
     for sc in scenarios:
         name = " ".join(sc["name"].split())

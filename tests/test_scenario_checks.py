@@ -142,3 +142,17 @@ def test_review_cases_are_not_flagged():
         )
     )
     assert scenario_checks.problems(actor, {"capability": "to view reports", "acceptance_criteria": []}) == []
+
+
+def test_a_distant_outside_value_is_reported():
+    req = BY_ID["T3-B2-009"]["input"]["requirement"]  # orders over 20 kg are flagged
+    far = _reply(
+        ("At", [("Given", "an order of 20 kg"), ("When", "it is packed"), ("Then", "it is not flagged")], NO_EX),
+        ("Over", [("Given", "an order of 25 kg"), ("When", "it is packed"), ("Then", "it is flagged")], NO_EX),
+    )
+    assert "no scenario tests a value next to it" in scenario_checks.problems(far, req)[0]
+    near = _reply(
+        ("At", [("Given", "an order of 20 kg"), ("When", "it is packed"), ("Then", "it is not flagged")], NO_EX),
+        ("Over", [("Given", "an order of 21 kg"), ("When", "it is packed"), ("Then", "it is flagged")], NO_EX),
+    )
+    assert scenario_checks.problems(near, req) == []
