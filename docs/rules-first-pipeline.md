@@ -64,7 +64,7 @@ The rules must come from the requirement, never from the golden case's reference
 
 1. **Blind drafting.** A script exports each T3 case's requirement only (role, capability, benefit and criteria; no `expected` block). Claude drafts the governing rules from that export, in a session that does not open the golden files. Each statement must pass the RuleSpeak checker.
 2. **One rule of content.** A rule may state only what the requirement says or what its words entail. Where a rule needs a decision the requirement doesn't make, such as whether the limit is inclusive, the draft marks it as an open question instead of choosing. That is T1's ask behaviour.
-3. **Joel validates** in a workbook that shows the requirement and the drafted rules, but not the reference feature or acceptance checks. He can Agree, Correct or Drop each statement, and answer each open question as the business owner would. Every answer is recorded as *added information* on that case.
+3. **Joel validates** in a workbook that shows the requirement and the drafted rules, but not the reference feature or acceptance checks. He can Agree, Correct or Drop each statement, and answer each open question as the business owner would. Every answer is recorded as *added information* on that case. On the 5 ask cases, the open questions stay unanswered: the scorer still expects an ask there, so answering them would penalise arms C and D. A clarified copy of an ask case, if wanted, is scored separately with its own expected outcome.
 4. **The prose control (arm D)** is written from the validated rules: one plain sentence per statement, with no RuleSpeak keyword or template. Joel spot-checks a sample for equal content.
 5. **Freeze.** The rules and the prose for all 60 cases, held-out included, are frozen and committed before any arm runs.
 6. **Prompts are tuned on dev cases only.** Prompts 1.6.0-rules and 1.6.0-prose differ from 1.5.0 only in how the extra input is introduced, and they are written before the run, not after.
@@ -79,11 +79,13 @@ Joel labels the outputs without knowing the arm. The workbook shuffles the arms'
 
 With 60 paired cases, the test can detect a gain of about 15 points, not 5. "Significantly" is therefore read as follows:
 
+The rows are checked in order, and the first that applies decides.
+
 | Outcome | Condition | What happens next |
 | --- | --- | --- |
-| **Supported** | C beats B by 10 points or more, the exact McNemar test gives p < 0.05, the held-out cases move the same way, and C reaches 75% | Run R2 (arm E) and the confirmation batch |
-| **Information, not structure** | C beats A, but C − D is under 5 points | Put the effort into intake and expectation rules; drop the pipeline for T3 quality and keep it only if the product case stands alone |
 | **Not supported** | C − B is under 5 points | Stop: no R2, no confirmation batch. Record the result |
+| **Information, not structure** | C − D is under 5 points | Put the effort into intake and expectation rules; drop the pipeline for T3 quality and keep it only if the product case stands alone |
+| **Supported** | C beats B by 10 points or more, the exact McNemar test gives p < 0.05, C beats D by 5 points or more, the held-out cases move the same way, and C reaches 75% | Run R2 (arm E) and the confirmation batch |
 | **Unclear** | Anything else | Confirmation batch before any decision |
 
 The held-out split here is only 13 batch 2 cases, and the dev cases have been mined for four rounds of checks. The 11 dev cases that the expectation rules were built from favour arm B. So R1 is exploratory, and a positive result is confirmed on fresh cases (step 0.9.4) before the program changes.
