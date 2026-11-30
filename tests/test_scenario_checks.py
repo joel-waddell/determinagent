@@ -108,3 +108,37 @@ def test_runner_feeds_the_checks_back():
     rec = run_case(case, fake)
     assert rec["attempts"] == 2 and rec["response"]["status"] == "resolved"
     assert "test it on both sides" in fake.calls[1]["messages"][-1]["content"]
+
+
+def test_review_cases_are_not_flagged():
+    # A fixed amount is not a limit: "for" makes a limit only of a period.
+    assert (
+        scenario_checks.limits({"capability": "to pay", "acceptance_criteria": ["a receipt for $10 is emailed"]}) == []
+    )
+    # Ordinals count: the 4th and 5th failure test a limit of 5 failed logins.
+    req = BY_ID["T3-P004"]["input"]["requirement"]
+    ordinals = _reply(
+        *[
+            (
+                n,
+                [
+                    ("Given", f"the user's {v} consecutive login attempt has failed"),
+                    ("When", "a wrong password is entered"),
+                ]
+                + [("Then", t)],
+                NO_EX,
+            )
+            for n, v, t in (("Fourth", "3rd", "the account is not locked"), ("Fifth", "4th", "the account is locked"))
+        ]
+    )
+    assert scenario_checks.problems(ordinals, req) == []
+    # A negation that qualifies the actor is not an absence.
+    actor = _reply(
+        (
+            "No permission",
+            [("Given", "a report"), ("When", "a user who does not have permission opens the report")]
+            + [("Then", "access is refused")],
+            NO_EX,
+        )
+    )
+    assert scenario_checks.problems(actor, {"capability": "to view reports", "acceptance_criteria": []}) == []

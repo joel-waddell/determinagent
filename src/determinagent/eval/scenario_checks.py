@@ -36,7 +36,8 @@ _QUANTITY = [
     ("count", re.compile(r"\baged \d+\b|\b\d+\s?years? old\b", re.I)),
     ("percent", re.compile(rf"{_NUM}\s?%")),
     *[(fam, re.compile(rf"\b{_NUM}\s?{unit}", re.I)) for fam, unit in _UNITS.items()],
-    ("ordinal", re.compile(r"\b\d+(?:st|nd|rd|th)\b", re.I)),
+    # An ordinal is a count: the 4th failure tests a limit of 5 failures.
+    ("count", re.compile(r"\b\d+(?:st|nd|rd|th)\b", re.I)),
     (
         "date",
         re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\s(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*", re.I),
@@ -47,7 +48,19 @@ _QUANTITY = [
 # clock times (19:14:59, 19:15:01), a deadline with dates or times.
 _TESTED_BY = {"duration": {"duration", "clock"}, "date": {"date", "clock"}}
 
-# Words that make a quantity a limit: something changes on one side of it.
+# Words that make a quantity a limit: something changes on one side of it. A
+# comparator counts only when it governs the quantity: just before it ("over
+# $500", "by Friday 17:00") or just after it ("$50 or more", "15 minutes after").
+_BEFORE = re.compile(
+    r"\b(?:up to|over|under|above|below|more than|less than|fewer than|at least|at most|no more than|"
+    r"after|before|by|within|until|through|exceed(?:s|ing)?|aged|capacity of|limit of|longer than|"
+    r"older than|younger than)\b(?:\W+\w+){0,3}?\W*$",
+    re.I,
+)
+_AFTER = re.compile(r"^\s*(?:or (?:more|less|fewer|over|under|above|below)\b)", re.I)
+# "for" makes a limit only of a period: "reserved for 15 minutes", not "a receipt for $10".
+_FOR = re.compile(r"\bfor\W*$", re.I)
+_PERIOD_AFTER = re.compile(r"^\s*(?:after|before)\b", re.I)
 _COMPARATOR = re.compile(
     r"\b(?:up to|over|under|above|below|more than|less than|fewer than|at least|at most|no more than|"
     r"or more|or less|or fewer|after|before|by|within|until|through|exceed(?:s|ing)?|for|aged|capacity of|"
@@ -74,8 +87,21 @@ def _family(text: str) -> list[tuple[str, str]]:
             if any(m.start() < e and s < m.end() for s, e in taken):
                 continue
             taken.append((m.start(), m.end()))
-            found.append((fam, " ".join(m.group(0).lower().split())))
+            value = " ".join(m.group(0).lower().split())
+            if fam == "count":
+                value = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", value)
+            found.append((fam, value))
     return found
+
+
+def _spans(text: str) -> list[tuple[str, int, int]]:
+    """Every (family, start, end) quantity span in ``text``, as in ``_family``."""
+    found: list[tuple[str, int, int]] = []
+    for fam, rx in _QUANTITY:
+        for m in rx.finditer(text):
+            if not any(m.start() < e and s < m.end() for _, s, e in found):
+                found.append((fam, m.start(), m.end()))
+    return sorted(found, key=lambda x: x[1])
 
 
 def limits(requirement: dict[str, Any]) -> list[tuple[str, str]]:
@@ -87,10 +113,14 @@ def limits(requirement: dict[str, Any]) -> list[tuple[str, str]]:
             m = _DATE_LIMIT.search(clause)
             if m and (m.group(0).lower() == "the day after" or _COMPARATOR.search(clause)):
                 out.append(("date", m.group(0)))
-            if not _COMPARATOR.search(clause):
-                continue
-            for fam, _value in _family(clause):
-                if fam != "percent" or re.search(r"\b(?:up to|over|under|above|below|at least|at most)\b", clause):
+            for fam, start, end in _spans(clause):
+                before, after = clause[:start], clause[end:]
+                governed = bool(_BEFORE.search(before) or _AFTER.match(after))
+                if fam == "duration":
+                    governed = governed or bool(_FOR.search(before) or _PERIOD_AFTER.match(after))
+                if fam == "percent" and not re.search(r"\b(?:up to|over|under|above|below|at least|at most)\b", clause):
+                    governed = False
+                if governed:
                     out.append((fam, clause.strip()))
                     break
     seen: set[str] = set()
@@ -147,7 +177,10 @@ def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
                     f"scenario {name!r} has more than one action in its When; keep one triggering event and move "
                     "the rest into Given"
                 )
-            if _NON_EVENT.search(when):
+            neg = _NON_EVENT.search(when)
+            # A negation inside a relative clause qualifies the actor ("the user who does not have
+            # permission opens the report"); only a negated action is an absence.
+            if neg and not re.search(r"\b(?:who|that|which|whose|where|without)\b", when[: neg.start()], re.I):
                 out.append(
                     f"scenario {name!r}: the When describes something that does not happen ({when!r}); make it "
                     "an event, and put elapsed time or the state before it in a Given"
