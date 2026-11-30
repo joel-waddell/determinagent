@@ -434,16 +434,16 @@ Joel ran T3 on Qwen3 8B with prompt 1.4.0, now with the three checks from PR 33 
 
 ### Screen 9, 14B half: Qwen3 14B on T3
 
-Joel ran the same settings on Qwen3 14B. The run is in the project files as `golden-set/screen-results/determinagent-screen-9-14b.zip`. All 52 drafted features are new wording, so the rubric column uses Claude's proposed answers in [`pilot-screen9-14b.yaml`](../golden/v1/rubric/pilot-screen9-14b.yaml) and [`batch2-screen9-14b.yaml`](../golden/v1/rubric/batch2-screen9-14b.yaml). Five rows are marked unsure for Joel (P001, P004, P013, P015 and B2-030).
+Joel ran the same settings on Qwen3 14B. The run is in the project files as `golden-set/screen-results/determinagent-screen-9-14b.zip`. All 52 drafted features are new wording. Joel labelled them in [`pilot-screen9-14b.yaml`](../golden/v1/rubric/pilot-screen9-14b.yaml) and [`batch2-screen9-14b.yaml`](../golden/v1/rubric/batch2-screen9-14b.yaml). He agreed with 43 of Claude's proposals and corrected 9. Four corrections changed a verdict: P004 moves to pass (repeating the same failed attempt in one When is one coherent test), and B2-003 (a confirmation *email* names a channel the criterion leaves open), B2-028 ("approval is required" is not "waits for approval") and B2-039 (a *unique* reference number) move to fail.
 
 | Model | T3 Gherkin | T3 with rubric | Pilot (rubric) | Batch 2 (rubric) | Violations | p95 latency |
 | --- | --- | --- | --- | --- | --- | --- |
 | Qwen3 8B | 96.7% | **60%** (36 of 60) | 55% | 62.5% (dev 63%, held-out 62%) | 0 | 36 s / 47 s |
-| Qwen3 14B | 86.7% (first pass 70%) | **63%** (38 of 60) | 40% | 75% (dev 78%, held-out 69%) | 4 | 76 s / 69 s |
+| Qwen3 14B | 86.7% (first pass 70%) | **60%** (36 of 60) | 45% | 67.5% (dev 67%, held-out 69%) | 4 | 76 s / 69 s |
 
-8B's column has Joel's labels except for its 6 new screen 9 outputs; 14B's is all proposed.
+14B's column is all Joel's labels. 8B's is Joel's labels except for its 6 new screen 9 outputs, which are still proposed.
 
-**Where 14B is better.** Its features are cleaner when it produces one. On the proposed labels, 14B passes 11 cases that 8B fails, mostly through the faults Joel has flagged most often: boundaries to the second (B2-023, B2-024), no added outcomes (B2-030, B2-031), the action in the When (B2-023), no unsupported totals (B2-005) and the requirement read correctly (P020, the inactivity wording). Of its 52 drafts, 38 pass.
+**Where 14B is better.** Its features are cleaner when it produces one. 14B passes cases that 8B fails through the faults Joel has flagged most often: boundaries to the second (B2-023, B2-024), no added outcomes (B2-030, B2-031), the action in the When (B2-023), no unsupported totals (B2-005) and the requirement read correctly (P020, the inactivity wording). Of its 52 drafts, 36 pass (69%).
 
 **Where 14B is worse.** It fails the deterministic gate more often:
 
@@ -452,14 +452,15 @@ Joel ran the same settings on Qwen3 14B. The run is in the project files as `gol
 - **1 ask case drafted:** B2-035. Both models still draft B2-037 and B2-038.
 - **Latency:** p95 is about 70 seconds, against about 45 for 8B, and 30% of first answers fail the checks.
 
-8B passes 6 cases that 14B fails: B2-012 is a 14B violation, P007, P012 and P018 miss a criterion or a setup, and P001 and P013 are marked unsure.
+8B in turn passes cases that 14B fails, including B2-012 (a 14B violation), P001, P007, P012, P013 and P018.
 
-**Reading.** On the proposed labels, 14B is 3 points ahead overall: worse on the pilot because 3 of its 20 pilot cases never resolve, and better on batch 2 (75%), including held-out (69% against 62%). Neither model reaches 85%. 14B's lead comes from feature quality, and its losses from reliability, so the two problems need different fixes. If Joel's labels confirm the batch 2 lead, 14B with more retries (or a longer timeout) is the stronger T3 candidate. The unsure rows can move the pilot by up to 4 cases either way.
+**Reading.** On Joel's labels the two models tie at 36 of 60 (60%). 14B is worse on the pilot (45% against 55%), because 3 of its 20 pilot cases never resolve, and better on batch 2 (67.5% against 62.5%), including held-out (69% against 62%). Neither model reaches 85%, and neither is close. 14B's gains come from feature quality and its losses from reliability, at about 1.5 times the latency. Had 14B's 5 unresolved drafts all passed, it would reach about 68%, still far from 85%. So switching T3 to 14B does not solve T3; the remaining misses are the ones Joel keeps flagging (wording that adds a channel or constraint, outcomes asserted as permissions or requirements rather than observed, missing setup), and both models make them.
 
 **Next.**
 
-1. **Joel labels the screen 9 workbooks.** For 8B: `golden-set/rubric-v1-screen9-pilot-labelling.xlsx` and `rubric-v1-screen9-batch2-labelling.xlsx` (3 rows each). For 14B: `rubric-v1-screen9-14b-pilot-labelling.xlsx` (17 rows) and `rubric-v1-screen9-14b-batch2-labelling.xlsx` (35 rows).
-2. **Decide the T3 model on Joel's labels.** If 14B leads, look at why its 4 violations failed on the third try and whether the timeout needs raising.
+1. ~~Joel labels the 14B workbooks.~~ Done. The 8B workbooks (`golden-set/rubric-v1-screen9-pilot-labelling.xlsx` and `rubric-v1-screen9-batch2-labelling.xlsx`, 3 rows each) are still open.
+2. **T3 model.** The tie gives no reason to move T3 off 8B, which is faster and never violates. Revisit if a later prompt narrows 14B's reliability gap.
+3. **T3 is the 0.4 decision's weak point.** Two prompt versions and three rounds of checks have moved it from 52.5% to about 60%. Joel should decide whether T3 needs a different approach (a larger hosted model for T3 only, or a narrower T3 scope) rather than more prompt work.
 
 ## LLM baseline
 

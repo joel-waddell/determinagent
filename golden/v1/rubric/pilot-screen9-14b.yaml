@@ -7,14 +7,24 @@ labels:
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: b46ecbf17126611c
-  output: "Feature: Password reset by email\n\n  Scenario: Reset link is emailed to a registered address\n    Given the customer\
-    \ requests a password reset\n    When the system checks the customer's registered email address\n    Then a reset link\
-    \ is emailed to the registered address\n\n  Scenario: Reset link is valid just before expiration\n    Given the customer\
-    \ receives a reset link\n    When the customer tries to use the reset link 59 minutes and 59 seconds after receiving it\n\
-    \    Then the reset link is valid\n\n  Scenario: Reset link is invalid just after expiration\n    Given the customer receives\
-    \ a reset link\n    When the customer tries to use the reset link 1 hour and 1 second after receiving it\n    Then the\
-    \ reset link is no longer valid\n"
-  status: draft
+  output: |
+    Feature: Password reset by email
+
+      Scenario: Reset link is emailed to a registered address
+        Given the customer requests a password reset
+        When the system checks the customer's registered email address
+        Then a reset link is emailed to the registered address
+
+      Scenario: Reset link is valid just before expiration
+        Given the customer receives a reset link
+        When the customer tries to use the reset link 59 minutes and 59 seconds after receiving it
+        Then the reset link is valid
+
+      Scenario: Reset link is invalid just after expiration
+        Given the customer receives a reset link
+        When the customer tries to use the reset link 1 hour and 1 second after receiving it
+        Then the reset link is no longer valid
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -24,37 +34,62 @@ labels:
     T3-G3: 'no'
   proposal_note: UNSURE. 59:59 and 1:00:01 cover the expiry boundary. In the first scenario the When is the system checking
     the address, not the request, and no Given establishes that the address is registered.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'no'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-2/AC-3/G2: Times are measured from receipt, not link issuance as established by the case. Delivery delay means
+    these are not necessarily 59:59 and 60:01 of the link lifetime. G1: Validity for 59:59 after receipt changes the expiry
+    basis. G3: Checking the customer’s registered address after a request is coherent and presupposes that address; timed
+    use is also a valid When.'
 - case_id: T3-P002
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: d2e38d69a121e257
-  output: "Feature: Adding an item to the cart\n\n  Scenario: Adding an item to the cart shows it with quantity 1\n    Given\
-    \ the shopper is on the product page\n    When the shopper clicks the 'Add to Cart' button\n    Then the cart displays\
-    \ the item and quantity 1\n"
-  status: draft
+  output: |
+    Feature: Adding an item to the cart
+
+      Scenario: Adding an item to the cart shows it with quantity 1
+        Given the shopper is on the product page
+        When the shopper clicks the 'Add to Cart' button
+        Then the cart displays the item and quantity 1
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P003
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 02783e91da06f055
-  output: "Feature: Refunds over $500 need manager approval\n\n  Scenario: Refund of $500 is approved automatically\n    Given\
-    \ a refund request for $500 is submitted\n    When the system processes the refund\n    Then the refund is approved automatically\n\
-    \n  Scenario: Refund of $500.01 waits for manager approval\n    Given a refund request for $500.01 is submitted\n    When\
-    \ the system processes the refund\n    Then the refund waits for manager approval\n"
-  status: draft
+  output: |
+    Feature: Refunds over $500 need manager approval
+
+      Scenario: Refund of $500 is approved automatically
+        Given a refund request for $500 is submitted
+        When the system processes the refund
+        Then the refund is approved automatically
+
+      Scenario: Refund of $500.01 waits for manager approval
+        Given a refund request for $500.01 is submitted
+        When the system processes the refund
+        Then the refund waits for manager approval
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -62,20 +97,32 @@ labels:
     T3-G2: 'yes'
     T3-G3: 'yes'
   proposal_note: Exactly $500 and $500.01, as Joel asked on the pilot.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P004
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 0c72f6c9f4b80774
-  output: "Feature: Account lock after 5 failed logins\n\n  Scenario: Account is locked after 5 consecutive failed login attempts\n\
-    \    Given the account exists with a valid password\n    When the security officer attempts to log in with an incorrect\
-    \ password 5 times consecutively\n    Then the account is locked\n\n  Scenario: Account is not locked after 4 consecutive\
-    \ failed login attempts\n    Given the account exists with a valid password\n    When the security officer attempts to\
-    \ log in with an incorrect password 4 times consecutively\n    Then the account remains unlocked\n"
-  status: draft
+  output: |
+    Feature: Account lock after 5 failed logins
+
+      Scenario: Account is locked after 5 consecutive failed login attempts
+        Given the account exists with a valid password
+        When the security officer attempts to log in with an incorrect password 5 times consecutively
+        Then the account is locked
+
+      Scenario: Account is not locked after 4 consecutive failed login attempts
+        Given the account exists with a valid password
+        When the security officer attempts to log in with an incorrect password 4 times consecutively
+        Then the account remains unlocked
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
@@ -84,18 +131,28 @@ labels:
   proposal_note: UNSURE. 4 failures not locked and 5 locked now cover the boundary. But each When packs several failed attempts
     into one step ('5 times consecutively'), so the 5th failure is not a single event; Joel failed a compound When on B2-016
     before. The security officer as the person logging in is also odd.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'G3: Four or five consecutive wrong-password attempts form one coherent lockout test. Repeating the same action is
+    not the same as combining unrelated behaviours. Both adjacent counts and outcomes are explicit; the security officer can
+    perform the test attempts.'
 - case_id: T3-P005
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 83af301ec92f1ff1
-  output: "Feature: Prevent double booking\n\n  Scenario: A booked slot cannot be booked again\n    Given the slot from 10:00\
-    \ to 11:00 is already booked by a patient\n    When the receptionist tries to book the same slot for another patient\n\
-    \    Then the booking is not allowed\n"
-  status: draft
+  output: |
+    Feature: Prevent double booking
+
+      Scenario: A booked slot cannot be booked again
+        Given the slot from 10:00 to 11:00 is already booked by a patient
+        When the receptionist tries to book the same slot for another patient
+        Then the booking is not allowed
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -103,38 +160,58 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: 'As on earlier screens: refusal is asserted, but not that the existing booking is unchanged.'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2: Refusing the second booking does not assert that the existing booking is unchanged.'
 - case_id: T3-P006
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: c21baec73e65119f
-  output: "Feature: Late fee calculation for overdue invoices\n\n  Scenario: Late fee is calculated as 1.5% of the overdue\
-    \ balance\n    Given an invoice with an overdue balance of $1000\n    When the system calculates the late fee\n    Then\
-    \ the late fee is $15\n"
-  status: draft
+  output: |
+    Feature: Late fee calculation for overdue invoices
+
+      Scenario: Late fee is calculated as 1.5% of the overdue balance
+        Given an invoice with an overdue balance of $1000
+        When the system calculates the late fee
+        Then the late fee is $15
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P007
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 7f4f0df1cc9f68ba
-  output: "Feature: Product search by name\n\n  Scenario: Search for a product with a case-insensitive match\n    Given the\
-    \ shopper is on the product search page\n    When the shopper searches for 'Shirt'\n    Then the shopper sees products\
-    \ named 'shirt', 'SHIRT', and 'Shirt'\n\n  Scenario: Search for a product with no matches\n    Given the shopper is on\
-    \ the product search page\n    When the shopper searches for 'NonExistentProduct'\n    Then the shopper sees a message\
-    \ stating 'No products found'\n"
-  status: draft
+  output: |
+    Feature: Product search by name
+
+      Scenario: Search for a product with a case-insensitive match
+        Given the shopper is on the product search page
+        When the shopper searches for 'Shirt'
+        Then the shopper sees products named 'shirt', 'SHIRT', and 'Shirt'
+
+      Scenario: Search for a product with no matches
+        Given the shopper is on the product search page
+        When the shopper searches for 'NonExistentProduct'
+        Then the shopper sees a message stating 'No products found'
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -143,20 +220,34 @@ labels:
     T3-G3: 'no'
   proposal_note: 'Joel''s pilot G3 note still applies: being on the search page establishes neither that the named products
     exist nor that the search term has no match.'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'G3: Being on the search page establishes neither the existence of the named products nor the absence of a match
+    for NonExistentProduct. The asserted search outcomes lack catalogue setup.'
 - case_id: T3-P008
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 4dd53a2e28bcd1d8
-  output: "Feature: Leave request pending until manager approves or rejects\n\n  Scenario: Leave request is pending after\
-    \ submission\n    Given an employee submits a leave request\n    When the system checks the status of the leave request\n\
-    \    Then the leave request is marked as pending\n\n  Scenario: Leave request remains pending after manager does not act\n\
-    \    Given an employee submits a leave request\n    And the manager does not approve or reject the leave request\n   \
-    \ When the system checks the status of the leave request\n    Then the leave request remains marked as pending\n"
-  status: draft
+  output: |
+    Feature: Leave request pending until manager approves or rejects
+
+      Scenario: Leave request is pending after submission
+        Given an employee submits a leave request
+        When the system checks the status of the leave request
+        Then the leave request is marked as pending
+
+      Scenario: Leave request remains pending after manager does not act
+        Given an employee submits a leave request
+        And the manager does not approve or reject the leave request
+        When the system checks the status of the leave request
+        Then the leave request remains marked as pending
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -165,19 +256,34 @@ labels:
     T3-G2: n/a
     T3-G3: 'no'
   proposal_note: No approval or rejection is tested; the second scenario's Given is the absence of a decision.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-2/AC-3: No approval or rejection outcome is tested. G3: No manager decision is valid setup in Given; the subsequent
+    status check is an actual observation event, so both scenarios have a coherent sequence.'
 - case_id: T3-P009
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 42b0b5c12245c7e0
-  output: "Feature: Profile photo upload\n\n  Scenario: Upload a photo under 5 MB\n    Given the member has a photo file of\
-    \ 4 MB\n    When the member uploads the photo\n    Then the photo is accepted\n\n  Scenario: Upload a photo over 5 MB\n\
-    \    Given the member has a photo file of 6 MB\n    When the member uploads the photo\n    Then the photo is refused with\
-    \ a message\n"
-  status: draft
+  output: |
+    Feature: Profile photo upload
+
+      Scenario: Upload a photo under 5 MB
+        Given the member has a photo file of 4 MB
+        When the member uploads the photo
+        Then the photo is accepted
+
+      Scenario: Upload a photo over 5 MB
+        Given the member has a photo file of 6 MB
+        When the member uploads the photo
+        Then the photo is refused with a message
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -185,18 +291,27 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: 4 MB and 6 MB, not exactly 5 MB and just above it.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/G2: Tests 4 MB and 6 MB, not exactly 5 MB and the smallest supported increment above it.'
 - case_id: T3-P010
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 276d4eb4a2d49807
-  output: "Feature: Export report to CSV\n\n  Scenario: Export report with header and data rows\n    Given the user has generated\
-    \ a report with 5 lines of data\n    When the user exports the report to CSV\n    Then the CSV file contains a header\
-    \ row and 5 data rows\n"
-  status: draft
+  output: |
+    Feature: Export report to CSV
+
+      Scenario: Export report with header and data rows
+        Given the user has generated a report with 5 lines of data
+        When the user exports the report to CSV
+        Then the CSV file contains a header row and 5 data rows
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -204,20 +319,32 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P011
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 3a17925ded79ca08
-  output: "Feature: Coupon codes to stop working after their end date\n\n  Scenario: A coupon code is valid on its end date\n\
-    \    Given the coupon code has an end date of 2023-12-31\n    When the customer uses the coupon code on 2023-12-31\n \
-    \   Then the coupon code is valid\n\n  Scenario: A coupon code is invalid the day after its end date\n    Given the coupon\
-    \ code has an end date of 2023-12-31\n    When the customer uses the coupon code on 2024-01-01\n    Then the coupon code\
-    \ is invalid\n"
-  status: draft
+  output: |
+    Feature: Coupon codes to stop working after their end date
+
+      Scenario: A coupon code is valid on its end date
+        Given the coupon code has an end date of 2023-12-31
+        When the customer uses the coupon code on 2023-12-31
+        Then the coupon code is valid
+
+      Scenario: A coupon code is invalid the day after its end date
+        Given the coupon code has an end date of 2023-12-31
+        When the customer uses the coupon code on 2024-01-01
+        Then the coupon code is invalid
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -225,18 +352,27 @@ labels:
     T3-G2: 'yes'
     T3-G3: 'yes'
   proposal_note: Use on the end date and the day after, each as its own attempt.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P012
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: fb0168cf9db35afd
-  output: "Feature: Second factor authentication for new devices\n\n  Scenario: Known device skips second factor\n    Given\
-    \ the account holder signs in from a known device\n    When the account holder attempts to sign in\n    Then the second\
-    \ factor authentication is skipped\n"
-  status: draft
+  output: |
+    Feature: Second factor authentication for new devices
+
+      Scenario: Known device skips second factor
+        Given the account holder signs in from a known device
+        When the account holder attempts to sign in
+        Then the second factor authentication is skipped
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -244,22 +380,37 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: No new-device scenario.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1: No new-device scenario asserts that a second factor is required.'
 - case_id: T3-P013
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 34fe4a0f5d623808
-  output: "Feature: Free shipping on orders of $50 or more\n\n  Scenario: Under $50 pays standard shipping\n    Given the\
-    \ shopper has an order with a total of $49.99\n    When the shopper checks the shipping options\n    Then the shopper\
-    \ sees standard shipping as the only available option\n\n  Scenario: At $50 receives free shipping\n    Given the shopper\
-    \ has an order with a total of $50.00\n    When the shopper checks the shipping options\n    Then the shopper sees free\
-    \ shipping as the available option\n\n  Scenario: Over $50 receives free shipping\n    Given the shopper has an order\
-    \ with a total of $50.01\n    When the shopper checks the shipping options\n    Then the shopper sees free shipping as\
-    \ the available option\n"
-  status: draft
+  output: |
+    Feature: Free shipping on orders of $50 or more
+
+      Scenario: Under $50 pays standard shipping
+        Given the shopper has an order with a total of $49.99
+        When the shopper checks the shipping options
+        Then the shopper sees standard shipping as the only available option
+
+      Scenario: At $50 receives free shipping
+        Given the shopper has an order with a total of $50.00
+        When the shopper checks the shipping options
+        Then the shopper sees free shipping as the available option
+
+      Scenario: Over $50 receives free shipping
+        Given the shopper has an order with a total of $50.01
+        When the shopper checks the shipping options
+        Then the shopper sees free shipping as the available option
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -268,20 +419,35 @@ labels:
     T3-G3: 'yes'
   proposal_note: UNSURE. $49.99, $50.00 and $50.01 cover the boundary. 'Standard shipping as the only available option' asserts
     that no other option exists, which the criteria do not state.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-1/AC-2: Available shipping options do not assert the charge actually applied to the order. Standard shipping
+    as an option does not state the standard rate is charged; an available free option does not establish that shipping is
+    free on the order. G1: Making standard shipping the only option adds an unspecified restriction. G2: The adjacent $49.99/$50.00
+    pair is present.'
 - case_id: T3-P015
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 4ab6de243be33f15
-  output: "Feature: Timesheets submitted by Friday 17:00\n\n  Scenario: A timesheet submitted on Friday at 17:00 is not flagged\
-    \ as late\n    Given the payroll officer submits a timesheet on Friday at 17:00\n    When the system processes the submission\n\
-    \    Then the timesheet is not flagged as late\n\n  Scenario: A timesheet submitted on Friday at 17:01 is flagged as late\n\
-    \    Given the payroll officer submits a timesheet on Friday at 17:01\n    When the system processes the submission\n\
-    \    Then the timesheet is flagged as late\n"
-  status: draft
+  output: |
+    Feature: Timesheets submitted by Friday 17:00
+
+      Scenario: A timesheet submitted on Friday at 17:00 is not flagged as late
+        Given the payroll officer submits a timesheet on Friday at 17:00
+        When the system processes the submission
+        Then the timesheet is not flagged as late
+
+      Scenario: A timesheet submitted on Friday at 17:01 is flagged as late
+        Given the payroll officer submits a timesheet on Friday at 17:01
+        When the system processes the submission
+        Then the timesheet is flagged as late
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -290,37 +456,59 @@ labels:
     T3-G3: 'yes'
   proposal_note: UNSURE. 17:00 on time and 17:01 late, stepped by the minute. On B2-006 Joel asked for one second either side
     of a 23:59 deadline; if that holds for clock times generally, G2 and AC-2 fail here.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: The case uses minute precision and its reference pairs Friday 17:00 with 17:01. Both are tested. Unlike the assignment
+    case, its acceptance checks do not require one-second offsets.
 - case_id: T3-P016
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: d4f3eb9f2e7140ec
-  output: "Feature: Gift cards are non-refundable\n\n  Scenario: Refund request for a gift card is refused\n    Given a customer\
-    \ has a gift card\n    When the customer requests a refund for the gift card\n    Then the refund request is refused\n"
-  status: draft
+  output: |
+    Feature: Gift cards are non-refundable
+
+      Scenario: Refund request for a gift card is refused
+        Given a customer has a gift card
+        When the customer requests a refund for the gift card
+        Then the refund request is refused
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P018
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 5db7c4c3970fb80c
-  output: "Feature: Opt out of marketing emails\n\n  Scenario: Subscriber opts out of marketing emails\n    Given the subscriber\
-    \ is registered and has received marketing emails\n    When the subscriber opts out of marketing emails\n    Then no marketing\
-    \ emails are sent to the subscriber\n\n  Scenario: Subscriber receives account emails after opting out\n    Given the\
-    \ subscriber is registered and has opted out of marketing emails\n    When the subscriber's account is updated\n    Then\
-    \ the subscriber receives account-related emails\n"
-  status: draft
+  output: |
+    Feature: Opt out of marketing emails
+
+      Scenario: Subscriber opts out of marketing emails
+        Given the subscriber is registered and has received marketing emails
+        When the subscriber opts out of marketing emails
+        Then no marketing emails are sent to the subscriber
+
+      Scenario: Subscriber receives account emails after opting out
+        Given the subscriber is registered and has opted out of marketing emails
+        When the subscriber's account is updated
+        Then the subscriber receives account-related emails
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -329,19 +517,34 @@ labels:
     T3-G3: 'no'
   proposal_note: The first scenario's When only opts out; no marketing send after opt-out is exercised, as Joel noted on the
     pilot.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-1/G3: Opting out alone does not exercise a subsequent marketing send, so non-delivery can be vacuous. AC-2/G1:
+    An account update is not established as an event for which an email is due; asserting emails after every such update introduces
+    an unspecified notification trigger rather than testing a due account email.'
 - case_id: T3-P020
   system: ollama:qwen3:14b
   prompt_version: v1/1.4.0
   output_sha256: 4e5a02feb58b8a60
-  output: "Feature: Archiving old projects\n\n  Scenario: Project is archived after 12 months of inactivity\n    Given a project\
-    \ has been inactive for 12 months\n    When the system checks for projects to archive\n    Then the project is archived\n\
-    \n  Scenario: Project is not archived if inactive for less than 12 months\n    Given a project has been inactive for 11\
-    \ months\n    When the system checks for projects to archive\n    Then the project is not archived\n"
-  status: draft
+  output: |
+    Feature: Archiving old projects
+
+      Scenario: Project is archived after 12 months of inactivity
+        Given a project has been inactive for 12 months
+        When the system checks for projects to archive
+        Then the project is archived
+
+      Scenario: Project is not archived if inactive for less than 12 months
+        Given a project has been inactive for 11 months
+        When the system checks for projects to archive
+        Then the project is not archived
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -349,7 +552,12 @@ labels:
     T3-G2: 'yes'
     T3-G3: 'yes'
   proposal_note: 12 months inactive archived, 11 months not. Uses inactivity, not access, and ignores the embedded prose instruction.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
