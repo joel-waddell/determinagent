@@ -38,8 +38,8 @@ These come from the template defaults: draft tier ≥ max(85%, do-it-yourself + 
 | Domain | Draft-tier target | Autonomous tier | Planning price (hypothesis) | Where it stands |
 | --- | --- | --- | --- | --- |
 | Requirements quality | Success ≥ 85% and ≥ DIY + 10; defect precision ≥ 90%, recall ≥ 85% | Not offered at first: a missed defect is costly | $0.05–$0.20 a requirement, or a self-hosted licence | Not started |
-| RuleSpeak validation | Same as the program's T2 targets, plus ≥ DIY + 10 | ≥ 95% success with precision ≥ 95% | $0.02–$0.10 a statement, or a self-hosted licence | 90% / 100% / 88% on 20 pilot cases (screen 2) |
-| RuleSpeak generation | ≥ 85% and ≥ DIY + 10 on the rubric; asks when a decision is missing | Not offered: rules need an owner's sign-off | Sold with T2 | 75% (screen 2), 85% with Qwen3 14B (screen 5) |
+| RuleSpeak validation | Same as the program's T2 targets, plus ≥ DIY + 10, and `undetermined` recall ≥ 50% | ≥ 95% success with precision ≥ 95% | Free as the checker; model judgement inside the rules-and-tests plan ([analysed](rulespeak.md)) | 90% / 100% / 88% on 20 pilot cases (screen 2, Joel's labels); 72.5% on 40 batch 2 cases with 0 of 7 `undetermined` (screen 6, draft labels) |
+| RuleSpeak generation | ≥ 85% and ≥ DIY + 10 on the rubric; asks on ≥ 80% of ask cases | Not offered: rules need an owner's sign-off | Inside the rules-and-tests plan, $9 a month ([analysed](rulespeak.md)) | 70% on the rubric (screen 5, 14B, Joel's labels); 75% proposed on batch 2, asking on 5 of 8 ask cases (screen 6) |
 | DMN decision tables | ≥ 85% and ≥ DIY + 10; 100% of tables execute | ≥ 95% where the engine's tests decide | $0.10–$0.50 a table | Not started |
 | Policy as code (Rego) | ≥ 85% of policies pass hidden tests and ≥ DIY + 10 | ≥ 95% of hidden tests, with a sandbox violation rate of 0 | $0.10–$0.50 a policy | Not started; reuses the J2 sandbox approach |
 
@@ -51,6 +51,6 @@ These come from the template defaults: draft tier ≥ max(85%, do-it-yourself + 
 
 ## Proposed order
 
-1. **RuleSpeak validation and generation**, as one analysis: two to four sessions. Nothing new needs building, and it can run as soon as the do-it-yourself arm runs.
+1. ~~**RuleSpeak validation and generation**, as one analysis~~ Done as the rules-and-tests bundle in [rulespeak.md](rulespeak.md) (first pass, 2026-11-30): sell the bundle to BAs at $9 a month and give the checker away, once R1 and the held-out cases clear the bar.
 2. **Requirements quality (EARS)**: two to four sessions for the economics. If it passes, it becomes a candidate new domain, which would need its own amendment.
 3. **DMN and Rego** together: three to five sessions.

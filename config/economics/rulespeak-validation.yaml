@@ -1,0 +1,128 @@
+# Unit economics inputs for T2 RuleSpeak validation sold on its own (Workstream E, E.5).
+# Same conventions as gherkin.yaml: every number is measured, quoted or assumed.
+# Analysis: docs/economics/rulespeak.md.
+version: 1.0.0
+service: rulespeak_validation
+unit: checked rule statement   # a statement with a conformance verdict and its defects
+unit_short: statement
+
+base_case: developer_api
+
+usage:
+  # Screen 6, Qwen3 8B, 40 batch 2 cases: 1,098 input and 104 output tokens per request,
+  # 1.05 attempts (measured, Ollama prompt cache). Uncached API figures: assumed.
+  input_tokens: 1500
+  output_tokens: 150
+  attempts: 1.05
+  requests_per_customer: 300     # assumed: statements a paying account checks a month
+
+quality:
+  # Task success. Screen 2 pilot 90% on Joel's labels; screen 6 batch 2 72.5% on Claude's
+  # draft labels. The lower, larger figure is used.
+  current_rubric_pass: 0.725
+  target_rubric_pass: 0.85
+
+serving:
+  - id: haiku-5-5
+    label: Claude Haiku 5.5 (API)
+    kind: token_api
+    price_in: 0.10               # quoted
+    price_out: 0.50              # quoted
+  - id: sonnet-5-5
+    label: Claude Sonnet 5.5 (API, the program's LLM baseline)
+    kind: token_api
+    price_in: 2.00               # quoted
+    price_out: 10.00             # quoted
+  - id: qwen3-30b-a3b-workers-ai
+    label: Qwen3 30B-A3B, Cloudflare Workers AI (not yet screened)
+    kind: token_api
+    price_in: 0.051              # quoted, $0.011 per 1,000 neurons
+    price_out: 0.335             # quoted
+  - id: qwen3-serverless-l4
+    label: Qwen3 8B, serverless L4
+    kind: serverless_gpu
+    gpu_price_per_second: 0.000222   # quoted, Modal L4
+    gpu_seconds_per_request: 4  # assumed: ~104 output tokens at ~50 tokens/s on an L4, plus prefill and 25% idle
+  - id: qwen3-dedicated-l4
+    label: Qwen3, two always-on L4s with batching
+    kind: dedicated_gpu
+    gpu_price_per_hour: 0.80     # quoted, Modal L4
+    replicas: 2                  # assumed
+    requests_per_hour: 6000     # assumed per replica with vLLM batching; measure in Phase 1
+
+fixed_costs:
+  # Monthly, before serving. Two cases: Joel runs it alone, or it carries paid upkeep.
+  lean:
+    tooling: 200                 # assumed: gateway, metering, monitoring, domain
+  staffed:
+    tooling: 200
+    upkeep: 3750                 # assumed: 0.25 of a $180k/year loaded engineer
+
+
+payments:
+  percent: 0.029                 # quoted (card processing, US list price)
+  per_invoice: 0.30              # one invoice per customer per month
+
+prices:                          # per checked statement
+  - 0.01
+  - 0.02
+  - 0.05
+  - 0.10
+
+freemium:
+  # Joel's model (2026-11-30): free usage is capped so that free traffic stays inside
+  # free hosting allowances, and capacity is bought only as paid requests arrive.
+  # A free host is an allowance in dollars a month on one serving option; the model
+  # turns it into features with that option's cost per request.
+  free_hosts:
+    - id: workers-ai-free
+      label: Cloudflare Workers AI free allocation (10,000 neurons a day)
+      option: qwen3-30b-a3b-workers-ai
+      allowance_usd: 3.30          # quoted: 10,000 neurons x 30 days x $0.011 per 1,000
+      hard_cap: true               # requests fail past the daily allocation, so no surprise bill
+    - id: modal-starter
+      label: Modal Starter monthly credit
+      option: qwen3-serverless-l4
+      allowance_usd: 30            # quoted: $30 a month of free credit
+      hard_cap: false              # overage is billed; set a budget limit
+  free_cap_per_account: 200      # model-judged statements a free account gets a month; the checker alone is unlimited
+  conversion: 0.03               # assumed: share of active free accounts that pay (3-5% is "good")
+  conversion_range: [0.01, 0.05]
+  price: 0.02                    # planning price per statement
+  stages:
+    - name: "0: free hosting"
+      fixed: 0
+      enter: Launch. Workers AI free allocation for the model; Workers or Cloud Run free tier for the checkers.
+    - name: "1: paid overage on"
+      fixed: 5
+      enter: First paying customer. Turn on Workers Paid ($5 a month) so paid requests bill as overage and never hit the free cap.
+    - name: "2: lean"
+      fixed: 200
+      enter: Paid net margin covers $200 a month for metering, monitoring and support tooling for two months running.
+    - name: "3: warm GPU"
+      fixed: 784
+      enter: A screened model needs its own GPU (quality or latency), and paid margin covers one always-on L4 ($584) plus stage 2.
+    - name: "4: staffed"
+      fixed: 3950
+      enter: Paid margin covers a quarter of an engineer plus tooling for three months running.
+
+
+ads:
+  # Off: E.1 recommends no ads beside a product sold on correctness.
+  enabled: false
+  cpm: 2.50
+  rendered_share: 0.30
+  impressions_per_feature: 1
+  min_monthly_impressions: 10000
+
+subscription:
+  # Off for validation alone: it is sold inside the rules-and-tests plan (rules-bundle.yaml).
+  enabled: false
+
+human_review:
+  # Minutes per statement, all assumed: an expert checks a statement against the RuleSpeak
+  # profile by hand (6), accepts a right verdict (1), or re-checks after a wrong one (5).
+  write_by_hand: 6
+  review_good_draft: 1
+  fix_bad_draft: 5
+  hourly_rate: 75
