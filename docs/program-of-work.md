@@ -4,6 +4,8 @@ Nov 18, 2026 · @Joel
 
 > **Amendment 1 (Nov 24, 2026): a JavaScript domain, J2 first.** Joel decided to add JavaScript as a third domain, inside Phase 0 and before the 0.7 freeze. It is delivered in two tranches. Tranche 1 is J2 Generate with the execution sandbox (new workstream 0.8). Tranche 2 is J1 Advise and J3 Correct. The input and output contracts for all three are frozen with v1 now. TypeScript and frameworks are out of the POC. The JS checker is JavaScript-only, called from Python and exempt from the parity test. Joel labels. The changes are marked "Amendment 1" below, and the estimate is in [JavaScript domain](#javascript-domain-amendment-1).
 
+> **Amendment 2 (Nov 30, 2026): service economics, proposed.** Joel asked for a workstream that tests whether each service can be monetized: the cost to serve, pricing, the market and alternatives, the quality bar customers would pay for (including human review), freemium limits and break-even. Workstream E runs alongside the phases, starting with Gherkin. It produces a reusable template and a ranked list of further domains, each with performance targets set by monetization feasibility. It proposes target changes but does not make them. The program's targets change only by Joel's decision. See [Workstream E](#workstream-e-service-economics-amendment-2) and its [estimate](#service-economics-amendment-2).
+
 ## Purpose and design principles
 
 DeterminAgent routes structured requests to narrow, specialized small language models (SLMs) using deterministic logic, and improves itself from its own execution traces. This program delivers it in five phases, each closed by a measurable exit gate.
@@ -147,6 +149,19 @@ The UI stack follows the Phase 0 intake-UX findings.
 
 **Exit gate:** a developer can trace a Violated receipt to its root cause inside the tooling, and time to diagnose is measured against the baseline.
 
+## Workstream E: Service economics (Amendment 2)
+
+Workstream E asks, for each service, whether customers would pay for it, at what price and quality, and what volume pays for it. It runs alongside the phases. It needs measured quality and latency, so each service enters once its 0.4 screen is scored on expert labels. Each analysis is refreshed at Phase 1 exit, when serving cost is measured on production hardware.
+
+- **E.1 Gherkin economics.** The first service, with a pay-per-request developer API as the base case, sold freemium. Free usage is capped to fit free hosting allowances, and capacity is bought only as paid requests arrive. It covers cost to serve on token APIs, serverless and dedicated GPUs, and the market and alternatives (including prompting a frontier model directly). It also covers a human-review model that prices quality, break-even, and the stages and triggers for scaling up ([docs/economics/gherkin.md](economics/gherkin.md)).
+- **E.2 Template.** The method, inputs and calculator, so any free SLM-based service can be put through the same analysis. Each input is tagged measured, quoted or assumed ([docs/economics/template.md](economics/template.md), `config/economics/`, `tools/economics/model.py`).
+- **E.3 Domain prioritization.** A monetization feasibility score that ranks further domains, and first performance targets for each, set by what would make it sellable ([docs/economics/domains.md](economics/domains.md)).
+- **E.4 Do-it-yourself baseline arm.** Runs the cheapest frontier small model with the same prompt but without the checkers, next to the 0.3 LLM baseline. The gap between the two is what a customer would pay for. It needs the API access already open under 0.3.
+- **E.5 Further domains.** The template applied to the top-ranked domains, two to four sessions each.
+- **E.6 Refresh.** Rerun each analysis with measured serving cost at Phase 1 exit, and re-check vendor prices.
+
+**Exit criterion (per service):** a verdict of charge now, free beta until the bar, bundle only, or keep free or drop. It comes with a proposed quality bar to start charging, freemium limits, and scale-up triggers, and Joel accepts or amends it. Any change to program targets goes through the normal decision table.
+
 ## Governance and change control
 
 Automation stops at code: configuration changes can ship automatically after the gate, harness changes never do, and the golden set changes only with human review.
@@ -254,5 +269,20 @@ JavaScript adds an estimated 80 to 149 sessions for all three tasks. Tranche 1 (
 | Phases 1–4, tranche 1 | 26–50 | Phase 1 8–14, Phase 2 3–6, Phase 3 10–19, Phase 4 5–11 |
 
 Joel's labelling for tranche 1 is the 300 J2 cases: 20 to 40 hours, or 11 to 22 hours if he reviews the held-out split in full and samples 30% of the tuning split.
+
+### Service economics (Amendment 2)
+
+Workstream E is estimated at 15 to 30 sessions. It sits outside the phase totals, because it doesn't gate any phase.
+
+| Workstream | Estimated LOE (agent sessions) | What it covers |
+| --- | --- | --- |
+| E.1 Gherkin economics | 2–4 | Cost to serve, market, human-review model, break-even, freemium stages |
+| E.2 Template | 2–3 | Method, input file and calculator, tests |
+| E.3 Domain prioritization | 2–3 | Feasibility score, ranking, first targets |
+| E.4 Do-it-yourself baseline arm | 1–2 | Runner arm without checkers, scored on the same cases (with 0.3) |
+| E.5 Further domains (top three) | 6–12 | Two to four sessions each |
+| E.6 Refresh at Phase 1 exit | 2–6 | One or two sessions per analysed service |
+
+It also needs Joel's time, which sessions don't cover: developer interviews on price, a priced beta, and timing writers and reviewers in the 0.6 user tests.
 
 Not included: fine-tuning itself, if Phase 0 finds it is needed (scoped from the readiness assessment), and the later move to a durable workflow engine.

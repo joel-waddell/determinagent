@@ -1,0 +1,127 @@
+# Unit economics inputs for the T3 Gherkin service (Workstream E, Amendment 2).
+# Read by tools/economics/model.py. Every number carries its source:
+#   measured  - from a DeterminAgent run (screen and file named)
+#   quoted    - a vendor's published price (page and date in docs/economics/gherkin.md)
+#   assumed   - an estimate to replace with a measurement; the doc says how
+# Money is USD. Copy this file to start the analysis for another service
+# (docs/economics/template.md).
+version: 1.0.0
+service: gherkin_requirements
+unit: validated feature   # what the customer pays for: one request that ends Resolved
+
+base_case: developer_api  # Joel's choice, 2026-11-30
+
+usage:
+  # Screen 9, Qwen3 8B, 60 cases: 1.15 attempts, 1,142 input and 318 output tokens
+  # per request (measured; Ollama reuses its prompt cache, so input is understated).
+  # Uncached API input is set from the rendered prompt (~5,200 characters) plus one
+  # retry in seven: assumed.
+  input_tokens: 2000
+  output_tokens: 500
+  attempts: 1.15                 # measured, screen 9 Qwen3 8B
+  requests_per_customer: 100     # assumed: validated features per paying account per month
+
+quality:
+  current_rubric_pass: 0.60      # measured: screen 9 8B and 14B, Joel's labels
+  target_rubric_pass: 0.85       # program target (unchanged)
+
+serving:
+  # kind: token_api        -> price per million tokens
+  # kind: serverless_gpu   -> billed GPU seconds per request
+  # kind: dedicated_gpu    -> always-on replicas with a capacity in requests per hour
+  - id: haiku-5-5
+    label: Claude Haiku 5.5 (API)
+    kind: token_api
+    price_in: 0.10               # quoted
+    price_out: 0.50              # quoted
+  - id: sonnet-5-5
+    label: Claude Sonnet 5.5 (API, the program's LLM baseline)
+    kind: token_api
+    price_in: 2.00               # quoted
+    price_out: 10.00             # quoted
+  - id: qwen3-30b-a3b-workers-ai
+    label: Qwen3 30B-A3B, Cloudflare Workers AI (not yet screened)
+    kind: token_api
+    price_in: 0.051              # quoted, $0.011 per 1,000 neurons
+    price_out: 0.335             # quoted
+  - id: qwen3-8b-serverless-l4
+    label: Qwen3 8B, serverless L4
+    kind: serverless_gpu
+    gpu_price_per_second: 0.000222   # quoted, Modal L4
+    # assumed: ~12 s per request on an L4 (screen 9 ran 21 tokens/s on a T4; an
+    # L4 roughly doubles that), plus 25% for idle time before scale-down.
+    gpu_seconds_per_request: 15
+  - id: qwen3-14b-serverless-l4
+    label: Qwen3 14B, serverless L4
+    kind: serverless_gpu
+    gpu_price_per_second: 0.000222   # quoted, Modal L4
+    gpu_seconds_per_request: 24      # assumed: screen 9 14B ran 14 tokens/s on a T4
+  - id: qwen3-8b-dedicated-l4
+    label: Qwen3 8B, two always-on L4s with batching
+    kind: dedicated_gpu
+    gpu_price_per_hour: 0.80     # quoted, Modal L4 ($0.000222/s)
+    replicas: 2                  # assumed: two for availability
+    requests_per_hour: 2000      # assumed per replica with vLLM batching; measure in Phase 1
+
+fixed_costs:
+  # Monthly, before serving. Two cases: Joel runs it alone, or it carries paid upkeep.
+  lean:
+    tooling: 200                 # assumed: gateway, metering, monitoring, domain
+  staffed:
+    tooling: 200
+    upkeep: 3750                 # assumed: 0.25 of a $180k/year loaded engineer
+
+payments:
+  percent: 0.029                 # quoted (card processing, US list price)
+  per_invoice: 0.30              # one invoice per customer per month
+
+prices:                          # per validated feature
+  - 0.02
+  - 0.05
+  - 0.10
+  - 0.20
+
+freemium:
+  # Joel's model (2026-11-30): free usage is capped so that free traffic stays inside
+  # free hosting allowances, and capacity is bought only as paid requests arrive.
+  # A free host is an allowance in dollars a month on one serving option; the model
+  # turns it into features with that option's cost per request.
+  free_hosts:
+    - id: workers-ai-free
+      label: Cloudflare Workers AI free allocation (10,000 neurons a day)
+      option: qwen3-30b-a3b-workers-ai
+      allowance_usd: 3.30          # quoted: 10,000 neurons x 30 days x $0.011 per 1,000
+      hard_cap: true               # requests fail past the daily allocation, so no surprise bill
+    - id: modal-starter
+      label: Modal Starter monthly credit
+      option: qwen3-8b-serverless-l4
+      allowance_usd: 30            # quoted: $30 a month of free credit
+      hard_cap: false              # overage is billed; set a budget limit
+  free_cap_per_account: 50       # the lever: features a free account gets a month
+  conversion: 0.03               # assumed: share of active free accounts that pay (3-5% is "good")
+  conversion_range: [0.01, 0.05]
+  price: 0.05                    # planning price per feature
+  stages:
+    - name: "0: free hosting"
+      fixed: 0
+      enter: Launch. Workers AI free allocation for the model; Workers or Cloud Run free tier for the checkers.
+    - name: "1: paid overage on"
+      fixed: 5
+      enter: First paying customer. Turn on Workers Paid ($5 a month) so paid requests bill as overage and never hit the free cap.
+    - name: "2: lean"
+      fixed: 200
+      enter: Paid net margin covers $200 a month for metering, monitoring and support tooling for two months running.
+    - name: "3: warm GPU"
+      fixed: 784
+      enter: A screened model needs its own GPU (quality or latency), and paid margin covers one always-on L4 ($584) plus stage 2.
+    - name: "4: staffed"
+      fixed: 3950
+      enter: Paid margin covers a quarter of an engineer plus tooling for three months running.
+
+human_review:
+  # Minutes per feature, and the reviewer's loaded hourly cost. All assumed; the
+  # 0.6 user tests can time them (docs/economics/gherkin.md#human-review-model).
+  write_by_hand: 30
+  review_good_draft: 7
+  fix_bad_draft: 15
+  hourly_rate: 75

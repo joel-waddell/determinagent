@@ -1,0 +1,213 @@
+"""Unit economics for one DeterminAgent service (Workstream E, Amendment 2).
+
+Reads a service's inputs (config/economics/<service>.yaml) and prints the tables used
+in docs/economics/<service>.md: cost to serve per option, break-even volume per price,
+and the value of a draft to a customer who reviews it.
+
+    python tools/economics/model.py config/economics/gherkin.yaml
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import yaml
+
+
+def load(path: str | Path) -> dict:
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def cost_per_request(option: dict, usage: dict, monthly_requests: float | None = None) -> float:
+    """Serving cost of one validated feature. Token counts already include retries."""
+    kind = option["kind"]
+    if kind == "token_api":
+        return (usage["input_tokens"] * option["price_in"] + usage["output_tokens"] * option["price_out"]) / 1e6
+    if kind == "serverless_gpu":
+        return option["gpu_seconds_per_request"] * option["gpu_price_per_second"]
+    if kind == "dedicated_gpu":
+        fixed = dedicated_monthly(option)
+        capacity = option["requests_per_hour"] * option["replicas"] * 730
+        if monthly_requests is None or monthly_requests <= 0:
+            raise ValueError("a dedicated option needs a monthly volume")
+        if monthly_requests > capacity:
+            extra = math.ceil((monthly_requests - capacity) / (option["requests_per_hour"] * 730))
+            fixed += extra * option["gpu_price_per_hour"] * 730
+        return fixed / monthly_requests
+    raise ValueError(f"unknown serving kind {kind!r}")
+
+
+def dedicated_monthly(option: dict) -> float:
+    return option["gpu_price_per_hour"] * 730 * option["replicas"]
+
+
+def break_even(price: float, option: dict, cfg: dict, fixed: float) -> dict:
+    """Paid features and customers a month at which revenue covers all costs."""
+    usage, pay = cfg["usage"], cfg["payments"]
+    per_customer = usage["requests_per_customer"]
+    invoice_per_request = pay["per_invoice"] / per_customer
+    net = price * (1 - pay["percent"]) - invoice_per_request
+    if option["kind"] == "dedicated_gpu":
+        fixed = fixed + dedicated_monthly(option)
+        variable = 0.0
+    else:
+        variable = cost_per_request(option, usage)
+    margin = net - variable
+    if margin <= 0:
+        return {"requests": None, "customers": None, "margin": margin}
+    requests = fixed / margin
+    return {"requests": requests, "customers": requests / per_customer, "margin": margin}
+
+
+def draft_value(pass_rate: float, review: dict) -> dict:
+    """Minutes and money a reviewed draft saves against writing the feature by hand."""
+    minutes = review["write_by_hand"] - review["review_good_draft"] - (1 - pass_rate) * review["fix_bad_draft"]
+    return {"minutes": minutes, "usd": minutes * review["hourly_rate"] / 60}
+
+
+def value_per_point(review: dict) -> float:
+    """What one rubric point is worth to the customer, per feature."""
+    return review["fix_bad_draft"] * review["hourly_rate"] / 60 / 100
+
+
+def crossover(token_option: dict, dedicated: dict, usage: dict) -> float:
+    """Monthly volume above which the dedicated option is cheaper than a token API."""
+    return dedicated_monthly(dedicated) / cost_per_request(token_option, usage)
+
+
+def option_by_id(cfg: dict, option_id: str) -> dict:
+    for o in cfg["serving"]:
+        if o["id"] == option_id:
+            return o
+    raise KeyError(option_id)
+
+
+def customer_margin(cfg: dict, option: dict) -> float:
+    """Monthly contribution of one paying customer served on a per-request option."""
+    usage, pay, price = cfg["usage"], cfg["payments"], cfg["freemium"]["price"]
+    per_request = price * (1 - pay["percent"]) - cost_per_request(option, usage)
+    return usage["requests_per_customer"] * per_request - pay["per_invoice"]
+
+
+def free_host(cfg: dict, host: dict) -> dict:
+    """What one free hosting allowance supports under the free cap."""
+    fm = cfg["freemium"]
+    option = option_by_id(cfg, host["option"])
+    unit = cost_per_request(option, cfg["usage"])
+    features = host["allowance_usd"] / unit
+    accounts = features / fm["free_cap_per_account"]
+    return {"features": features, "accounts": accounts, "cost_per_account": fm["free_cap_per_account"] * unit,
+            "margin": customer_margin(cfg, option), "option": option}
+
+
+def freemium_report(cfg: dict) -> list[str]:
+    fm = cfg["freemium"]
+    lo, hi = fm["conversion_range"]
+    conv = fm["conversion"]
+    cap = fm["free_cap_per_account"]
+    out = [f"## Freemium: free cap {cap} features per account a month, paid at {fmt_usd(fm['price'])}", "",
+           "| Free host | Free features a month | Free accounts at the cap | Paying customers "
+           f"at {lo:.0%} / {conv:.0%} / {hi:.0%} | Margin per paying customer a month |",
+           "| --- | --- | --- | --- | --- |"]
+    hosts = [free_host(cfg, h) for h in fm["free_hosts"]]
+    for h, r in zip(fm["free_hosts"], hosts, strict=True):
+        paying = " / ".join(f"{r['accounts'] * c:.1f}" for c in (lo, conv, hi))
+        out.append(f"| {h['label']} | {fmt_n(r['features'])} | {fmt_n(r['accounts'])} | {paying} | "
+                   f"{fmt_usd(r['margin'])} |")
+    out.append("")
+    for h, r in zip(fm["free_hosts"], hosts, strict=True):
+        out.append(f"- {h['label']}: a free account costs {fmt_usd(r['cost_per_account'])} a month past the "
+                   f"allowance. Growing the free tier pays for itself while conversion stays above "
+                   f"{r['cost_per_account'] / r['margin']:.2%}.")
+    out += ["", "### Stages: when to scale up", "",
+            f"Paying customers each stage needs, and the free accounts that takes at {conv:.0%} conversion. "
+            f"Served on {hosts[0]['option']['label']}.", "",
+            "| Stage | Fixed a month | Paying customers to break even | Free accounts needed | "
+            "Free usage past the allowance a month | Enter when |", "| --- | --- | --- | --- | --- | --- |"]
+    first = hosts[0]
+    for st in fm["stages"]:
+        customers = st["fixed"] / first["margin"] if st["fixed"] else 0
+        accounts = customers / conv
+        over = max(0.0, accounts - first["accounts"]) * first["cost_per_account"]
+        out.append(f"| {st['name']} | {fmt_usd(st['fixed']) if st['fixed'] else '$0'} | {fmt_n(customers)} | "
+                   f"{fmt_n(accounts)} | {fmt_usd(over) if over else '$0'} | {st['enter']} |")
+    out.append("")
+    return out
+
+
+def fmt_usd(x: float) -> str:
+    if x >= 100:
+        return f"${x:,.0f}"
+    if x >= 1:
+        return f"${x:,.2f}"
+    if x >= 0.001:
+        return f"${x:.4f}"
+    return f"${x:.5f}"
+
+
+def fmt_n(x: float | None) -> str:
+    return "never" if x is None else f"{math.ceil(x):,}"
+
+
+def report(cfg: dict) -> str:
+    usage, review = cfg["usage"], cfg["human_review"]
+    options = cfg["serving"]
+    out = [f"# {cfg['service']}: unit economics (inputs v{cfg['version']})", ""]
+
+    out += ["## Cost to serve one validated feature", "",
+            "| Option | 10k / month | 100k / month | 1M / month |", "| --- | --- | --- | --- |"]
+    for o in options:
+        cells = [fmt_usd(cost_per_request(o, usage, v)) for v in (1e4, 1e5, 1e6)]
+        out.append(f"| {o['label']} | " + " | ".join(cells) + " |")
+    out.append("")
+
+    tokens = [o for o in options if o["kind"] == "token_api"]
+    for d in (o for o in options if o["kind"] == "dedicated_gpu"):
+        for t in tokens:
+            out.append(f"- {d['label']} costs {fmt_usd(dedicated_monthly(d))} a month and is cheaper than "
+                       f"{t['label']} above {fmt_n(crossover(t, d, usage))} features a month.")
+    out.append("")
+
+    for case, items in cfg["fixed_costs"].items():
+        fixed = sum(items.values())
+        out += [f"## Break-even, {case} ({fmt_usd(fixed)} a month before serving)", "",
+                "Paid features a month (paying customers at "
+                f"{usage['requests_per_customer']} features each).", "",
+                "| Option | " + " | ".join(f"{fmt_usd(p)} / feature" for p in cfg["prices"]) + " |",
+                "| --- |" + " --- |" * len(cfg["prices"])]
+        for o in options:
+            cells = []
+            for p in cfg["prices"]:
+                be = break_even(p, o, cfg, fixed)
+                if be["requests"] is None:
+                    cells.append("never")
+                else:
+                    cells.append(f"{fmt_n(be['requests'])} ({fmt_n(be['customers'])})")
+            out.append(f"| {o['label']} | " + " | ".join(cells) + " |")
+        out.append("")
+
+    out += ["## Value of a reviewed draft", "",
+            "| Rubric pass rate | Minutes saved per feature | Value per feature |", "| --- | --- | --- |"]
+    q = cfg["quality"]
+    for p in sorted({0.3, 0.6, q["current_rubric_pass"], 0.85, q["target_rubric_pass"], 0.95}):
+        v = draft_value(p, review)
+        out.append(f"| {p:.0%} | {v['minutes']:.1f} | {fmt_usd(v['usd'])} |")
+    out += ["", f"One rubric point is worth {fmt_usd(value_per_point(review))} per feature to the customer.", ""]
+
+    if "freemium" in cfg:
+        out += freemium_report(cfg)
+    return "\n".join(out)
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2:
+        print(__doc__)
+        return 2
+    print(report(load(argv[1])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

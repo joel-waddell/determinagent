@@ -1,0 +1,194 @@
+# Gherkin generation: monetization economics (E.1)
+
+This is the first service run through Workstream E ([program of work, Amendment 2](../program-of-work.md#workstream-e-service-economics-amendment-2)). It asks whether the T3 Gherkin service can be sold, to whom, at what price and quality, and what volume pays for it. The method is the reusable [template](template.md), and the numbers come from [`config/economics/gherkin.yaml`](../../config/economics/gherkin.yaml) through [`tools/economics/model.py`](../../tools/economics/model.py).
+
+Status: first pass, 2026-11-30. The base case is a **pay-per-request developer API, sold freemium** (Joel's choices). Free usage is capped so that free traffic stays inside free hosting allowances, and capacity is bought only as paid requests arrive. Every input is tagged measured, quoted or assumed, and the assumptions that move the answer are listed at the end with how to measure them.
+
+## Verdict
+
+**Charge for validation, not for generation, and don't charge yet.** In the template's terms, that is *free beta, charge at the bar* now, and *bundle only* for the long run.
+
+1. **Serving cost doesn't decide anything.** A validated feature costs $0.00045 to generate on Claude Haiku 5.5, $0.003 on a self-hosted Qwen3 8B and $0.009 on Sonnet 5.5. Any price a developer would pay is 10 to 400 times that. Break-even is set by fixed costs and price, not by the model.
+2. **A self-hosted SLM is not the cheapest option for an API.** A hosted open-weight model is: Qwen3 30B-A3B on Cloudflare Workers AI costs $0.00027 a feature. Haiku 5.5 is also cheaper than Qwen3 8B on a serverless GPU at every volume, and cheaper than two always-on L4s below about 2.6 million features a month. The SLM's case is privacy, self-hosting and price control, not unit cost.
+3. **Quality is worth far more than cost to the buyer.** Under the [human-review model](#human-review-model), one rubric point is worth about $0.19 per feature to the customer, so a tool that is 25 points better saves them about $4.70 per feature. Compute is a rounding error next to that.
+4. **At 60% on the rubric, the service has nothing to charge for yet.** A developer can prompt Haiku 5.5 directly for under a tenth of a cent. What DeterminAgent adds is the checker pipeline: the official parser, criterion coverage, the scenario checks and the retry loop. That is only worth paying for once it gives clearly better features than direct prompting. Today's 60% is a free-beta level.
+5. **Freemium on free hosting works from day one.** Cloudflare Workers AI's free daily allocation covers about 12,000 features a month on Qwen3 30B-A3B. At 50 free features per account, that is about 245 free accounts, and about 7 paying customers at 3% conversion. Two paying customers cover the $5 a month that turns on paid overage. Each extra free account costs about $0.01 a month, so growing the free tier pays for itself at any conversion above 0.3%. The catch is that Qwen3 30B-A3B has not been screened yet. See [Freemium](#freemium-and-when-to-scale-up).
+6. **Alone, it's a lean side income, not a business.** With $200 a month of fixed cost, the API breaks even at about 4,400 paid features a month at $0.05 each, which is about 45 customers. If it has to carry a quarter of an engineer, that becomes about 88,000 features and 880 customers. A niche developer API is unlikely to reach that. Sharing fixed costs across several validated-generation endpoints is what makes it work, which is why the [domain list](domains.md) matters.
+
+**Proposed quality bar to start charging (not adopted, needs Joel):** rubric pass of at least 85%, *and* at least 10 points above Haiku 5.5 prompted directly without the checkers, on the held-out split. The existing 85% target is unchanged. The new part is the comparison with the do-it-yourself alternative.
+
+## The service and the unit
+
+- **What the customer sends:** a typed requirement (capability, actor, acceptance criteria), as in the v1 request contract.
+- **What they get:** one Gherkin feature that parses with the official parser, covers every criterion, and passes the scenario checks. Or they get a clarifying question.
+- **Unit of sale:** one *validated feature*, meaning a request that ends Resolved. Rejected and Violated requests are not billed. The retry rate is a cost to us, not the customer.
+
+## Cost to serve
+
+Inputs: 2,000 input and 500 output tokens per request including retries (assumed: the rendered prompt is about 5,200 characters, and screen 9 needed 1.15 attempts per request on Qwen3 8B). Ollama's measured counts are lower, at 1,142 in and 318 out, because it reuses its prompt cache.
+
+| Option | 10k / month | 100k / month | 1M / month |
+| --- | --- | --- | --- |
+| Claude Haiku 5.5 (API) | $0.00045 | $0.00045 | $0.00045 |
+| Claude Sonnet 5.5 (API, the program's LLM baseline) | $0.0090 | $0.0090 | $0.0090 |
+| Qwen3 30B-A3B, Cloudflare Workers AI (not yet screened) | $0.00027 | $0.00027 | $0.00027 |
+| Qwen3 8B, serverless L4 | $0.0033 | $0.0033 | $0.0033 |
+| Qwen3 14B, serverless L4 | $0.0053 | $0.0053 | $0.0053 |
+| Qwen3 8B, two always-on L4s with batching | $0.1168 | $0.0117 | $0.0012 |
+
+- Two always-on L4s cost $1,168 a month. They beat Sonnet 5.5 above about 130,000 features a month, and Haiku 5.5 above about 2.6 million.
+- Serverless GPU seconds are assumed: about 12 s per request on an L4 plus 25% idle before scale-down. Screen 9 ran at 21 output tokens a second on a free T4, with p95 latency of 47 s (8B) and 76 s (14B). A paying developer won't accept 47 s, so a production deployment needs at least an L4, and the latency target needs setting in Phase 1.
+- Colab is not a serving option. It is free for screening only.
+
+**What this means for the program.** The cost target is 20% of the LLM baseline (Sonnet 5.5). Haiku 5.5 already meets it at 5%, with no self-hosting. So the program's cost metric no longer separates an SLM from a frontier small model. This is flagged for Joel, not changed: the [proposed target changes](#proposed-target-changes-not-adopted) below say how.
+
+## Market and alternatives
+
+What a developer can use instead, as of 2026-11-30 (sources at the end):
+
+| Alternative | What it costs them | What it gives them |
+| --- | --- | --- |
+| Prompt a hosted model directly | Under $0.001 a feature on Haiku 5.5, about $0.01 on Sonnet 5.5 | Gherkin that often parses. No coverage check, no boundary checks, no receipts |
+| General assistants they already pay for | GitHub Copilot Business is $19 a user a month, with usage credits. Atlassian Rovo comes bundled in Jira and Confluence plans as credits | Write Gherkin on request inside tools they already use |
+| Jira test-generation apps | AI Test Case Generator for Jira is free up to 10 users, then $1.10 a user a month and less at volume. Its metered plans run from $100 for 300 test cases ($0.33 each) to $2,000 for 10,000 ($0.20 each). AssertThat lists AI scenario generation on its free tiers (its price estimator didn't load, so not confirmed) | Generation inside the test-management workflow |
+| Write it by hand | About $37 a feature at 30 minutes and $75 an hour (assumed) | Full control |
+
+**Reading.** Generation is commoditised and priced near zero. The only per-generation anchor found is $0.20 to $0.33 per test case, inside a Jira workflow. A standalone API has to sit below that, so the price range modelled is **$0.02 to $0.20 a feature**, with **$0.05** as the planning price. What a buyer would pay extra for is the guarantee: every feature parses, every criterion is covered, boundaries are tested on both sides, and each answer carries a receipt. That only has value if it measurably beats direct prompting.
+
+**Not yet sized:** how many developer teams would call a Gherkin API. BDD is a minority practice, and no reliable public count was found. The break-even is therefore stated in customers, so it can be checked against the first 20 sign-ups instead of a market estimate.
+
+## Human-review model
+
+Nobody ships a generated feature unreviewed today, so the value of a draft is the reviewer time it saves. The assumed times are 30 minutes to write a feature by hand, 7 minutes to review a good draft, and 15 more to fix a bad one, at a $75 loaded hourly rate.
+
+| Rubric pass rate | Minutes saved per feature | Value per feature |
+| --- | --- | --- |
+| 30% | 12.5 | $15.62 |
+| 60% (today) | 17.0 | $21.25 |
+| 85% (target) | 20.8 | $25.94 |
+| 95% | 22.2 | $27.81 |
+
+Two things follow:
+
+- **Even a 60% draft saves time under review,** so a free or beta draft tier is useful today.
+- **What the customer pays for is the difference from their alternative.** It is not the absolute value. Each rubric point is worth $0.19 a feature, so the gap between DeterminAgent and direct prompting is what can be priced.
+
+Two service tiers follow from this:
+
+| Tier | Human review | Quality bar | Price position |
+| --- | --- | --- | --- |
+| Draft | Always, by the customer | Rubric ≥ 85% and ≥ direct prompting + 10 points | $0.02 to $0.10 a feature |
+| Autonomous, such as features written straight into CI | None, or by sampling | Rubric ≥ 95% on held-out cases, every deterministic check passing, and receipts | Premium, at the $0.20 anchor or above |
+
+The review times are the weakest inputs. The 0.6 intake user tests can time them at no extra cost: have each tester write one feature by hand, review one good draft and fix one bad draft.
+
+## Pricing and break-even
+
+Payments are 2.9% plus $0.30 an invoice. Each customer is billed monthly for 100 features (assumed).
+
+**Lean: $200 a month of tooling, and Joel's time is not costed.** The table shows paid features a month, with customers in brackets.
+
+| Option | $0.02 | $0.05 | $0.10 | $0.20 |
+| --- | --- | --- | --- | --- |
+| Claude Haiku 5.5 (API) | 12,524 (126) | 4,435 (45) | 2,136 (22) | 1,049 (11) |
+| Claude Sonnet 5.5 (API) | 26,955 (270) | 5,472 (55) | 2,351 (24) | 1,098 (11) |
+| Qwen3 8B, serverless L4 | 15,279 (153) | 4,738 (48) | 2,204 (23) | 1,065 (11) |
+| Qwen3 14B, serverless L4 | 18,032 (181) | 4,973 (50) | 2,253 (23) | 1,077 (11) |
+| Qwen3 8B, two always-on L4s | 83,314 (834) | 30,033 (301) | 14,538 (146) | 7,155 (72) |
+
+**Staffed: $3,950 a month, with a quarter of an engineer for upkeep and support.**
+
+| Option | $0.02 | $0.05 | $0.10 | $0.20 |
+| --- | --- | --- | --- | --- |
+| Claude Haiku 5.5 (API) | 247,339 (2,474) | 87,584 (876) | 42,179 (422) | 20,708 (208) |
+| Claude Sonnet 5.5 (API) | 532,346 (5,324) | 108,072 (1,081) | 46,416 (465) | 21,680 (217) |
+| Qwen3 8B, serverless L4 | 301,758 (3,018) | 93,558 (936) | 43,517 (436) | 21,026 (211) |
+| Qwen3 14B, serverless L4 | 356,113 (3,562) | 98,205 (983) | 44,497 (445) | 21,252 (213) |
+| Qwen3 8B, two always-on L4s | 311,694 (3,117) | 112,361 (1,124) | 54,389 (544) | 26,768 (268) |
+
+- **The serving choice barely moves break-even** at these prices. The exceptions are always-on GPUs at low volume and Sonnet at $0.02.
+- **Price and fixed cost move it a lot.** At $0.20, the price only an autonomous tier could charge, even the staffed case needs about 210 customers.
+- **Free tier:** covered next.
+
+## Freemium and when to scale up
+
+Joel's model: give a free allowance, size the free cap so that free traffic fits inside free hosting allowances, and buy capacity only as paid requests arrive. The tables come from the `freemium` block of the config. Free cap is 50 features per account a month, and the paid price is $0.05 a feature.
+
+| Free host | Free features a month | Free accounts at the cap | Paying customers at 1% / 3% / 5% | Margin per paying customer a month |
+| --- | --- | --- | --- | --- |
+| Cloudflare Workers AI free allocation (10,000 neurons a day), Qwen3 30B-A3B | 12,245 | 245 | 2.4 / 7.3 / 12.2 | $4.53 |
+| Modal Starter monthly credit ($30), Qwen3 8B on a serverless L4 | 9,010 | 181 | 1.8 / 5.4 / 9.0 | $4.22 |
+
+- **Workers AI is the better free host.** Its allocation is a hard daily cap, so free traffic can't create a bill. Past the allocation, a free account costs $0.0135 a month, so widening the free tier pays for itself at any conversion above 0.30%. On Modal's credit, a free account costs $0.17, and widening only pays above 3.9% conversion.
+- **The model is the open question.** Workers AI hosts Qwen3 30B-A3B, but not the screened Qwen3 8B. Screening 30B-A3B on T3 is the first step. Sixty cases use about 1,500 neurons, so a screen fits inside one day's free allocation. It needs Joel's Cloudflare account and an API token, and a check that Workers AI accepts the runner's JSON schema.
+- **The checker pipeline can also run free.** The JavaScript core could run in Cloudflare Workers (free plan), or the Python core in Cloud Run, whose free tier covers 2 million requests and 180,000 vCPU-seconds a month. The checkers take milliseconds per request. Whether they fit inside the Workers free plan's CPU limit per request is unmeasured.
+- **Conversion is assumed at 3%,** with a range of 1% to 5%. One published benchmark puts good self-serve freemium conversion at 3% to 5%, with a median of 5% for developer-focused companies.
+
+**The levers, in the order to use them:**
+
+1. **Free cap per account (50 a month).** If free demand outgrows the allowance, lower the cap before paying for free usage. At 25, the same allowance serves about 490 accounts.
+2. **Daily limits.** The allocation resets daily, at about 400 features a day, so a per-account daily limit (such as 10) stops one account using up a day's allocation.
+3. **Paid priority.** From stage 1, paid requests go through paid overage and never queue behind the free cap.
+4. **Buy free capacity** only when measured conversion is above the break-even (0.30% on Workers AI).
+
+**Stages and their triggers.** The table gives the paying customers each stage needs to break even, and the free accounts that takes at 3% conversion, served on Workers AI.
+
+| Stage | Fixed a month | Paying customers to break even | Free accounts needed | Free usage past the allowance a month | Enter when |
+| --- | --- | --- | --- | --- | --- |
+| 0: free hosting | $0 | 0 | 0 | $0 | Launch: Workers AI free allocation for the model, and a free tier for the checkers |
+| 1: paid overage on | $5 | 2 | 37 | $0 | First paying customer: turn on Workers Paid so paid requests bill as overage |
+| 2: lean | $200 | 45 | 1,473 | $17 | Paid margin covers $200 of metering, monitoring and support tooling, two months running |
+| 3: warm GPU | $784 | 174 | 5,772 | $74 | A screened model needs its own GPU for quality or latency, and paid margin covers one always-on L4 plus stage 2 |
+| 4: staffed | $3,950 | 873 | 29,079 | $389 | Paid margin covers a quarter of an engineer plus tooling, three months running |
+
+- **Stages 0 and 1 are reachable with almost no risk.** The out-of-pocket cost is $0 to $5 a month.
+- **Stage 2 needs about 1,500 free accounts.** That is the first real test of demand.
+- **Stage 4 needs about 29,000 free accounts for Gherkin alone,** which is unlikely. That is the case for sharing stages 2 to 4 across several services.
+- Free allowances change: Cloudflare moved three models to paid plans in July 2026. If the allowance disappears, 245 free accounts cost about $3.30 a month on paid Workers AI, so the plan survives it.
+
+## Alternatives to the base case
+
+| Model | When it beats the API | Notes |
+| --- | --- | --- |
+| Per seat, as a Jira or Azure DevOps add-on | When workflow integration is the product | The market price is about $1 a user a month, so it needs thousands of seats |
+| Self-hosted licence for regulated enterprises | When requirements can't leave the network | Here the SLM's cost and privacy profile actually matter. One $20k–$50k a year licence (assumed, unvalidated) covers the staffed case on its own |
+| Bundled endpoint in a multi-domain "validated generation" API | When several domains share fixed costs | Spreads the $3,950 a month. This is the reason for the [domain list](domains.md) |
+
+## Proposed target changes (not adopted)
+
+These are proposals for Joel. The baseline targets stay as they are until he decides.
+
+1. **Add a do-it-yourself baseline arm.** Run Haiku 5.5 with the same prompt but *without* the checkers and retries, alongside the Sonnet 5.5 baseline. The checker pipeline's value is the gap between the two.
+2. **Make quality relative for monetization.** Paid launch needs rubric ≥ 85% and ≥ the DIY arm + 10 points on held-out cases. An autonomous tier needs ≥ 95%.
+3. **Re-anchor the cost target.** "≤ 20% of Sonnet 5.5" is met by Haiku 5.5. Either compare against the cheapest frontier small model, or replace it with cost per *validated* feature at a stated price margin, such as ≤ 10% of price.
+4. **Set an end-to-end latency target for a paid API,** for example a p95 of 15 s or less, measured on the production GPU and not on Colab.
+
+## Assumptions that move the answer
+
+| Assumption | Value used | Moves | How to measure | When |
+| --- | --- | --- | --- | --- |
+| Qwen3 30B-A3B quality on T3 (the free host's model) | Unknown | Whether freemium runs on free hosting | Screen on Workers AI's free allocation, 60 cases | Needs Joel's Cloudflare token |
+| Free-to-paid conversion | 3% | Free accounts each stage needs | Beta sign-ups and payments | After a beta |
+| Quality of direct prompting (DIY arm) | Unknown | Whether there is anything to charge for | Haiku 5.5 and Sonnet 5.5 through the T3 runner, with and without checkers, 60 cases. About $1 | Needs the API key (open decision in [slm-strategy.md](../slm-strategy.md#open-decisions-for-joel)) |
+| Review and authoring minutes | 30 / 7 / 15 | Value per feature and per point | Time testers in the 0.6 user tests | 0.6 step 4 |
+| Features per customer a month | 100 | Customers needed | First beta sign-ups | After a beta |
+| Price developers accept | $0.05 | Break-even | Five to ten developer interviews, then a priced beta | Joel |
+| GPU seconds per request on an L4 | 15 (8B) | SLM serving cost | One Phase 1 run on an L4 with vLLM | Phase 1 |
+| Fixed cost | $200 or $3,950 | Break-even | Joel's call on who runs it | Joel |
+
+## Sources
+
+Accessed 2026-11-30. Prices change, so re-check them when refreshing (E.6).
+
+- Claude API prices for Haiku 5.5 and Sonnet 5.5: Anthropic API pricing, from the Claude API reference used by this repo (Sonnet 5.5 as in [slm-strategy.md](../slm-strategy.md#llm-baseline)).
+- Modal GPU prices, with L4 at $0.000222/s and T4 at $0.000164/s: [modal.com/pricing](https://modal.com/pricing).
+- Cloudflare Workers AI: 10,000 free neurons a day, $0.011 per 1,000 neurons above that, and Qwen3 30B-A3B at $0.051 input and $0.335 output per million tokens: [pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). The July 2026 move of some models to paid plans: [changelog](https://developers.cloudflare.com/changelog/post/2026-07-28-models-require-workers-paid/).
+- Cloud Run free tier, with 2 million requests, 180,000 vCPU-seconds and 360,000 GiB-seconds a month: [Cloud Run pricing](https://cloud.google.com/run/pricing).
+- Freemium conversion benchmarks: [Lenny's Newsletter](https://www.lennysnewsletter.com/p/what-is-a-good-free-to-paid-conversion).
+- Modal Starter plan, $30 a month of free credit: [modal.com/pricing](https://modal.com/pricing).
+- Qwen3 8B on OpenRouter: no provider has served it since 2026-11-08, so no hosted token price was used: [openrouter.ai/qwen/qwen3-8b](https://openrouter.ai/qwen/qwen3-8b).
+- AI Test Case Generator for Jira, per-user plans (dated 2025-09-26): [pricing overview, unlimited](https://intercom.help/aitestcasegenerator/en/articles/9945327-pricing-overview-for-ai-test-case-generator-for-jira-unlimited). Metered plans: [pricing overview, metered](https://intercom.help/aitestcasegenerator/en/articles/9945351-pricing-overview-for-ai-test-case-generator-for-jira-metered).
+- AssertThat BDD for Jira, tiers listed as free and the estimator not loaded: [Atlassian Marketplace](https://marketplace.atlassian.com/apps/1219033/assertthat-bdd-cucumber-ai-test-management-for-jira?tab=pricing).
+- GitHub Copilot seat prices and usage-based billing: [GitHub blog, 2026-04-27](https://github.blog/2026-05-01-github-copilot-is-moving-to-usage-based-billing/).
+- Atlassian Rovo credits, from a third-party article to be confirmed with Atlassian: [Redress Compliance](https://redresscompliance.com/atlassian-rovo-ai-licensing-cost-negotiation.html).
+- Screen 9 measurements: `golden-set/screen-results/determinagent-screen-9.zip` and `determinagent-screen-9-14b.zip` in the project files, and [slm-strategy.md](../slm-strategy.md#screen-9-results-2026-11-30-the-new-checks-in-the-retry-loop).
