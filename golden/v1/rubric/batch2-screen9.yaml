@@ -1,0 +1,74 @@
+# Rubric labels for screen 9: Qwen3 8B, T3 Gherkin, prompt v1/1.4.0 with the PR 33 checks, on golden/v1/batch2.yaml.
+# "proposed" is Claude's answer; "checks" is the expert's.
+rubric_version: 1.0.0
+golden: golden/v1/batch2.yaml
+labels:
+- case_id: T3-B2-011
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 31e527ea5ac11d62
+  output: "Feature: Ticket sales stop at venue capacity of 500\n\n  Scenario: Sell the 500th ticket\n    Given the venue capacity\
+    \ is 500\n    When a customer tries to buy the 500th ticket\n    Then the ticket is successfully sold\n\n  Scenario: Refuse\
+    \ the 501st ticket\n    Given the venue capacity is 500\n    When a customer tries to buy the 501st ticket\n    Then the\
+    \ ticket is not sold\n"
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: The When is now an attempt ('tries to buy the 501st ticket'), which fixes Joel's screen 8 G3 fail. 500th
+    sold, 501st not sold.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-023
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: c1466fa7923e5138
+  output: "Feature: Table holds released 15 minutes after booking time\n\n  Scenario: Table is held until 15 minutes after\
+    \ booking time\n    Given the booking time is 14:00\n    When the booking is made\n    Then the table is held until 14:15\n\
+    \n  Scenario: Table is released after 15 minutes\n    Given the booking time is 14:00\n    When the booking is made\n\
+    \    Then the table is released at 14:15\n\n  Scenario: Table is released after 15 minutes and not held beyond\n    Given\
+    \ the booking time is 14:00\n    When the booking is made\n    Then the table is not held beyond 14:15\n\n  Scenario:\
+    \ Table is released just after 15 minutes\n    Given the booking time is 14:00\n    When the booking is made\n    Then\
+    \ the table is released at 14:15:01\n\n  Scenario: Table is still held just before 15 minutes\n    Given the booking time\
+    \ is 14:00\n    When the booking is made\n    Then the table is still held at 14:14:59\n"
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: 'The fault Joel failed on screen 8 remains: every When is ''the booking is made'', so time never advances,
+    and the Thens restate the schedule at 14:14:59, 14:15 and 14:15:01. ''Held until 14:15'' and ''released at 14:15'' also
+    conflict.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-B2-024
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: b727193327e894af
+  output: "Feature: One-time codes that expire after 5 minutes\n\n  Scenario: A code works for 5 minutes after it is sent\n\
+    \    Given the code was sent 4 minutes 59 seconds ago\n    When the account holder uses the code\n    Then the code is\
+    \ accepted and the action is completed\n\n  Scenario: A code does not work after 5 minutes\n    Given the code was sent\
+    \ 5 minutes and 1 second ago\n    When the account holder uses the code\n    Then the code is rejected and the action\
+    \ is not completed\n"
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: '4:59 accepted and 5:01 rejected now cover the boundary. G1 still fails as on screen 8: ''the action is completed''
+    or ''not completed'' is an unspecified action beyond accepting or rejecting the code.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
