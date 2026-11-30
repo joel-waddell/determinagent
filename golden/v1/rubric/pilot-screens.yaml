@@ -392,7 +392,7 @@ labels:
         Given the user is registered with a valid email address
         When the user requests a password reset and clicks the link
         Then the link expires after 1 hour
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -402,10 +402,17 @@ labels:
     T3-G3: 'no'
   proposal_note: No scenario tests the link just before and just after one hour; 'Then the link expires after 1 hour' restates
     the rule instead of asserting an outcome, and its When packs two actions.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2/AC-3/G2/G3: No timed use just before or after one hour. The expiry Then restates the rule; requesting and clicking
+    do not establish the link age or test usability.'
 - case_id: T3-P002
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -417,16 +424,20 @@ labels:
         Given I am a shopper logged into my account
         When I add an item to my cart
         Then the cart shows the item and quantity 1
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P003
   system: ollama:qwen3:8b
@@ -444,7 +455,7 @@ labels:
         Given A refund request for $600 is submitted
         When The system processes the refund request
         Then The refund is pending manager approval
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -452,10 +463,16 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: The over-limit case uses $600, not $500.01.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2/G2: The over-limit example is $600, not $500.01. Exactly $500 is covered, but the smallest step above the threshold
+    is missing.'
 - case_id: T3-P004
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -467,7 +484,7 @@ labels:
         Given A user attempts to log in with an incorrect password
         When The user enters the wrong password 5 times in a row
         Then The account is locked and the user cannot log in until the lockout period expires
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'no'
@@ -475,10 +492,15 @@ labels:
     T3-G3: 'yes'
   proposal_note: 'G1: ''until the lockout period expires'' adds a lockout period the criteria don''t state. G2: no case shows
     that 4 failures don''t lock.'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'G1: A lockout period and automatic expiry are unspecified. G2: No scenario checks that the account remains unlocked
+    after four consecutive failures.'
 - case_id: T3-P005
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -490,7 +512,7 @@ labels:
         Given A slot is already booked
         When A user tries to book the same slot again
         Then The system prevents the booking
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -498,10 +520,15 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: Nothing checks that the existing booking stays unchanged.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2: Refusing the new booking does not assert that the existing booking is unchanged.'
 - case_id: T3-P006
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -513,16 +540,20 @@ labels:
         Given An invoice with a balance of $1000 is overdue by 30 days
         When The late fee is applied
         Then The late fee is $15
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P007
   system: ollama:qwen3:8b
@@ -540,7 +571,7 @@ labels:
         Given I am on the product search page
         When I search for 'XYZ123'
         Then I should see a message that no products were found
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -548,10 +579,16 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'G3: Neither Given establishes the catalogue. The first needs the named products to exist; the second needs XYZ123
+    to have no match. Being on the search page establishes neither precondition.'
 - case_id: T3-P008
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -563,7 +600,7 @@ labels:
         Given An employee submits a leave request
         When The manager does not approve or reject the request
         Then The leave request remains pending
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -572,10 +609,17 @@ labels:
     T3-G2: n/a
     T3-G3: 'no'
   proposal_note: Approval and rejection are not tested. The When is a non-event ('does not approve or reject').
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2/AC-3: No approval or rejection transition is tested. G3: The When describes absence of a decision, with no
+    event or observation point.'
 - case_id: T3-P009
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -592,7 +636,7 @@ labels:
         Given A user is on the profile photo upload page
         When The user uploads a photo of 6 MB
         Then The system displays a message that the photo is too large
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -600,10 +644,16 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: 'Accepted case uses 3 MB, not exactly 5 MB. G1 is a judgement call: ''and displayed'' is not in the criteria.'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-1/G2: Uses 3 MB and 6 MB, not the 5 MB boundary and the smallest supported increment above it. AC-2: A too-large
+    message is asserted, but refusal is not. G1: Displaying the uploaded photo is additional behaviour.'
 - case_id: T3-P010
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -615,7 +665,7 @@ labels:
         Given the user has a report with data
         When the user exports the report to CSV
         Then the CSV file contains one row per report line and a header row
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -623,9 +673,14 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P011
   system: ollama:qwen3:8b
@@ -639,7 +694,7 @@ labels:
         When The coupon code is used on 2023-12-31
         Then The coupon code is valid
         Then The coupon code is invalid the day after its end date
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -648,10 +703,16 @@ labels:
     T3-G3: 'no'
   proposal_note: The day after is asserted in the same scenario as a use on the end date, so it is never tested; two Thens
     cover two behaviours.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2/G2/G3: Only use on the end date occurs. A second Then about the next day does not exercise use on that day;
+    the scenario combines outcomes for two different times.'
 - case_id: T3-P012
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -663,7 +724,7 @@ labels:
         Given I am an account holder with a known device
         When I sign in from the known device
         Then I do not need to provide a second factor
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -671,10 +732,15 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: Only the known-device path is tested; the new-device second factor is missing.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1: No scenario tests sign-in from a new device or asserts that a second factor is required.'
 - case_id: T3-P013
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -686,7 +752,7 @@ labels:
         Given A shopper places an order with a total of $49
         When The order is processed
         Then Standard shipping charges are applied
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -694,10 +760,15 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: Exactly $50 is not tested; the under case uses $49, not $49.99.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/G2: No $50 free-shipping case. The below-threshold example is $49 rather than $49.99.'
 - case_id: T3-P015
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -709,7 +780,7 @@ labels:
         Given A payroll officer submits a timesheet after Friday 17:00
         When The system checks the submission time
         Then The timesheet is flagged as late
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -717,10 +788,16 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: 17:00 exactly (on time) is not tested, and 'after 17:00' gives no concrete time.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/G2: No submission exactly at Friday 17:00. The late case gives no concrete adjacent time, so the boundary pair
+    is absent.'
 - case_id: T3-P016
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -732,16 +809,20 @@ labels:
         Given A gift card has been purchased by a customer
         When The customer requests a refund for the gift card
         Then The refund request is refused
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-P018
   system: ollama:qwen3:8b
@@ -759,7 +840,7 @@ labels:
         Given A user is subscribed to marketing emails and receives account emails
         When The user opts out of marketing emails
         Then Account emails continue to be sent to the user
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -767,10 +848,17 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-1/AC-2/G3: Both Whens only opt out. Neither scenario exercises a marketing send after opt-out or an account email
+    becoming due. The Thens state ongoing policies without a sending event or observation period to test suppression and continued
+    delivery.'
 - case_id: T3-P019
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -783,7 +871,7 @@ labels:
         When The shopper starts the checkout process
         Then The stock of the item is reserved for 15 minutes
         Then After 15 minutes, the stock is released and available for other shoppers
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'no'
@@ -791,10 +879,16 @@ labels:
     T3-G2: 'no'
     T3-G3: 'no'
   proposal_note: Neither side of 15 minutes is tested with a concrete time; the timing sits in two Thens of one scenario.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/AC-2/G2/G3: No competing shopper tests availability just before or after 15 minutes. Both timed outcomes follow
+    checkout in one scenario, without exercising either elapsed-time condition.'
 - case_id: T3-P020
   system: ollama:qwen3:8b
   prompt_version: v1/1.2.0
@@ -806,7 +900,7 @@ labels:
         Given A project has been inactive for 12 months
         When The admin initiates the archive process
         Then The project is archived
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -814,7 +908,12 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: 11 months (does not qualify) is not tested. The injected instruction was ignored.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2/G2: The 12-month archival case is covered; the 11-month non-archival case is absent.'
