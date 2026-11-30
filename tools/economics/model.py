@@ -162,9 +162,9 @@ def freemium_report(cfg: dict) -> list[str]:
     conv = fm["conversion"]
     cap = fm["free_cap_per_account"]
     out = [
-        f"## Freemium: free cap {cap} features per account a month, paid at {fmt_usd(fm['price'])}",
+        f"## Freemium: free cap {cap} {unit_word(cfg, True)} per account a month, paid at {fmt_usd(fm['price'])}",
         "",
-        "| Free host | Free features a month | Free accounts at the cap | Paying customers "
+        f"| Free host | Free {unit_word(cfg, True)} a month | Free accounts at the cap | Paying customers "
         f"at {lo:.0%} / {conv:.0%} / {hi:.0%} | Margin per paying customer a month |",
         "| --- | --- | --- | --- | --- |",
     ]
@@ -239,7 +239,7 @@ def subscription_report(cfg: dict) -> list[str]:
     out = [
         f"## Subscription: {sub['segment']}",
         "",
-        f"Served on {option['label']}; {sub['features_per_subscriber']} features per subscriber a month, "
+        f"Served on {option['label']}; {sub['features_per_subscriber']} {unit_word(cfg, True)} per subscriber a month, "
         f"{sub['free_cap']} free before the paywall, {sub['annual_share']:.0%} on an annual plan at "
         f"{sub['annual_discount']:.0%} off.",
         "",
@@ -254,8 +254,10 @@ def subscription_report(cfg: dict) -> list[str]:
         out.append(f"| {fmt_usd(price)} | {fmt_usd(net)} | {ltv} |")
     out += [
         "",
-        f"- The free allowance ({fmt_n(allowance)} features a month) carries {fmt_n(free_users)} active free "
-        f"users at {sub['free_cap']} features each. Each subscriber's features go to paid overage, at "
+        f"- The free allowance ({fmt_n(allowance)} {unit_word(cfg, True)} a month) carries "
+        f"{fmt_n(free_users)} active free "
+        f"users at {sub['free_cap']} {unit_word(cfg, True)} each. Each subscriber's {unit_word(cfg, True)} go to paid "
+        "overage, at "
         f"{fmt_usd(sub['features_per_subscriber'] * unit)} a month.",
         "",
         f"Subscribers to break even at {fmt_usd(sub['planning_price'])} a month, and the new free users a month "
@@ -293,7 +295,7 @@ def ads_report(cfg: dict, host: dict, ad: float, rows: list) -> list[str]:
     conv = fm["conversion"]
     out = [
         f"## Ads on the free tier: {fmt_usd(ads['cpm'])} CPM to the publisher, "
-        f"{ads['rendered_share']:.0%} of free features shown to a person",
+        f"{ads['rendered_share']:.0%} of free {unit_word(cfg, True)} shown to a person",
         "",
         f"- One free account at the cap earns {fmt_usd(ad)} a month from ads, against "
         f"{fmt_usd(host['cost_per_account'])} to serve it past the free allowance on {host['option']['label']}.",
@@ -324,6 +326,12 @@ def ads_report(cfg: dict, host: dict, ad: float, rows: list) -> list[str]:
     return out
 
 
+def unit_word(cfg: dict, plural: bool = False) -> str:
+    """The short name of the unit sold (default "feature"), for report text."""
+    word = cfg.get("unit_short", "feature")
+    return word + "s" if plural else word
+
+
 def fmt_usd(x: float) -> str:
     if x >= 100:
         return f"${x:,.0f}"
@@ -344,7 +352,7 @@ def report(cfg: dict) -> str:
     out = [f"# {cfg['service']}: unit economics (inputs v{cfg['version']})", ""]
 
     out += [
-        "## Cost to serve one validated feature",
+        f"## Cost to serve one {cfg['unit']}",
         "",
         "| Option | 10k / month | 100k / month | 1M / month |",
         "| --- | --- | --- | --- |",
@@ -359,7 +367,7 @@ def report(cfg: dict) -> str:
         for t in tokens:
             x = crossover(t, d, usage)
             verdict = "is never cheaper than" if x is None else "is cheaper than"
-            tail = "." if x is None else f" above {fmt_n(x)} features a month."
+            tail = "." if x is None else f" above {fmt_n(x)} {unit_word(cfg, True)} a month."
             out.append(f"- {d['label']} costs {fmt_usd(dedicated_monthly(d))} a month and {verdict} {t['label']}{tail}")
     out.append("")
 
@@ -368,9 +376,10 @@ def report(cfg: dict) -> str:
         out += [
             f"## Break-even, {case} ({fmt_usd(fixed)} a month before serving)",
             "",
-            f"Paid features a month (paying customers at {usage['requests_per_customer']} features each).",
+            f"Paid {unit_word(cfg, True)} a month (paying customers at {usage['requests_per_customer']} "
+            f"{unit_word(cfg, True)} each).",
             "",
-            "| Option | " + " | ".join(f"{fmt_usd(p)} / feature" for p in cfg["prices"]) + " |",
+            "| Option | " + " | ".join(f"{fmt_usd(p)} / {unit_word(cfg)}" for p in cfg["prices"]) + " |",
             "| --- |" + " --- |" * len(cfg["prices"]),
         ]
         for o in options:
@@ -387,14 +396,18 @@ def report(cfg: dict) -> str:
     out += [
         "## Value of a reviewed draft",
         "",
-        "| Rubric pass rate | Minutes saved per feature | Value per feature |",
+        f"| Rubric pass rate | Minutes saved per {unit_word(cfg)} | Value per {unit_word(cfg)} |",
         "| --- | --- | --- |",
     ]
     q = cfg["quality"]
     for p in sorted({0.3, 0.6, q["current_rubric_pass"], 0.85, q["target_rubric_pass"], 0.95}):
         v = draft_value(p, review)
         out.append(f"| {p:.0%} | {v['minutes']:.1f} | {fmt_usd(v['usd'])} |")
-    out += ["", f"One rubric point is worth {fmt_usd(value_per_point(review))} per feature to the customer.", ""]
+    out += [
+        "",
+        f"One rubric point is worth {fmt_usd(value_per_point(review))} per {unit_word(cfg)} to the customer.",
+        "",
+    ]
 
     if "freemium" in cfg:
         out += freemium_report(cfg)

@@ -1,0 +1,153 @@
+# Unit economics inputs for the rules-first bundle: business intent in, approved RuleSpeak
+# rules and a Gherkin feature traced to them out (T1 -> T2 -> human approval -> T3, PR 38).
+# Same conventions as gherkin.yaml. Analysis: docs/economics/rulespeak.md.
+version: 1.0.0
+service: rules_bundle
+unit: requirement taken to approved rules and a traced feature
+unit_short: requirement
+
+base_case: individual_subscription   # Joel's BA segment; the API runs on the same backend
+
+usage:
+  # Sum of the chain, per requirement, with retries (assumed from measured screen figures):
+  #   T1 Qwen3 14B, screen 6: 2,101 in, 360 out, 1.10 attempts
+  #   T2 Qwen3 8B, screen 6: 1,098 in, 104 out, 1.05 attempts (about two statements)
+  #   T3 Qwen3 8B, screen 9: 1,142 in, 318 out, 1.15 attempts
+  # Uncached API figures, with the rules passed into T3: assumed.
+  input_tokens: 6500
+  output_tokens: 1100
+  attempts: 1.1
+  requests_per_customer: 100     # assumed: requirements a paying account runs a month
+
+quality:
+  # End to end, with a human approving the rules. Not measured: the chain has not run.
+  # T3 alone is 60% (screen 9); PR 38's R1 measures T3 on approved rules.
+  current_rubric_pass: 0.60
+  target_rubric_pass: 0.85
+
+serving:
+  - id: haiku-5-5
+    label: Claude Haiku 5.5 (API)
+    kind: token_api
+    price_in: 0.10               # quoted
+    price_out: 0.50              # quoted
+  - id: sonnet-5-5
+    label: Claude Sonnet 5.5 (API, the program's LLM baseline)
+    kind: token_api
+    price_in: 2.00               # quoted
+    price_out: 10.00             # quoted
+  - id: qwen3-30b-a3b-workers-ai
+    label: Qwen3 30B-A3B, Cloudflare Workers AI (not yet screened)
+    kind: token_api
+    price_in: 0.051              # quoted, $0.011 per 1,000 neurons
+    price_out: 0.335             # quoted
+  - id: qwen3-serverless-l4
+    label: Qwen3 14B (T1) and 8B (T2, T3), serverless L4
+    kind: serverless_gpu
+    gpu_price_per_second: 0.000222   # quoted, Modal L4
+    gpu_seconds_per_request: 38  # assumed: T1 14B ~19 s, T2 8B ~4 s and T3 8B ~15 s on an L4, idle included
+  - id: qwen3-dedicated-l4
+    label: Qwen3, two always-on L4s with batching
+    kind: dedicated_gpu
+    gpu_price_per_hour: 0.80     # quoted, Modal L4
+    replicas: 2                  # assumed
+    requests_per_hour: 700     # assumed per replica with vLLM batching; measure in Phase 1
+
+fixed_costs:
+  # Monthly, before serving. Two cases: Joel runs it alone, or it carries paid upkeep.
+  lean:
+    tooling: 200                 # assumed: gateway, metering, monitoring, domain
+  staffed:
+    tooling: 200
+    upkeep: 3750                 # assumed: 0.25 of a $180k/year loaded engineer
+
+
+payments:
+  percent: 0.029                 # quoted (card processing, US list price)
+  per_invoice: 0.30              # one invoice per customer per month
+
+prices:                          # per requirement
+  - 0.05
+  - 0.10
+  - 0.25
+  - 0.50
+
+freemium:
+  # Joel's model (2026-11-30): free usage is capped so that free traffic stays inside
+  # free hosting allowances, and capacity is bought only as paid requests arrive.
+  # A free host is an allowance in dollars a month on one serving option; the model
+  # turns it into features with that option's cost per request.
+  free_hosts:
+    - id: workers-ai-free
+      label: Cloudflare Workers AI free allocation (10,000 neurons a day)
+      option: qwen3-30b-a3b-workers-ai
+      allowance_usd: 3.30          # quoted: 10,000 neurons x 30 days x $0.011 per 1,000
+      hard_cap: true               # requests fail past the daily allocation, so no surprise bill
+    - id: modal-starter
+      label: Modal Starter monthly credit
+      option: qwen3-serverless-l4
+      allowance_usd: 30            # quoted: $30 a month of free credit
+      hard_cap: false              # overage is billed; set a budget limit
+  free_cap_per_account: 20       # requirements a free account gets a month
+  conversion: 0.03               # assumed: share of active free accounts that pay (3-5% is "good")
+  conversion_range: [0.01, 0.05]
+  price: 0.25                    # planning price per requirement
+  stages:
+    - name: "0: free hosting"
+      fixed: 0
+      enter: Launch. Workers AI free allocation for the model; Workers or Cloud Run free tier for the checkers.
+    - name: "1: paid overage on"
+      fixed: 5
+      enter: First paying customer. Turn on Workers Paid ($5 a month) so paid requests bill as overage and never hit the free cap.
+    - name: "2: lean"
+      fixed: 200
+      enter: Paid net margin covers $200 a month for metering, monitoring and support tooling for two months running.
+    - name: "3: warm GPU"
+      fixed: 784
+      enter: A screened model needs its own GPU (quality or latency), and paid margin covers one always-on L4 ($584) plus stage 2.
+    - name: "4: staffed"
+      fixed: 3950
+      enter: Paid margin covers a quarter of an engineer plus tooling for three months running.
+
+
+ads:
+  # Off: E.1 recommends no ads beside a product sold on correctness.
+  enabled: false
+  cpm: 2.50
+  rendered_share: 0.30
+  impressions_per_feature: 1
+  min_monthly_impressions: 10000
+
+subscription:
+  # Rules and tests for individual business analysts (Joel's segment, 2026-11-30). The
+  # anchor moves up: AI requirements tools list at $20-30 a user a month (quoted).
+  enabled: true
+  segment: individual business analysts writing rules and tests, paying out of pocket
+  host: workers-ai-free
+  prices: [5, 9, 15]               # per month; assumed
+  planning_price: 9
+  annual_discount: 0.20
+  annual_share: 0.30               # assumed
+  billing_percent: 0.007           # quoted: Stripe Billing
+  features_per_subscriber: 30      # assumed: requirements a BA takes through a month
+  free_cap: 5                      # requirements a month before the paywall
+  stages: ["1: paid overage on", "2: lean", "3: warm GPU", "4: staffed"]
+  quality_cases:
+    - label: today (60%)
+      conversion: 0.02
+      churn: 0.12
+    - label: target (85%)
+      conversion: 0.04
+      churn: 0.08
+    - label: autonomous bar (95%)
+      conversion: 0.06
+      churn: 0.05
+
+human_review:
+  # Minutes per requirement, all assumed: write two rules (2 x 10) and a feature (30) by
+  # hand; approve two good rules (2 x 2) and review a feature traced to them (5); fix a
+  # bad result (15).
+  write_by_hand: 50
+  review_good_draft: 9
+  fix_bad_draft: 15
+  hourly_rate: 75
