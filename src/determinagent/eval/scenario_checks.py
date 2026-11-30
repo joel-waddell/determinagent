@@ -104,6 +104,13 @@ _TIME_IN_THEN = re.compile(
 )
 
 
+# A number followed by what it counts stays a count: "at most 3 payments", "the 4th charge".
+_COUNTS_THINGS = re.compile(
+    r"^(?:st|nd|rd|th)?\s*(?!(?:is|was|has|does|less|plus|minus|needs|waits|gets|requires|pays)\b)[a-z-]+s\b|^(?:st|nd|rd|th)\b",
+    re.I,
+)
+
+
 def _family(text: str) -> list[tuple[str, str]]:
     """Every (family, value) quantity in ``text``, each span counted once, most specific family first."""
     found, taken = [], []
@@ -146,7 +153,7 @@ def limits(requirement: dict[str, Any]) -> list[tuple[str, str]]:
                 if fam == "percent" and not re.search(r"\b(?:up to|over|under|above|below|at least|at most)\b", clause):
                     governed = False
                 if governed:
-                    if fam == "count" and _MONEY_WORDS.search(clause) and not re.search(r"\d(?:st|nd|rd|th)\b", clause):
+                    if fam == "count" and _MONEY_WORDS.search(clause) and not _COUNTS_THINGS.match(after):
                         fam = "money"
                     out.append((fam, clause.strip()))
                     break

@@ -204,3 +204,30 @@ def test_money_is_stepped_by_one_cent():
 def test_more_non_events_are_reported(when):
     reply = _reply(("S", [("Given", "a delivery"), ("When", when), ("Then", "it cannot be recorded")], NO_EX))
     assert any("does not happen" in p for p in scenario_checks.problems(reply, {"capability": "x"}))
+
+
+def test_a_count_of_payments_stays_a_count():
+    req = {"capability": "a customer may make at most 3 payments per day", "acceptance_criteria": []}
+    assert [f for f, _ in scenario_checks.limits(req)] == ["count"]
+    reply = _reply(
+        (
+            "At",
+            [
+                ("Given", "a customer has made 2 payments today"),
+                ("When", "they make payment 3"),
+                ("Then", "it is accepted"),
+            ],
+            NO_EX,
+        ),
+        (
+            "Over",
+            [
+                ("Given", "a customer has made 3 payments today"),
+                ("When", "they make payment 4"),
+                ("Then", "it is refused"),
+            ],
+            NO_EX,
+        ),
+    )
+    assert scenario_checks.problems(reply, req) == []
+    assert [f for f, _ in scenario_checks.limits({"capability": "withdrawals above 500 are refused"})] == ["money"]
