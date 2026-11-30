@@ -660,9 +660,9 @@ labels:
     AC-2: 'yes'
     T3-G1: 'yes'
     T3-G2: 'yes'
-    T3-G3: 'no'
-  proposal_note: Unsure. Both sides are right (10,000 and 10,000.01), but 10,000 is tested twice and 10,001 is a leftover.
-    Mark G3 yes if you only fault a missing test.
+    T3-G3: 'yes'
+  proposal_note: Both sides are right (10,000 and 10,000.01). 10,000 is tested twice and 10,001 is a leftover, but you passed
+    B2-015 on screen 7 with a repeated scenario, so I've not counted it.
   checks: {}
   verdict: null
   labelled_by: null

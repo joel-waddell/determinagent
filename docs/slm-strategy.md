@@ -355,7 +355,7 @@ Joel ran T3 only, on Qwen3 8B with prompt 1.4.0, over the pilot and batch 2. The
 | Golden file | T3 Gherkin | T3 with rubric (proposed) | Screen 7 (Joel's labels) | p95 latency |
 | --- | --- | --- | --- | --- |
 | Pilot (20) | 100% (first pass 90%) | **55%** | 60% | 29 s |
-| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **60%** (dev 59%, held-out 62%) | 52.5% | 21 s |
+| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **62.5%** (dev 63%, held-out 62%) | 52.5% | 21 s |
 
 **What the changes fixed:**
 
@@ -377,16 +377,23 @@ Joel ran T3 only, on Qwen3 8B with prompt 1.4.0, over the pilot and batch 2. The
   - P015: the Given and When are in the wrong order.
   - B2-001: an unused Examples column.
 
-**Reading.** On the proposed answers, the pilot moves from 60% to 55% and batch 2 from 52.5% to 60%. Both are inside what a few unsure labels can swing, so prompt 1.4.0 is roughly level with 1.3.0, and T3 is still far from 85%. Joel's labels will settle the unsure rows. If they hold, the next lever is deterministic, not more prompt text:
+**Reading.** On the proposed answers, the pilot moves from 60% to 55% and batch 2 from 52.5% to 62.5%. Both are inside what a few unsure labels can swing, so prompt 1.4.0 is roughly level with 1.3.0, and T3 is still far from 85%. Joel's labels will settle the unsure rows. If they hold, the next lever is deterministic, not more prompt text:
 
 - step times and dates as well as numbers;
 - reject a When whose verb the Then negates ("is sold" then "is not sold");
-- reject two scenarios with the same Given and When.
+- reject two scenarios with the same Given and When but opposite Thens.
 
 **Next.**
 
 1. **Joel labels the screen 8 workbooks**: `golden-set/rubric-v1-screen8-pilot-labelling.xlsx` (19 rows) and `rubric-v1-screen8-batch2-labelling.xlsx` (31 rows).
 2. **Add the three checks above**, then run screen 9.
+**After screen 8: three more scenario checks.** These are the checks proposed in the screen 8 reading:
+
+- **Time limits.** For a period under a day, the check wants a value one second either side, such as 4 minutes 59 seconds and 5 minutes 1 second for "expires after 5 minutes". For days, months or years, it wants the limit and one neighbour in that unit (12 months and 11 months). A clock limit ("by 17:00") is stepped by the minute, or by the second when the scenarios use seconds. A hold measured from a booking time is read from the clock times in the scenario: a booking at 19:00 checked at 19:14:59 is 14 minutes 59 seconds.
+- **A When that states the outcome the Then denies**, such as "When the 501st ticket is sold, Then the ticket is not sold".
+- **The same Given and When with opposite Thens**, as in P004. An exact repeat is not reported, because Joel passed B2-015 with one.
+
+Replayed over Joel's labels, the checks flag 10 of screen 7's 25 rubric fails and none of its passes. On screen 8's proposed labels, they flag 6 of 22 fails (P001, P004, P019, B2-011, B2-023 and B2-024) and no passes. Every golden reference feature still passes.
 
 ## LLM baseline
 

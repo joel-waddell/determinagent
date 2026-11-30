@@ -197,6 +197,106 @@ def _step(fam: str, limit: float, values: set[float]) -> float:
     return 10.0 ** -max(places) if max(places) else 1.0
 
 
+_UNIT_SECONDS = [
+    (r"seconds?|secs?", 1),
+    (r"minutes?|mins?", 60),
+    (r"hours?|hrs?", 3600),
+    (r"days?", 86400),
+    (r"weeks?", 7 * 86400),
+    (r"months?", 30.4375 * 86400),
+    (r"years?", 365.25 * 86400),
+]
+_DUR_PART = re.compile(rf"({_NUM}|an?|one)\s*({'|'.join(u for u, _ in _UNIT_SECONDS)})\b", re.I)
+_DUR_RUN = re.compile(
+    rf"(?:{_DUR_PART.pattern})(?:\s*(?:,|and)?\s*(?:{_DUR_PART.pattern}))*",
+    re.I,
+)
+_CLOCK = re.compile(r"\b(\d{1,2}):(\d{2})(?::(\d{2}))?\b")
+
+
+def _durations(text: str) -> list[float]:
+    """Every duration in ``text``, in seconds: "1 hour and 1 minute" is 3660."""
+    out = []
+    for run in _DUR_RUN.finditer(text):
+        total = 0.0
+        for n, unit in _DUR_PART.findall(run.group(0)):
+            k = 1.0 if n.lower() in ("a", "an", "one") else float(n.replace(",", ""))
+            total += k * next(sec for rx, sec in _UNIT_SECONDS if re.fullmatch(rx, unit, re.I))
+        out.append(total)
+    return out
+
+
+def _clock_seconds(text: str) -> list[int]:
+    return [int(h) * 3600 + int(m) * 60 + int(sec or 0) for h, m, sec in _CLOCK.findall(text)]
+
+
+def _time_problem(fam: str, words: str, instances: list[str]) -> str | None:
+    """A time limit must be tested just either side of it, at the smallest step the units allow.
+
+    For a period under a day the step is one second: "expires after 5 minutes" is tested at
+    4 minutes 59 seconds and 5 minutes 1 second, because a test at exactly 5 minutes doesn't say
+    which side the limit falls. For days, weeks, months or years the step is one of the limit's own
+    unit, and the limit value itself may be one of the two. A clock time ("by 17:00") is stepped by
+    the minute, or by the second when the scenarios use seconds.
+    """
+    if fam == "duration":
+        lim = _durations(words)
+        if not lim:
+            return None
+        limit = lim[0]
+        unit = min(sec for rx, sec in _UNIT_SECONDS if re.search(rf"\b{_NUM}\s*(?:{rx})\b", words, re.I))
+        values: set[float] = set()
+        for t in instances:
+            values.update(_durations(t))
+            clocks = _clock_seconds(t)
+            if len(clocks) >= 2:
+                values.add(max(clocks) - min(clocks))  # a booking at 19:00, checked at 19:14:59
+        sub_day = unit < 86400
+        step = 1.0 if sub_day else unit
+        shown = "1 second" if sub_day else re.sub(r"^\D*", "1 ", _UNIT_NAMES[unit])
+    else:
+        lim = _clock_seconds(words)
+        if not lim:
+            return None
+        limit = lim[0]
+        values = {v for t in instances for v in _clock_seconds(t)}
+        step = 1.0 if any(":" in m for t in instances for m in re.findall(r"\d{1,2}:\d{2}:\d{2}", t)) else 60.0
+        sub_day = False
+        shown = "1 second" if step == 1 else "1 minute"
+    tol = 1e-3 * step
+    below = any(limit - step - tol <= v < limit - tol for v in values)
+    above = any(limit + tol < v <= limit + step + tol for v in values)
+    at = any(abs(v - limit) <= tol for v in values)
+    # Under a day, both sides are needed. For longer periods and clock times, the limit itself and
+    # one neighbour will do: "inactive for 12 months" is tested at 12 months and 11 months.
+    if (below and above) or (not sub_day and at and (below or above)):
+        return None
+    return (
+        f"the requirement sets a time limit ({words!r}): test it just before and just after, {shown} either side"
+        + (" (for example 4 minutes 59 seconds and 5 minutes 1 second for 5 minutes)" if sub_day else "")
+        + ", with the time already passed set in a Given"
+    )
+
+
+_UNIT_NAMES = {
+    1: "second",
+    60: "minute",
+    3600: "hour",
+    86400: "day",
+    7 * 86400: "week",
+    30.4375 * 86400: "month",
+    365.25 * 86400: "year",
+}
+
+# "When the 501st ticket is sold" followed by "Then the ticket is not sold": the When states the outcome.
+_WHEN_STATE = re.compile(r"\b(?:is|are|was|were|gets?|has been|have been)\s+(\w+)\b", re.I)
+_NEGATED = re.compile(r"\b(?:not|no longer|never)\s+", re.I)
+
+
+def _norm_then(text: str) -> str:
+    return " ".join(_NEGATED.sub("", text.lower()).split())
+
+
 def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
     """Retry feedback for a Gherkin reply's scenarios. Empty when the scenarios pass."""
     out: list[str] = []
@@ -222,6 +322,10 @@ def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
         # Both sides are tested. When a scenario tests the limit value itself, check that another
         # value sits next to it, not far from it (25 kg for a 20 kg limit, 600 for 500). Only for plain
         # numbers in one unit; times and dates mix units.
+        if fam in ("duration", "clock"):
+            if msg := _time_problem(fam, words, instances):
+                out.append(msg)
+            continue
         limit = _number(fam, words)
         if limit is None or fam not in _STEPPED:
             continue
@@ -248,6 +352,27 @@ def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
                 f"the requirement sets a limit ({words!r}), but no scenario tests the value just across it{where}; "
                 "replace the distant value with that one"
             )
+    # The same setup and event with opposite outcomes can't both hold (P004 on screen 8).
+    seen: dict[tuple, tuple[str, list[str]]] = {}
+    for sc in scenarios:
+        if sc["examples"]["columns"]:
+            continue
+        name = " ".join(sc["name"].split())
+        kws = [st["keyword"] for st in sc["steps"]]
+        cut = next((i for i, k in enumerate(kws) if k == "Then"), len(kws))
+        setup = tuple(" ".join(st["text"].lower().split()) for st in sc["steps"][:cut])
+        thens = [" ".join(st["text"].lower().split()) for st in sc["steps"][cut:]]
+        if setup in seen:
+            other, other_thens = seen[setup]
+            # An exact repeat is redundant but not wrong (Joel passed B2-015 with one), so only
+            # opposite outcomes are reported.
+            if thens != other_thens and [_norm_then(t) for t in thens] == [_norm_then(t) for t in other_thens]:
+                out.append(
+                    f"scenarios {other!r} and {name!r} have the same Given and When but opposite Thens; "
+                    "change the Given so each tests a different value or state"
+                )
+        else:
+            seen[setup] = (name, thens)
     for sc in scenarios:
         name = " ".join(sc["name"].split())
         kws = [st["keyword"] for st in sc["steps"]]
@@ -269,6 +394,14 @@ def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
                     f"scenario {name!r}: the When describes something that does not happen ({when!r}); make it "
                     "an event, and put elapsed time or the state before it in a Given"
                 )
+            thens = " ".join(st["text"] for st in sc["steps"][i + 1 :] if st["keyword"] != "Given")
+            for m in _WHEN_STATE.finditer(when):
+                if re.search(rf"\b(?:not|no longer|never)\s+(?:be\s+)?{re.escape(m.group(1))}\b", thens, re.I):
+                    out.append(
+                        f"scenario {name!r}: the When states an outcome ({when!r}) that the Then denies; make the "
+                        "When an attempt, such as 'a customer tries to buy 1 ticket'"
+                    )
+                    break
         then = False
         for st in sc["steps"]:
             then = st["keyword"] == "Then" or (then and st["keyword"] in ("And", "But"))
