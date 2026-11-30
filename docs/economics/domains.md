@@ -8,7 +8,7 @@ Criteria are scored 1 to 5: willingness to pay (WTP, 25%), lift over do-it-yours
 
 | Rank | Domain | WTP | Lift | Check | Private | Reuse | Score | Next step |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Requirements quality checking (EARS patterns and INCOSE rules) for systems engineering | 5 | 4 | 4 | 5 | 4 | **4.40** | Full analysis |
+| 1 | Requirements quality checking (EARS patterns and INCOSE rules) for systems engineering | 5 | 4 | 4 | 5 | 4 | **4.40** | Full analysis, [analysed](requirements-quality.md) |
 | 2 | RuleSpeak validation (T2) | 4 | 4 | 5 | 4 | 5 | **4.35** | Full analysis, first |
 | 3 | RuleSpeak generation (T1) | 4 | 3 | 4 | 4 | 5 | **3.90** | Full analysis, with T2 |
 | 4 | DMN decision tables from business rules | 3 | 4 | 5 | 3 | 4 | **3.80** | Full analysis |
@@ -37,7 +37,7 @@ These come from the template defaults: draft tier ≥ max(85%, do-it-yourself + 
 
 | Domain | Draft-tier target | Autonomous tier | Planning price (hypothesis) | Where it stands |
 | --- | --- | --- | --- | --- |
-| Requirements quality | Success ≥ 85% and ≥ DIY + 10; defect precision ≥ 90%, recall ≥ 85% | Not offered at first: a missed defect is costly | $0.05–$0.20 a requirement, or a self-hosted licence | Not started |
+| Requirements quality | Success ≥ 85% and ≥ DIY + 10; defect precision ≥ 90%, recall ≥ 85% | Not offered at first: a missed defect is costly | A team licence at $6,000–$24,000 a year; $0.05 a requirement for the hosted trial ([analysed](requirements-quality.md)) | Not built: no profile, checker or golden set. Analysis uses T2 as the proxy |
 | RuleSpeak validation | Same as the program's T2 targets, plus ≥ DIY + 10, and `undetermined` recall ≥ 50% | ≥ 95% success with precision ≥ 95% | Free as the checker; model judgement inside the rules-and-tests plan ([analysed](rulespeak.md)) | 90% / 100% / 88% on 20 pilot cases (screen 2, Joel's labels); 72.5% on 40 batch 2 cases with 0 of 7 `undetermined` (screen 6, draft labels) |
 | RuleSpeak generation | ≥ 85% and ≥ DIY + 10 on the rubric; asks on ≥ 80% of ask cases | Not offered: rules need an owner's sign-off | Inside the rules-and-tests plan, $9 a month ([analysed](rulespeak.md)) | 70% on the rubric (screen 5, 14B, Joel's labels); 75% proposed on batch 2, asking on 5 of 8 ask cases (screen 6) |
 | DMN decision tables | ≥ 85% and ≥ DIY + 10; 100% of tables execute | ≥ 95% where the engine's tests decide | $0.10–$0.50 a table | Not started |
@@ -52,5 +52,5 @@ These come from the template defaults: draft tier ≥ max(85%, do-it-yourself + 
 ## Proposed order
 
 1. ~~**RuleSpeak validation and generation**, as one analysis~~ Done as the rules-and-tests bundle in [rulespeak.md](rulespeak.md) (first pass, 2026-11-30): sell the bundle to BAs at $9 a month and give the checker away, once R1 and the held-out cases clear the bar.
-2. **Requirements quality (EARS)**: two to four sessions for the economics. If it passes, it becomes a candidate new domain, which would need its own amendment.
+2. ~~**Requirements quality (EARS)**~~ Done in [requirements-quality.md](requirements-quality.md) (first pass, 2026-11-30): worth building as a self-hosted team licence, with a free EARS checker first. Building the domain is 10 to 16 sessions and needs its own amendment, which is Joel's call. The analysis also found that the score doesn't count competition: Jama, IBM and QVscribe already sell this check, by quote.
 3. **DMN and Rego** together: three to five sessions.
