@@ -291,6 +291,45 @@ The rubric labels showed that T3's 95% was mostly form. The runner now checks th
 
 **Next:** screen 7, T3 only, on Qwen3 8B with prompt 1.3.0 over the pilot and batch 2, scored with `--rubric`. This answers item 3 of screen 6's next steps for T3. Outputs whose wording is new are reported as unjudged and go to Joel through `tools/golden/rubric.py`.
 
+## Screen 7 results (2026-11-30): T3 prompt 1.3.0 with scenario checks
+
+Joel ran T3 only, on Qwen3 8B with prompt 1.3.0, over the pilot and batch 2. The run is in the project files as `golden-set/screen-results/determinagent-screen-7.zip`. All 55 drafted outputs have wording that no earlier label covers, so the run scores them as unjudged. The rubric column uses Claude's proposed answers in [`pilot-screen7.yaml`](../golden/v1/rubric/pilot-screen7.yaml) and [`batch2-screen7.yaml`](../golden/v1/rubric/batch2-screen7.yaml). It is a forecast until Joel labels them. On the pilot, every change Joel made to a proposal was a yes turned to no.
+
+| Golden file | T3 Gherkin | T3 with rubric (proposed) | Earlier rubric | p95 latency |
+| --- | --- | --- | --- | --- |
+| Pilot (20) | 100% (first pass 75%) | **60%** | 25% on screen 3 (Joel's labels; 35% proposed) | 24 s |
+| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **52.5%** (dev 59%, held-out 46%) | 65% on screen 6 (proposed) | 15 s |
+
+Seven of the 60 T3 outputs needed one retry, and every final output passes the scenario checks.
+
+**Pilot: the boundary fix worked.** P009 (5 MB and 5.01 MB), P011, P013 ($49.99 and $50.00), P015 (17:00 and 17:01) and P020 (11 and 12 months) now test both sides at the edge. P007, P012 and P018, which skipped a path or a setup on screen 3, now pass. The proposed misses are:
+
+- P003: the over-limit case is $501, not $500.01.
+- P004: the second scenario is a 4th failure after 4 failures.
+- P005: nothing checks that the existing booking is unchanged.
+- P008: "When No action is taken" is a non-event.
+- P009: the photo is also "displayed".
+- P014: the account is never asserted to remain before confirmation.
+- P001 and P019: still no timed use either side of the limit.
+
+**Batch 2 is lower than screen 6, for two reasons.**
+
+- **Boundaries barely moved.** Seven cases still test a limit far from its edge or on one side only. These are B2-006 (23:59 and 00:00), B2-009 (25 kg), B2-012 (501), B2-019, B2-022, B2-023 and B2-028 (10,001 for a payment). Only B2-024 is fixed.
+- **New added behaviour (G1).** The prompt asks a refusal to assert what stays unchanged, and the model now adds error messages and confirmations that the criteria don't state. These are B2-011, B2-021, B2-024, B2-030 and B2-039 on batch 2, and P001 and P014 on the pilot. If Joel accepts an error message on a refusal, B2-011 and B2-021 pass, and batch 2 goes to 57.5%.
+
+The other misses are B2-003 and B2-031, whose Thens don't assert the outcome the criteria name, and B2-007 and B2-016, which put two actions in a When. B2-032 has a non-event When ("the recipient name is not provided").
+
+**Gaps in the scenario checks.** These misses passed the checks, and each can be caught deterministically:
+
+- **Money is always stepped by 0.01.** Today the step comes from the decimals in the data, so $501 counts as next to $500 (P003, B2-012, B2-028).
+- **Require the adjacent value on the far side of the limit.** In B2-009, 19 kg sits next to the 20 kg limit, so 25 kg on the other side was let through.
+- **Widen the non-event pattern** to cover "no action is taken" and "is not provided" (P008, B2-032).
+
+**Next.**
+
+1. **Joel labels the screen 7 workbooks** (`golden-set/rubric-v1-screen7-pilot-labelling.xlsx` with 19 rows and `rubric-v1-screen7-batch2-labelling.xlsx` with 36 rows). Each row has Claude's proposal and a note where Claude was unsure. The main open question is whether an error message on a refusal counts as added behaviour.
+2. **Close the three check gaps above**, and add a prompt line saying that a refusal asserts what stays unchanged, not a new message.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.
