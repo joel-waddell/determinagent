@@ -4,6 +4,8 @@ Nov 18, 2026 · @Joel
 
 > **Amendment 1 (Nov 24, 2026): a JavaScript domain, J2 first.** Joel decided to add JavaScript as a third domain, inside Phase 0 and before the 0.7 freeze. It is delivered in two tranches. Tranche 1 is J2 Generate with the execution sandbox (new workstream 0.8). Tranche 2 is J1 Advise and J3 Correct. The input and output contracts for all three are frozen with v1 now. TypeScript and frameworks are out of the POC. The JS checker is JavaScript-only, called from Python and exempt from the parity test. Joel labels. The changes are marked "Amendment 1" below, and the estimate is in [JavaScript domain](#javascript-domain-amendment-1).
 
+> **Amendment 3 (Nov 30, 2026): a rules-first pipeline for Gherkin, proposed.** Joel asked for a workstream in which RuleSpeak generation and validation are the lead service and validated rules become the input to Gherkin generation. His hypothesis is that more predictable input improves Gherkin significantly. New workstream 0.9 tests it on the existing golden set first, separating the effect of the RuleSpeak form from the extra information the rules carry, and it measures the compounding of T1 and T2 errors before anything is adopted. No target, contract or golden case changes until the experiment decides. See [0.9](#phase-0-foundations), the [design](rules-first-pipeline.md) and its [estimate](#rules-first-pipeline-amendment-3).
+
 ## Purpose and design principles
 
 DeterminAgent routes structured requests to narrow, specialized small language models (SLMs) using deterministic logic, and improves itself from its own execution traces. This program delivers it in five phases, each closed by a measurable exit gate.
@@ -68,6 +70,7 @@ Phase 0 produces the yardstick and the contracts everything else is built agains
   5. Choose the pattern, then the UI stack.
 - **0.7 Contracts.** Freeze the typed input schema and the output schemas for each task, plus the handoff schemas for downstream tools and governance registers. Orchestration starts synchronous behind an interface, so a durable workflow engine can be added later without touching nodes.
 - **0.8 Execution sandbox (Amendment 1).** An isolated runner for model-written JavaScript. It has no network, file system or child processes, enforces CPU, memory and time limits, and uses a fixed clock and seed. It captures parse, lint and per-test results in the `js_execution` contract. Any escape attempt fails the gate.
+- **0.9 Rules-first pipeline (Amendment 3, proposed).** Tests whether validated RuleSpeak rules, used as T3's input, improve Gherkin. Experiment R1 runs T3 on Qwen3 8B over the 60 T3 cases in five arms: requirement only, requirement plus the screen 10 expectation rules, plus validated rules, plus the same content as plain sentences, and (R2) plus rules from T1 and T2 with no human review. The rules are drafted blind to the golden expected outputs and frozen before any run, and Joel labels the arms blind. A positive result is confirmed on a fresh batch of chain cases (intent, rules, requirement) before the program adopts the pipeline. The design, decision rule and compounding-error analysis are in [rules-first-pipeline.md](rules-first-pipeline.md).
 
 **Exit gate:** golden set v1 exists for the POC domains (with J2 under Amendment 1), the 0.8 sandbox runs J2 cases deterministically, baselines are measured and targets set, an off-the-shelf model is selected per task (or flagged for fine-tuning), the fine-tuning readiness verdict is in, the intake pattern is chosen, and the input and output schemas are frozen at v1.
 
@@ -254,5 +257,24 @@ JavaScript adds an estimated 80 to 149 sessions for all three tasks. Tranche 1 (
 | Phases 1–4, tranche 1 | 26–50 | Phase 1 8–14, Phase 2 3–6, Phase 3 10–19, Phase 4 5–11 |
 
 Joel's labelling for tranche 1 is the 300 J2 cases: 20 to 40 hours, or 11 to 22 hours if he reviews the held-out split in full and samples 30% of the tuning split.
+
+### Rules-first pipeline (Amendment 3)
+
+Workstream 0.9 is estimated at 11 to 18 sessions in Phase 0, and 7 to 13 more in Phase 1 if the pipeline is adopted. Each step after R1 runs only if the one before supports the hypothesis, so a negative R1 stops it at about 5 to 8 sessions.
+
+| Workstream | Estimated LOE (agent sessions) | What it covers |
+| --- | --- | --- |
+| **Phase 0** | **11–18** | |
+| 0.9.1 Rules layer | 2–3 | Blind requirement export, drafted rules for 60 cases, checker pass, plain-sentence control, validation workbook |
+| 0.9.2 R1 run and scoring | 3–5 | T3 prompts for rules and prose input, notebook arms A to D, blind labelling workbook, paired analysis |
+| 0.9.3 R2 chain run | 2–3 | T1 → T2 → T3 in the runner with ask propagation, arm E, T1 rule accuracy |
+| 0.9.4 Confirmation batch | 3–5 | About 40 chain cases (intent, rules, requirement), half held-out, labelled and run |
+| 0.9.5 Decision | 1–2 | Write-up; contract field and target proposals for Joel |
+| **Phase 1, if adopted** | **7–13** | |
+| 1.4 Chained orchestration | 3–6 | T1, T2 and T3 as one request, an ask stops the chain, a receipt per link |
+| Rule-to-scenario trace check | 2–4 | Each rule has a scenario and each scenario cites a rule |
+| Expectation rules from RuleSpeak | 2–3 | The PR 36 rules read limits from the templates |
+
+It also needs Joel's time: validating the drafted rules (1 to 2 hours), labelling R1 blind (3 to 5 hours), and, if the steps continue, R2 (1 to 2 hours) and the confirmation batch (2 to 3 hours). The T2 fidelity check, the strongest guard against compounding errors, is not included; it would be scoped in 0.9.5.
 
 Not included: fine-tuning itself, if Phase 0 finds it is needed (scoped from the readiness assessment), and the later move to a durable workflow engine.
