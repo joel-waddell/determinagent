@@ -1,0 +1,164 @@
+"""Deterministic checks on Gherkin scenario parts, used as T3 retry feedback.
+
+The rubric labels on the pilot (docs/evaluation.md#rubric-checks) found the
+same faults again and again in features that pass the Gherkin profile:
+
+* a limit in the requirement tested on one side only, or not at all;
+* a When that packs two actions, or describes something that does not happen;
+* elapsed time asserted in a Then ("Then the link expires after 1 hour"),
+  so no scenario ever tests the time passing.
+
+These checks catch the plain cases. They are a floor, not a judgement: how
+close a value sits to its limit, and whether a scenario tests the right
+thing, stay with the rubric. Every reference feature in the golden set passes
+them (tests/test_scenario_checks.py), so they ask for nothing a correct
+feature lacks.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+_NUM = r"\d[\d,]*(?:\.\d+)?"
+_UNITS = {
+    "duration": r"(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)\b",
+    "size": r"(?:KB|MB|GB|TB)\b",
+    "weight": r"(?:kg|kilograms?|g|grams?|tonnes?)\b",
+    "distance": r"(?:km|kilometres?|kilometers?|miles?|metres?|meters?)\b",
+}
+# A quantity and the family it belongs to. A limit and the values that test it
+# must share a family: a $500 limit is tested by money, not by a count.
+_QUANTITY = [
+    ("money", re.compile(rf"(?:[$€£]\s?{_NUM}|{_NUM}\s?(?:USD|EUR|GBP|dollars?|euros?|pounds?)\b)", re.I)),
+    ("clock", re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?\b")),
+    # An age is a count of years: "aged 18", "18 years old".
+    ("count", re.compile(r"\baged \d+\b|\b\d+\s?years? old\b", re.I)),
+    ("percent", re.compile(rf"{_NUM}\s?%")),
+    *[(fam, re.compile(rf"\b{_NUM}\s?{unit}", re.I)) for fam, unit in _UNITS.items()],
+    ("ordinal", re.compile(r"\b\d+(?:st|nd|rd|th)\b", re.I)),
+    (
+        "date",
+        re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\s(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*", re.I),
+    ),
+    ("count", re.compile(rf"\b{_NUM}\b")),
+]
+# A limit can be tested with values of a related family: a 15-minute hold with
+# clock times (19:14:59, 19:15:01), a deadline with dates or times.
+_TESTED_BY = {"duration": {"duration", "clock"}, "date": {"date", "clock"}}
+
+# Words that make a quantity a limit: something changes on one side of it.
+_COMPARATOR = re.compile(
+    r"\b(?:up to|over|under|above|below|more than|less than|fewer than|at least|at most|no more than|"
+    r"or more|or less|or fewer|after|before|by|within|until|through|exceed(?:s|ing)?|for|aged|capacity of|"
+    r"limit of|longer than|older than|younger than)\b",
+    re.I,
+)
+# Date limits with no number: an end date, a due date, a deadline.
+_DATE_LIMIT = re.compile(r"\b(?:end date|due date|expiry date|deadline|the day after)\b", re.I)
+
+# A When that describes an absence has no event to test.
+_NON_EVENT = re.compile(r"\b(?:does not|do not|doesn't|don't|did not|didn't|never|nobody|no one|fails to)\b", re.I)
+# Elapsed time in a Then: the time passing belongs in a Given or When.
+_TIME_IN_THEN = re.compile(
+    rf"\b(?:after|within|for|later than)\s+(?:{_NUM}|an?|one)\s*{_UNITS['duration']}|\bthe (?:next )?day after\b",
+    re.I,
+)
+
+
+def _family(text: str) -> list[tuple[str, str]]:
+    """Every (family, value) quantity in ``text``, each span counted once, most specific family first."""
+    found, taken = [], []
+    for fam, rx in _QUANTITY:
+        for m in rx.finditer(text):
+            if any(m.start() < e and s < m.end() for s, e in taken):
+                continue
+            taken.append((m.start(), m.end()))
+            found.append((fam, " ".join(m.group(0).lower().split())))
+    return found
+
+
+def limits(requirement: dict[str, Any]) -> list[tuple[str, str]]:
+    """The limits a requirement states, as (family, the words that state it)."""
+    parts = [requirement.get("capability", ""), *requirement.get("acceptance_criteria", [])]
+    out: list[tuple[str, str]] = []
+    for text in parts:
+        for clause in re.split(r";|,(?!\d)|\bthen\b", text):
+            m = _DATE_LIMIT.search(clause)
+            if m and (m.group(0).lower() == "the day after" or _COMPARATOR.search(clause)):
+                out.append(("date", m.group(0)))
+            if not _COMPARATOR.search(clause):
+                continue
+            for fam, _value in _family(clause):
+                if fam != "percent" or re.search(r"\b(?:up to|over|under|above|below|at least|at most)\b", clause):
+                    out.append((fam, clause.strip()))
+                    break
+    seen: set[str] = set()
+    return [x for x in out if not (x[0] in seen or seen.add(x[0]))]
+
+
+def _instances(sc: dict[str, Any]) -> list[str]:
+    """The text of each scenario instance: one per Examples row for an outline."""
+    steps = " ".join(st["text"] for st in sc["steps"])
+    rows = sc["examples"]["rows"] if sc["examples"]["columns"] else []
+    if not rows:
+        return [steps]
+    cols = sc["examples"]["columns"]
+    out = []
+    for row in rows:
+        text = steps
+        for c, v in zip(cols, row, strict=False):
+            text = text.replace(f"<{c}>", v)
+        out.append(text + " " + " ".join(row))
+    return out
+
+
+def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
+    """Retry feedback for a Gherkin reply's scenarios. Empty when the scenarios pass."""
+    out: list[str] = []
+    scenarios = reply.get("scenarios", [])
+    instances = [t for sc in scenarios for t in _instances(sc)]
+    for fam, words in limits(requirement):
+        ok = _TESTED_BY.get(fam, {fam})
+        per = [{v for f, v in _family(t) if f in ok} for t in instances]
+        if sum(bool(v) for v in per) < 2 or len(set().union(*per) if per else ()) < 2:
+            what = (
+                "the date itself and the day after (or the day before)"
+                if fam == "date"
+                else (
+                    "a value at the limit or just inside it and one just outside it, "
+                    "at the smallest step the data allows"
+                )
+            )
+            out.append(
+                f"the requirement sets a limit ({words!r}): test it on both sides, in separate scenarios or "
+                f"Examples rows, with {what}"
+            )
+    for sc in scenarios:
+        name = " ".join(sc["name"].split())
+        kws = [st["keyword"] for st in sc["steps"]]
+        if "When" in kws:
+            i = kws.index("When")
+            after = kws[i + 1 :]
+            extra = kws.count("When") - 1 + (len(after) and after[0] in ("And", "But"))
+            when = sc["steps"][i]["text"]
+            if extra or re.search(r"\band (?:then )?(?:clicks?|opens?|submits?|enters?|selects?)\b", when, re.I):
+                out.append(
+                    f"scenario {name!r} has more than one action in its When; keep one triggering event and move "
+                    "the rest into Given"
+                )
+            if _NON_EVENT.search(when):
+                out.append(
+                    f"scenario {name!r}: the When describes something that does not happen ({when!r}); make it "
+                    "an event, and put elapsed time or the state before it in a Given"
+                )
+        then = False
+        for st in sc["steps"]:
+            then = st["keyword"] == "Then" or (then and st["keyword"] in ("And", "But"))
+            if then and _TIME_IN_THEN.search(st["text"]):
+                out.append(
+                    f"scenario {name!r}: the Then states elapsed time ({st['text']!r}); set the time in a Given "
+                    "(for example 'issued 59 minutes ago') and assert only the outcome in the Then"
+                )
+                break
+    return out

@@ -1114,6 +1114,11 @@ cases:
     reference_feature: |
       Feature: Account lockout
 
+        Scenario: Fourth consecutive failure does not lock the account
+          Given a user account with 3 consecutive failed login attempts
+          When the user enters a wrong password again
+          Then the user account is not locked
+
         Scenario: Fifth consecutive failure locks the account
           Given a user account with 4 consecutive failed login attempts
           When the user enters a wrong password again
