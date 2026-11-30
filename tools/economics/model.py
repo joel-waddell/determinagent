@@ -98,8 +98,13 @@ def free_host(cfg: dict, host: dict) -> dict:
     unit = cost_per_request(option, cfg["usage"])
     features = host["allowance_usd"] / unit
     accounts = features / fm["free_cap_per_account"]
-    return {"features": features, "accounts": accounts, "cost_per_account": fm["free_cap_per_account"] * unit,
-            "margin": customer_margin(cfg, option), "option": option}
+    return {
+        "features": features,
+        "accounts": accounts,
+        "cost_per_account": fm["free_cap_per_account"] * unit,
+        "margin": customer_margin(cfg, option),
+        "option": option,
+    }
 
 
 def freemium_report(cfg: dict) -> list[str]:
@@ -107,32 +112,46 @@ def freemium_report(cfg: dict) -> list[str]:
     lo, hi = fm["conversion_range"]
     conv = fm["conversion"]
     cap = fm["free_cap_per_account"]
-    out = [f"## Freemium: free cap {cap} features per account a month, paid at {fmt_usd(fm['price'])}", "",
-           "| Free host | Free features a month | Free accounts at the cap | Paying customers "
-           f"at {lo:.0%} / {conv:.0%} / {hi:.0%} | Margin per paying customer a month |",
-           "| --- | --- | --- | --- | --- |"]
+    out = [
+        f"## Freemium: free cap {cap} features per account a month, paid at {fmt_usd(fm['price'])}",
+        "",
+        "| Free host | Free features a month | Free accounts at the cap | Paying customers "
+        f"at {lo:.0%} / {conv:.0%} / {hi:.0%} | Margin per paying customer a month |",
+        "| --- | --- | --- | --- | --- |",
+    ]
     hosts = [free_host(cfg, h) for h in fm["free_hosts"]]
     for h, r in zip(fm["free_hosts"], hosts, strict=True):
         paying = " / ".join(f"{r['accounts'] * c:.1f}" for c in (lo, conv, hi))
-        out.append(f"| {h['label']} | {fmt_n(r['features'])} | {fmt_n(r['accounts'])} | {paying} | "
-                   f"{fmt_usd(r['margin'])} |")
+        out.append(
+            f"| {h['label']} | {fmt_n(r['features'])} | {fmt_n(r['accounts'])} | {paying} | {fmt_usd(r['margin'])} |"
+        )
     out.append("")
     for h, r in zip(fm["free_hosts"], hosts, strict=True):
-        out.append(f"- {h['label']}: a free account costs {fmt_usd(r['cost_per_account'])} a month past the "
-                   f"allowance. Growing the free tier pays for itself while conversion stays above "
-                   f"{r['cost_per_account'] / r['margin']:.2%}.")
-    out += ["", "### Stages: when to scale up", "",
-            f"Paying customers each stage needs, and the free accounts that takes at {conv:.0%} conversion. "
-            f"Served on {hosts[0]['option']['label']}.", "",
-            "| Stage | Fixed a month | Paying customers to break even | Free accounts needed | "
-            "Free usage past the allowance a month | Enter when |", "| --- | --- | --- | --- | --- | --- |"]
+        out.append(
+            f"- {h['label']}: a free account costs {fmt_usd(r['cost_per_account'])} a month past the "
+            f"allowance. Growing the free tier pays for itself while conversion stays above "
+            f"{r['cost_per_account'] / r['margin']:.2%}."
+        )
+    out += [
+        "",
+        "### Stages: when to scale up",
+        "",
+        f"Paying customers each stage needs, and the free accounts that takes at {conv:.0%} conversion. "
+        f"Served on {hosts[0]['option']['label']}.",
+        "",
+        "| Stage | Fixed a month | Paying customers to break even | Free accounts needed | "
+        "Free usage past the allowance a month | Enter when |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
     first = hosts[0]
     for st in fm["stages"]:
         customers = st["fixed"] / first["margin"] if st["fixed"] else 0
         accounts = customers / conv
         over = max(0.0, accounts - first["accounts"]) * first["cost_per_account"]
-        out.append(f"| {st['name']} | {fmt_usd(st['fixed']) if st['fixed'] else '$0'} | {fmt_n(customers)} | "
-                   f"{fmt_n(accounts)} | {fmt_usd(over) if over else '$0'} | {st['enter']} |")
+        out.append(
+            f"| {st['name']} | {fmt_usd(st['fixed']) if st['fixed'] else '$0'} | {fmt_n(customers)} | "
+            f"{fmt_n(accounts)} | {fmt_usd(over) if over else '$0'} | {st['enter']} |"
+        )
     out.append("")
     return out
 
@@ -156,8 +175,12 @@ def report(cfg: dict) -> str:
     options = cfg["serving"]
     out = [f"# {cfg['service']}: unit economics (inputs v{cfg['version']})", ""]
 
-    out += ["## Cost to serve one validated feature", "",
-            "| Option | 10k / month | 100k / month | 1M / month |", "| --- | --- | --- | --- |"]
+    out += [
+        "## Cost to serve one validated feature",
+        "",
+        "| Option | 10k / month | 100k / month | 1M / month |",
+        "| --- | --- | --- | --- |",
+    ]
     for o in options:
         cells = [fmt_usd(cost_per_request(o, usage, v)) for v in (1e4, 1e5, 1e6)]
         out.append(f"| {o['label']} | " + " | ".join(cells) + " |")
@@ -166,17 +189,22 @@ def report(cfg: dict) -> str:
     tokens = [o for o in options if o["kind"] == "token_api"]
     for d in (o for o in options if o["kind"] == "dedicated_gpu"):
         for t in tokens:
-            out.append(f"- {d['label']} costs {fmt_usd(dedicated_monthly(d))} a month and is cheaper than "
-                       f"{t['label']} above {fmt_n(crossover(t, d, usage))} features a month.")
+            out.append(
+                f"- {d['label']} costs {fmt_usd(dedicated_monthly(d))} a month and is cheaper than "
+                f"{t['label']} above {fmt_n(crossover(t, d, usage))} features a month."
+            )
     out.append("")
 
     for case, items in cfg["fixed_costs"].items():
         fixed = sum(items.values())
-        out += [f"## Break-even, {case} ({fmt_usd(fixed)} a month before serving)", "",
-                "Paid features a month (paying customers at "
-                f"{usage['requests_per_customer']} features each).", "",
-                "| Option | " + " | ".join(f"{fmt_usd(p)} / feature" for p in cfg["prices"]) + " |",
-                "| --- |" + " --- |" * len(cfg["prices"])]
+        out += [
+            f"## Break-even, {case} ({fmt_usd(fixed)} a month before serving)",
+            "",
+            f"Paid features a month (paying customers at {usage['requests_per_customer']} features each).",
+            "",
+            "| Option | " + " | ".join(f"{fmt_usd(p)} / feature" for p in cfg["prices"]) + " |",
+            "| --- |" + " --- |" * len(cfg["prices"]),
+        ]
         for o in options:
             cells = []
             for p in cfg["prices"]:
@@ -188,8 +216,12 @@ def report(cfg: dict) -> str:
             out.append(f"| {o['label']} | " + " | ".join(cells) + " |")
         out.append("")
 
-    out += ["## Value of a reviewed draft", "",
-            "| Rubric pass rate | Minutes saved per feature | Value per feature |", "| --- | --- | --- |"]
+    out += [
+        "## Value of a reviewed draft",
+        "",
+        "| Rubric pass rate | Minutes saved per feature | Value per feature |",
+        "| --- | --- | --- |",
+    ]
     q = cfg["quality"]
     for p in sorted({0.3, 0.6, q["current_rubric_pass"], 0.85, q["target_rubric_pass"], 0.95}):
         v = draft_value(p, review)
