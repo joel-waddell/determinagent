@@ -72,9 +72,34 @@ def value_per_point(review: dict) -> float:
     return review["fix_bad_draft"] * review["hourly_rate"] / 60 / 100
 
 
-def crossover(token_option: dict, dedicated: dict, usage: dict) -> float:
-    """Monthly volume above which the dedicated option is cheaper than a token API."""
-    return dedicated_monthly(dedicated) / cost_per_request(token_option, usage)
+def crossover(token_option: dict, dedicated: dict, usage: dict) -> float | None:
+    """Monthly volume above which the dedicated option is cheaper than a token API.
+
+    None when it never is: a fully used replica costs gpu_price_per_hour / requests_per_hour
+    per feature, and adding replicas past capacity never lowers that floor.
+    """
+    token = cost_per_request(token_option, usage)
+    if dedicated["gpu_price_per_hour"] / dedicated["requests_per_hour"] >= token:
+        return None
+    # Below the floor, the configured replicas break even before they run out of capacity.
+    return dedicated_monthly(dedicated) / token
+
+
+def stage_customers(fixed: float, margin: float, conversion: float, free_accounts: float, cost_per_free: float):
+    """Paying customers that cover a stage's fixed cost and the free usage past the allowance it implies.
+
+    Each paying customer brings 1 / conversion free accounts; those past the free allowance cost
+    cost_per_free a month each. None when free usage grows faster than margin.
+    """
+    if fixed <= 0:
+        return 0.0
+    customers = fixed / margin
+    if customers / conversion <= free_accounts:
+        return customers
+    net = margin - cost_per_free / conversion
+    if net <= 0:
+        return None
+    return (fixed - free_accounts * cost_per_free) / net
 
 
 def option_by_id(cfg: dict, option_id: str) -> dict:
@@ -145,7 +170,10 @@ def freemium_report(cfg: dict) -> list[str]:
     ]
     first = hosts[0]
     for st in fm["stages"]:
-        customers = st["fixed"] / first["margin"] if st["fixed"] else 0
+        customers = stage_customers(st["fixed"], first["margin"], conv, first["accounts"], first["cost_per_account"])
+        if customers is None:
+            out.append(f"| {st['name']} | {fmt_usd(st['fixed'])} | never | never | — | {st['enter']} |")
+            continue
         accounts = customers / conv
         over = max(0.0, accounts - first["accounts"]) * first["cost_per_account"]
         out.append(
@@ -189,10 +217,10 @@ def report(cfg: dict) -> str:
     tokens = [o for o in options if o["kind"] == "token_api"]
     for d in (o for o in options if o["kind"] == "dedicated_gpu"):
         for t in tokens:
-            out.append(
-                f"- {d['label']} costs {fmt_usd(dedicated_monthly(d))} a month and is cheaper than "
-                f"{t['label']} above {fmt_n(crossover(t, d, usage))} features a month."
-            )
+            x = crossover(t, d, usage)
+            verdict = "is never cheaper than" if x is None else "is cheaper than"
+            tail = "." if x is None else f" above {fmt_n(x)} features a month."
+            out.append(f"- {d['label']} costs {fmt_usd(dedicated_monthly(d))} a month and {verdict} {t['label']}{tail}")
     out.append("")
 
     for case, items in cfg["fixed_costs"].items():

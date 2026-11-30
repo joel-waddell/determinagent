@@ -45,3 +45,23 @@ def test_draft_value():
 def test_every_service_config_renders(path):
     text = model.report(model.load(path))
     assert "## Cost to serve" in text and "## Value of a reviewed draft" in text
+
+
+def test_crossover_is_none_when_dedicated_floor_is_above_token_cost():
+    dedicated = {"kind": "dedicated_gpu", "gpu_price_per_hour": 0.8, "replicas": 2, "requests_per_hour": 2000}
+    cheap = {"kind": "token_api", "price_in": 0.051, "price_out": 0.335}
+    dear = {"kind": "token_api", "price_in": 2.0, "price_out": 10.0}
+    assert model.crossover(cheap, dedicated, USAGE) is None
+    x = model.crossover(dear, dedicated, USAGE)
+    assert x == pytest.approx(1168 / 0.009)
+    assert model.cost_per_request(dedicated, USAGE, x * 1.01) < model.cost_per_request(dear, USAGE)
+
+
+def test_stage_customers_cover_free_overage():
+    # margin 5, conversion 10%, 100 free accounts inside the allowance, 0.1 per extra free account
+    n = model.stage_customers(100, 5.0, 0.10, 100, 0.1)
+    over = max(0, n / 0.10 - 100) * 0.1
+    assert n * 5.0 == pytest.approx(100 + over)
+    assert model.stage_customers(10, 5.0, 0.10, 100, 0.1) == pytest.approx(2)
+    assert model.stage_customers(100, 0.5, 0.10, 0, 0.1) is None
+    assert model.stage_customers(0, 5.0, 0.10, 0, 0.1) == 0

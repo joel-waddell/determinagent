@@ -36,7 +36,7 @@ Inputs: 2,000 input and 500 output tokens per request including retries (assumed
 | Qwen3 14B, serverless L4 | $0.0053 | $0.0053 | $0.0053 |
 | Qwen3 8B, two always-on L4s with batching | $0.1168 | $0.0117 | $0.0012 |
 
-- Two always-on L4s cost $1,168 a month. They beat Sonnet 5.5 above about 130,000 features a month, and Haiku 5.5 above about 2.6 million.
+- Two always-on L4s cost $1,168 a month. They beat Sonnet 5.5 above about 130,000 features a month, and Haiku 5.5 above about 2.6 million. They never beat Qwen3 30B-A3B on Workers AI, because a fully used L4 still costs $0.0004 a feature.
 - Serverless GPU seconds are assumed: about 12 s per request on an L4 plus 25% idle before scale-down. Screen 9 ran at 21 output tokens a second on a free T4, with p95 latency of 47 s (8B) and 76 s (14B). A paying developer won't accept 47 s, so a production deployment needs at least an L4, and the latency target needs setting in Phase 1.
 - Colab is not a serving option. It is free for screening only.
 
@@ -131,19 +131,19 @@ Joel's model: give a free allowance, size the free cap so that free traffic fits
 3. **Paid priority.** From stage 1, paid requests go through paid overage and never queue behind the free cap.
 4. **Buy free capacity** only when measured conversion is above the break-even (0.30% on Workers AI).
 
-**Stages and their triggers.** The table gives the paying customers each stage needs to break even, and the free accounts that takes at 3% conversion, served on Workers AI.
+**Stages and their triggers.** The table gives the paying customers each stage needs to break even, and the free accounts that takes at 3% conversion, served on Workers AI. Break-even covers the stage's fixed cost *and* the free usage past the allowance that those free accounts bring.
 
 | Stage | Fixed a month | Paying customers to break even | Free accounts needed | Free usage past the allowance a month | Enter when |
 | --- | --- | --- | --- | --- | --- |
 | 0: free hosting | $0 | 0 | 0 | $0 | Launch: Workers AI free allocation for the model, and a free tier for the checkers |
 | 1: paid overage on | $5 | 2 | 37 | $0 | First paying customer: turn on Workers Paid so paid requests bill as overage |
-| 2: lean | $200 | 45 | 1,473 | $17 | Paid margin covers $200 of metering, monitoring and support tooling, two months running |
-| 3: warm GPU | $784 | 174 | 5,772 | $74 | A screened model needs its own GPU for quality or latency, and paid margin covers one always-on L4 plus stage 2 |
-| 4: staffed | $3,950 | 873 | 29,079 | $389 | Paid margin covers a quarter of an engineer plus tooling, three months running |
+| 2: lean | $200 | 49 | 1,608 | $18 | Paid margin covers $200 of metering, monitoring and support tooling, two months running |
+| 3: warm GPU | $784 | 192 | 6,381 | $83 | A screened model needs its own GPU for quality or latency, and paid margin covers one always-on L4 plus stage 2 |
+| 4: staffed | $3,950 | 968 | 32,254 | $431 | Paid margin covers a quarter of an engineer plus tooling, three months running |
 
 - **Stages 0 and 1 are reachable with almost no risk.** The out-of-pocket cost is $0 to $5 a month.
-- **Stage 2 needs about 1,500 free accounts.** That is the first real test of demand.
-- **Stage 4 needs about 29,000 free accounts for Gherkin alone,** which is unlikely. That is the case for sharing stages 2 to 4 across several services.
+- **Stage 2 needs about 1,600 free accounts.** That is the first real test of demand.
+- **Stage 4 needs about 32,000 free accounts for Gherkin alone,** which is unlikely. That is the case for sharing stages 2 to 4 across several services.
 - Free allowances change: Cloudflare moved three models to paid plans in July 2026. If the allowance disappears, 245 free accounts cost about $3.30 a month on paid Workers AI, so the plan survives it.
 
 ## Alternatives to the base case
