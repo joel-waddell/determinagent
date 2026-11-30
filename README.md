@@ -19,6 +19,7 @@ The full plan is in [docs/program-of-work.md](docs/program-of-work.md): five pha
 | 0 Foundations | 0.2 to 0.4 JavaScript J2 (tranche 1) | J2 pilot of 27 cases, all labelled; scorer, runner and prompt hooks built ([docs](docs/golden-set.md#j2-javascript-generation-amendment-1)) |
 | 0 Foundations | 0.8 Execution sandbox (JavaScript, tranche 1) | Built: isolated runner, limits, fixed clock and seed, escape suite ([docs](docs/sandbox.md)) |
 | 0 Foundations | 0.9 Rules-first pipeline (Amendment 3, proposed) | Experiment designed: does validated RuleSpeak as T3's input improve Gherkin? Needs Joel to validate rules and run R1 ([docs](docs/rules-first-pipeline.md)) |
+| Alongside | E Service economics (Amendment 2, proposed) | Gherkin analysed: bundle only, free beta until the quality bar; template and ranked domain list ([docs](docs/economics/README.md)) |
 | 1 to 4 | | Not started |
 
 ## The POC domains

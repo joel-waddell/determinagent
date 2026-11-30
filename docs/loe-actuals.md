@@ -21,4 +21,5 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | 0.2 Golden set, J2 pilot review | (within 0.2 J2) | 1 | Imported the pilot labels: 8 agreed, 5 corrected, 7 ask cases split into clarified variants; structural mutants; source check for adversarial cases; re-check workbook. |
 | 0.2 Golden set, J2 pilot re-check | (within 0.2 J2) | 1 | Ported the expert's in-sheet edits to 7 cases, closed 2 test gaps the verifier found, comment-blind source check with P020 evidence, verifier on the Node 20 and 22 CI matrix. |
 | 0.2 Golden set, J2-P020 final check | (within 0.2 J2) | 1 | ASCII vowel rule and dotted-I regression test; grader policy controls as a fixture, a runner script and recorded evidence. |
+| E.1–E.3 Service economics (Amendment 2) | 6–10 | 1 | Workstream proposal; Gherkin analysis with a freemium developer API base case; template, calculator and tests; ranked domain list with first targets. |
 | 0.9 Rules-first pipeline (Amendment 3) | 11–18 | 1 | Workstream proposal; experiment R1/R2 design with structure and information arms, blind rules and labelling, decision rule; compounding-error and product analysis. |
