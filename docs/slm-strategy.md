@@ -406,31 +406,83 @@ Replayed over Joel's labels, the checks flag 10 of screen 7's 25 rubric fails an
 
 Joel ran T3 on Qwen3 8B with prompt 1.4.0, now with the three checks from PR 33 feeding the runner's retries. The run is in the project files as `golden-set/screen-results/determinagent-screen-9.zip`. It has Qwen3 8B only: the 14B half of screen 9 is in PR 34, which was not merged before the run, so 14B still needs a run.
 
-54 of the 60 features are word for word the same as screen 8. The other 6 are exactly the cases the new checks flagged on screen 8 (P001, P004, P019, B2-011, B2-023 and B2-024): each now passes the checks on its retry (P019 already needed one retry on screen 8). The three other retries (P020, B2-012 and B2-028) also happened on screen 8 and end in the same feature. Every final output passes the checks. The 6 new outputs carry Claude's proposed answers in [`pilot-screen9.yaml`](../golden/v1/rubric/pilot-screen9.yaml) and [`batch2-screen9.yaml`](../golden/v1/rubric/batch2-screen9.yaml).
+54 of the 60 features are word for word the same as screen 8. The other 6 are exactly the cases the new checks flagged on screen 8 (P001, P004, P019, B2-011, B2-023 and B2-024): each now passes the checks on its retry (P019 already needed one retry on screen 8). The three other retries (P020, B2-012 and B2-028) also happened on screen 8 and end in the same feature. Every final output passes the checks. The 6 new outputs carry Joel's labels in [`pilot-screen9.yaml`](../golden/v1/rubric/pilot-screen9.yaml) and [`batch2-screen9.yaml`](../golden/v1/rubric/batch2-screen9.yaml).
 
-| Golden file | T3 Gherkin | T3 with rubric (6 proposed, rest Joel's) | Screen 8 (Joel's labels) | p95 latency |
+| Golden file | T3 Gherkin | T3 with rubric (Joel's labels) | Screen 8 (Joel's labels) | p95 latency |
 | --- | --- | --- | --- | --- |
 | Pilot (20) | 100% (first pass 80%) | **55%** | 50% | 36 s |
 | Batch 2 (40) | 95% (dev 96%, held-out 92%) | **62.5%** (dev 63%, held-out 62%) | 60% | 47 s |
 
-**What the retries fixed (proposed):**
+**What the retries fixed (Joel's labels):**
 
 - **P001** now tests 59 minutes 59 seconds and 1 hour 1 second, and passes.
 - **B2-011** now has "When a customer tries to buy the 501st ticket", and passes.
 - **B2-024** now tests 4:59 and 5:01, but still adds "the action is completed" (G1), so it fails.
-- **P019** now has 14:59 and 15:01, but each timed When is "completes the checkout", so the stock is bought, not left unpurchased. Marked unsure for Joel.
+- **P019** now has 14:59 and 15:01, but each timed When is "completes the checkout", so the stock is bought, not left unpurchased. Joel failed it: completing checkout tests purchased stock, not a held or released reservation.
 
 **What the retries made worse or left alone:**
 
 - **P004** now says the 5th attempt after 4 failures does not lock the account, which contradicts the criterion. The opposite-Then check pushed the model to change the setup, and it moved the limit.
 - **B2-023** added 14:14:59 and 14:15:01, but only in Thens after "When the booking is made". The check reads the clock times and is satisfied, while time never advances.
 
-**Reading.** The checks work as a gate: every case they flag gets a new answer, and on the proposed labels the run gains 2 passes (36 of 60, against 34 on screen 8). That is still far from 85%. The checks can catch a missing boundary value, but a retry fixes it only when the rest of the feature is already right; when the action itself is wrong (P019, B2-023) the model adds the values and keeps the wrong action. A further check that times must sit in a Given or When, not only in a Then, would catch B2-023; one that a limit's own scenario must not contradict the limit would catch P004.
+**Reading.** The checks work as a gate: every case they flag gets a new answer, and on Joel's labels the run gains 2 passes (36 of 60, against 34 on screen 8). That is still far from 85%. The checks can catch a missing boundary value, but a retry fixes it only when the rest of the feature is already right; when the action itself is wrong (P019, B2-023) the model adds the values and keeps the wrong action. A further check that times must sit in a Given or When, not only in a Then, would catch B2-023; one that a limit's own scenario must not contradict the limit would catch P004.
 
 **Next.**
 
-1. **Joel labels the screen 9 workbooks**: `golden-set/rubric-v1-screen9-pilot-labelling.xlsx` and `rubric-v1-screen9-batch2-labelling.xlsx`, 3 rows each.
-2. **Merge PR 34 and run the 14B half of screen 9.** The notebook is set to 14B only (`screen-9-14b`).
+1. ~~Joel labels the screen 9 workbooks.~~ Done; all 6 proposed verdicts held.
+2. ~~Merge PR 34 and run the 14B half of screen 9.~~ Done; see below.
+
+### Screen 9, 14B half: Qwen3 14B on T3
+
+Joel ran the same settings on Qwen3 14B. The run is in the project files as `golden-set/screen-results/determinagent-screen-9-14b.zip`. All 52 drafted features are new wording. Joel labelled them in [`pilot-screen9-14b.yaml`](../golden/v1/rubric/pilot-screen9-14b.yaml) and [`batch2-screen9-14b.yaml`](../golden/v1/rubric/batch2-screen9-14b.yaml). He agreed with 43 of Claude's proposals and corrected 9. Four corrections changed a verdict: P004 moves to pass (repeating the same failed attempt in one When is one coherent test), and B2-003 (a confirmation *email* names a channel the criterion leaves open), B2-028 ("approval is required" is not "waits for approval") and B2-039 (a *unique* reference number) move to fail.
+
+| Model | T3 Gherkin | T3 with rubric | Pilot (rubric) | Batch 2 (rubric) | Violations | p95 latency |
+| --- | --- | --- | --- | --- | --- | --- |
+| Qwen3 8B | 96.7% | **60%** (36 of 60) | 55% | 62.5% (dev 63%, held-out 62%) | 0 | 36 s / 47 s |
+| Qwen3 14B | 86.7% (first pass 70%) | **60%** (36 of 60) | 45% | 67.5% (dev 67%, held-out 69%) | 4 | 76 s / 69 s |
+
+Both columns are on Joel's labels. For 8B's 6 new screen 9 outputs he agreed with all 6 proposed verdicts (P001 and B2-011 pass; P004, P019, B2-023 and B2-024 fail).
+
+**Where 14B is better.** Its features are cleaner when it produces one. 14B passes cases that 8B fails through the faults Joel has flagged most often: boundaries to the second (B2-023, B2-024), no added outcomes (B2-030, B2-031), the action in the When (B2-023), no unsupported totals (B2-005) and the requirement read correctly (P020, the inactivity wording). Of its 52 drafts, 36 pass (69%).
+
+**Where 14B is worse.** It fails the deterministic gate more often:
+
+- **4 violations after 3 tries:** P014 and B2-036 break the Gherkin profile (step order, a Feature with no name), and P019 and B2-012 still miss a boundary the checks ask for.
+- **1 timeout:** P017.
+- **1 ask case drafted:** B2-035. Both models still draft B2-037 and B2-038.
+- **Latency:** p95 is about 70 seconds, against about 45 for 8B, and 30% of first answers fail the checks.
+
+8B in turn passes cases that 14B fails, including B2-012 (a 14B violation), P001, P007, P012, P013 and P018.
+
+**Reading.** On Joel's labels the two models tie at 36 of 60 (60%). 14B is worse on the pilot (45% against 55%), because 3 of its 20 pilot cases never resolve, and better on batch 2 (67.5% against 62.5%), including held-out (69% against 62%). Neither model reaches 85%, and neither is close. 14B's gains come from feature quality and its losses from reliability, at about 1.5 times the latency. Had 14B's 5 cases that never resolved all passed, it would reach about 68%, still far from 85%. So switching T3 to 14B does not solve T3; the remaining misses are the ones Joel keeps flagging (wording that adds a channel or constraint, outcomes asserted as permissions or requirements rather than observed, missing setup), and both models make them.
+
+**Next.**
+
+1. ~~Joel labels the 14B workbooks.~~ Done. So are the 8B workbooks; every proposed verdict held.
+2. **T3 model.** The tie gives no reason to move T3 off 8B, which is faster and never violates. Revisit if a later prompt narrows 14B's reliability gap.
+3. **T3 is the 0.4 decision's weak point.** Two prompt versions and three rounds of checks have moved it from 52.5% to about 60%. Joel should decide whether T3 needs a different approach (a larger hosted model for T3 only, or a narrower T3 scope) rather than more prompt work.
+
+## Expectation rules and screen 10 (2026-11-30)
+
+**Why.** Comparing screen 9's passes and fails showed that the failed T3 cases are not larger or harder requirements. They are cases where the golden set's acceptance checks expect tests the requirement never names: the value just across a limit, the state a refusal leaves unchanged, each outcome of a decision. Where the checks ask for more than the criteria state (23 draft cases), 8B passed 35% and 14B 48%; where they match (32 cases), both passed 78%.
+
+**What.** [`determinagent/expectations.py`](../src/determinagent/expectations.py) holds a versioned set of generic rules (`RULES_VERSION` 1.0.0). Before the model drafts, a deterministic step reads the requirement (capability and criteria only, never a golden case's expected output) and appends the tests it implies to the criteria, each marked "(expected test)". The model sees them numbered after the requirement's own criteria, and the runner's coverage check requires a scenario for each, so a missing one triggers a retry. Golden cases are not edited. The rules:
+
+1. **Limits on both sides.** Each limit gets the value at it and the value one smallest step across it: one cent for money, 0.01 for sizes and weights, one for counts, one second for periods under a day, one of the written unit for longer periods, one minute for clock times, one second either side of a deadline, and the date and the day after for an end or due date. A limit stated twice is tested once.
+2. **A refusal changes nothing**, when the requirement names state that already exists ("already booked", a total, a balance) and the criteria don't already say so.
+3. **Each decision is its own scenario** ("until the manager approves or rejects it").
+4. **An absence is tested with the event that would cause it** ("no marketing email is sent").
+5. **A wait is observed** ("waits for approval" means it has not gone ahead).
+6. **Both sides of a named contrast** (known and new, verified and unverified) when the requirement names both.
+7. **Before and after a required confirmation.**
+
+29 of the 60 T3 cases get at least one expected test; the ask cases get none. Prompt 1.5.0 adds one line telling the model what the marked criteria are and that they add no outcome.
+
+**Keeping held-out honest.** Every rule comes from a failure class seen on dev cases (P001, P003, P005, P008, P009, P012, P014, P018, B2-006, B2-009, B2-028), and the rules match on wording, not on case ids, so they apply the same way to held-out cases (B2-010, B2-011, B2-012, B2-021, B2-022 and B2-029 get expected tests). The held-out score on screen 10 is the honest number.
+
+**How this relates to Phase 3.** Each rule is a failure class (3.1) turned into a versioned artifact (3.2), and screen 10 is its gate (3.3). Here the classes and rules are written by hand from Joel's labels; Phase 3 automates that step from traces.
+
+**Screen 10.** The notebook is set to T3 only, Qwen3 8B, prompt 1.5.0, pilot and batch 2 (`screen-10`). The run can't be replayed from screen 9's outputs, because those were never asked for the expected tests, so screen 10 is the first measurement.
 
 ## LLM baseline
 

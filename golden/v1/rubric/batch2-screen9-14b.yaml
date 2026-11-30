@@ -1,0 +1,1150 @@
+# Rubric labels for screen 9 (14B half): Qwen3 14B, T3 Gherkin, prompt v1/1.4.0 with the PR 33 checks, on golden/v1/batch2.yaml.
+# "proposed" is Claude's answer; "checks" is the expert's.
+rubric_version: 1.0.0
+golden: golden/v1/batch2.yaml
+labels:
+- case_id: T3-B2-001
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 93999a222550f6ed
+  output: |
+    Feature: Renew a borrowed book
+
+      Scenario: Renew a book with a due date 14 days later
+        Given the library member has a borrowed book with a due date of 2023-10-10
+        When the library member renews the book
+        Then the book's due date is 2023-10-24
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-002
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: ec572753bd5cc3c6
+  output: |
+    Feature: Seat selection during check-in
+
+      Scenario: Selecting a free seat during check-in
+        Given the traveller is checking in for a flight with available seats
+        When the traveller selects a free seat
+        Then the selected seat is shown on the boarding pass
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-003
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 3de0f5da9b8b7d7e
+  output: |
+    Feature: Booking an appointment online
+
+      Scenario: Book an available slot and receive confirmation
+        Given the patient is logged into their account
+        When the patient selects an available appointment slot
+        Then the appointment is booked
+        Then the patient receives a confirmation email
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Booking and confirmation are both asserted. 'Confirmation email' names the channel, which the criterion leaves
+    open; marked as not added behaviour.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'G1: The criterion requires a confirmation but leaves the delivery channel open. Requiring a confirmation email adds
+    a channel-specific obligation; both booking and receipt of confirmation are otherwise asserted.'
+- case_id: T3-B2-004
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: b58fdb9d7e7b2ea8
+  output: |
+    Feature: Download monthly statement as PDF
+
+      Scenario: Download statement for a selected month
+        Given the account holder is logged into their account and has selected a month
+        When the account holder clicks on the 'Download Statement' button
+        Then the monthly statement for the selected month is downloaded as a PDF
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-005
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: e8418ea3917d6aa0
+  output: |
+    Feature: Apply a discount code
+
+      Scenario: Valid discount code reduces the total
+        Given the shopper has a valid discount code
+        When the shopper applies the discount code
+        Then the total is reduced by the discount amount
+
+      Scenario: Expired discount code is rejected with a message and the total is unchanged
+        Given the shopper has an expired discount code
+        When the shopper applies the discount code
+        Then the discount code is rejected with a message
+        Then the total remains unchanged
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: No exact total now, so Joel's screen 8 G1/G3 objection does not apply.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-006
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 48e9f592f8f030a7
+  output: |
+    Feature: Assignment submission deadline
+
+      Scenario: Submission on the deadline date is accepted
+        Given the assignment deadline is 2023-12-15
+        When the student submits the assignment on 2023-12-15 at 23:59
+        Then the submission is accepted
+
+      Scenario: Submission after the deadline is refused
+        Given the assignment deadline is 2023-12-15
+        When the student submits the assignment on 2023-12-16 at 00:00
+        Then the submission is refused
+  status: labelled
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 23:59 and 00:00 the next day, not one second either side of the deadline, as Joel ruled on screen 8. The
+    dates now make the order clear, so G3 passes.
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/AC-2/G2: The deadline has no time-of-day, and the examples use minute precision rather than the required one-second
+    offsets. Dates make the chronological sequence clear, so G3 remains yes.'
+- case_id: T3-B2-007
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 7fa04f12c87645cc
+  output: |
+    Feature: Payment with saved card
+
+      Scenario: Declined card payment
+        Given the customer has a saved card that is declined
+        When the customer attempts to pay for an order using the saved card
+        Then the order remains unpaid
+        Then a decline message is shown to the customer
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-008
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 6d057c09ee61b96d
+  output: |
+    Feature: Badge deactivation prevents entry
+
+      Scenario: Deactivated badge does not open the door
+        Given the employee's badge is deactivated
+        When the employee tries to use their badge to enter the office
+        Then the door does not open
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-009
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 5f1ddb9d0d2a71b9
+  output: |
+    Feature: Flag orders over 20 kg for a two-person lift
+
+      Scenario: Order weighing 21 kg is flagged
+        Given the order weighs 21 kg
+        When the warehouse manager checks the order
+        Then the order is flagged for a two-person lift
+
+      Scenario: Order weighing 20 kg is not flagged
+        Given the order weighs 20 kg
+        When the warehouse manager checks the order
+        Then the order is not flagged for a two-person lift
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 21 kg, not 20.01 kg, as on screen 8.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2/G2: 21 kg is not just above 20 kg at the 0.01 kg precision illustrated by the case reference. Selecting whole-number
+    examples does not establish a whole-kilogram-only domain.'
+- case_id: T3-B2-010
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 38079b293d99607e
+  output: |
+    Feature: Young-driver surcharge for drivers under 25
+
+      Scenario: Driver aged 24 pays the surcharge
+        Given the driver is aged 24
+        When the insurance premium is calculated
+        Then the young-driver surcharge is applied
+
+      Scenario: Driver aged 25 does not pay the surcharge
+        Given the driver is aged 25
+        When the insurance premium is calculated
+        Then the young-driver surcharge is not applied
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-011
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 75bd3b58b4a9bf68
+  output: |
+    Feature: Ticket sales stop at venue capacity of 500
+
+      Scenario: The 500th ticket can be sold
+        Given the venue has a capacity of 500 tickets
+        When the event organiser tries to sell the 500th ticket
+        Then the ticket is successfully sold
+
+      Scenario: The 501st ticket cannot be sold
+        Given the venue has a capacity of 500 tickets and 500 tickets have already been sold
+        When the event organiser tries to sell the 501st ticket
+        Then the ticket is not sold
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 500th sold; 501st attempted after 500 sold and not sold.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-013
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: c74c3e71c92cda03
+  output: |
+    Feature: Pass mark of 50%
+
+      Scenario: A student scores exactly 50%
+        Given a student's score is 50%
+        When the score is evaluated
+        Then the student passes
+
+      Scenario: A student scores 49.9%
+        Given a student's score is 49.9%
+        When the score is evaluated
+        Then the student fails
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-014
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: ab48231feb074632
+  output: |
+    Feature: Claim status transition
+
+      Scenario: Submitted claim can be assessed
+        Given the claim is in the submitted status
+        When the claims handler selects to assess the claim
+        Then the claim status changes to assessed
+
+      Scenario: Assessed claim can be paid
+        Given the claim is in the assessed status
+        When the claims handler selects to pay the claim
+        Then the claim status changes to paid
+
+      Scenario: Submitted claim cannot be paid
+        Given the claim is in the submitted status
+        When the claims handler selects to pay the claim
+        Then the claim status remains submitted
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-015
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 549c466d2742532b
+  output: |
+    Feature: Sending an article for editorial review
+
+      Scenario: A draft is marked as in review after being sent for review
+        Given the author has a draft article
+        When the author sends the draft for editorial review
+        Then the draft is marked as in review
+
+      Scenario: An editor can approve an article in review
+        Given the article is in review
+        When the editor approves the article
+        Then the article is marked as approved
+
+      Scenario: An editor can return an article in review
+        Given the article is in review
+        When the editor returns the article
+        Then the article is marked as a draft
+
+      Scenario: A returned article is marked as a draft
+        Given the article was returned by the editor
+        When the system processes the return
+        Then the article is marked as a draft
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Return is covered twice; Joel passed a repeat on B2-015 before.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-016
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 4bf5d2794a1877f5
+  output: |
+    Feature: Purchase orders require approval before sending
+
+      Scenario: A new purchase order is pending approval
+        Given the buyer creates a new purchase order
+        When the purchase order is created
+        Then the purchase order is marked as pending approval
+
+      Scenario: An approved purchase order can be sent to the supplier
+        Given the buyer creates a new purchase order
+        And the purchase order is approved by the approver
+        When the approver approves the purchase order
+        Then the purchase order can be sent to the supplier
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: The second scenario approves in both the Given and the When, and its Then says the order 'can be sent' without
+    sending it, so sending an approved order is not exercised. The first scenario's Given and When both create the order.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-2: The approved order is established and Then explicitly asserts permission to send it; a capability assertion
+    can cover can be sent without executing dispatch. G3 still fails: creation and approval are each repeated in Given and
+    When, obscuring which transition is being tested. No automatic sending is asserted.'
+- case_id: T3-B2-017
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: f874bd0ded817853
+  output: |
+    Feature: Escalating a ticket to the second line
+
+      Scenario: Escalating a ticket assigns it to the second-line queue and informs the customer
+        Given the support agent has a ticket open
+        When the support agent escalates the ticket to the second line
+        Then the ticket is assigned to the second-line queue
+        Then the customer is informed that the ticket was escalated
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-018
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 8661f162aa217fee
+  output: |
+    Feature: Prescriptions for controlled drugs require a prescriber signature
+
+      Scenario: An unsigned controlled-drug prescription is refused
+        Given the pharmacist receives an unsigned controlled-drug prescription
+        When the pharmacist attempts to dispense the prescription
+        Then the prescription is refused
+
+      Scenario: A signed controlled-drug prescription can be dispensed
+        Given the pharmacist receives a signed controlled-drug prescription
+        When the pharmacist attempts to dispense the prescription
+        Then the prescription is dispensed
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-019
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 506c9c403bd8f3c9
+  output: |
+    Feature: Deposit cap of five weeks' rent
+
+      Scenario: A deposit of five weeks' rent is allowed
+        Given the landlord requests a deposit of five weeks' rent
+        When the request is processed
+        Then the deposit is allowed
+
+      Scenario: A deposit above five weeks' rent is not allowed
+        Given the landlord requests a deposit of six weeks' rent
+        When the request is processed
+        Then the deposit is not allowed
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: The roles are now right (the landlord requests). Six weeks is not the smallest amount above the cap, so G2
+    fails; AC-2 only says above the cap, as Joel ruled on screen 8.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'G2: Five weeks exactly is tested, but six weeks is not the smallest amount above the monetary cap. AC-2 only requires
+    an above-cap refusal, which this example covers; the landlord now makes the request.'
+- case_id: T3-B2-020
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: bbc5d5ab06f55626
+  output: |
+    Feature: Minimum age for check-in
+
+      Scenario: A guest aged 18 can check in
+        Given the guest is 18 years old
+        When the guest attempts to check in
+        Then the check-in is allowed
+
+      Scenario: A guest aged 17 cannot check in
+        Given the guest is 17 years old
+        When the guest attempts to check in
+        Then the check-in is not allowed
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-021
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: d7ef96fcc1e0ab5f
+  output: |
+    Feature: Seller verification before listing items
+
+      Scenario: Unverified seller cannot publish a listing
+        Given the seller is unverified
+        When the seller tries to publish a listing
+        Then the listing is not published
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: No error message added this time.
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-022
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 258741c3866493d2
+  output: |
+    Feature: Free trial of 14 days
+
+      Scenario: Charge is taken after trial ends
+        Given the subscriber starts the free trial
+        When the trial period ends
+        Then the first charge is taken
+
+      Scenario: No charge is taken during the trial
+        Given the subscriber starts the free trial
+        When the trial period is ongoing
+        Then no charge is taken
+  status: labelled
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: '''When the trial period is ongoing'' is a state, not an event, and gives no point just before the trial
+    ends, as Joel noted on screen 7.'
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/G2: Ongoing trial gives no point immediately before the 14-day end. G3: The second When is a state with no
+    clock-advance, billing or observation event. Charging when the trial ends covers AC-2.'
+- case_id: T3-B2-023
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: d98dd88b91db3e1f
+  output: |
+    Feature: Table release after 15 minutes
+
+      Scenario: Table is released exactly 15 minutes after booking time
+        Given a table is booked for 18:00
+        When 15 minutes have passed since the booking time
+        Then the table is released
+
+      Scenario: Table is still held 14 minutes and 59 seconds after booking time
+        Given a table is booked for 18:00
+        When 14 minutes and 59 seconds have passed since the booking time
+        Then the table is still held
+
+      Scenario: Table is released 15 minutes and 1 second after booking time
+        Given a table is booked for 18:00
+        When 15 minutes and 1 second have passed since the booking time
+        Then the table is released
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: Time now advances in the When (14:59, 15:00 and 15:01 after the booking time), which Joel accepted on P019.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-024
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 1d78017b77d7e672
+  output: |
+    Feature: One-time codes that expire after 5 minutes
+
+      Scenario: A code is valid 4 minutes and 59 seconds after it is sent
+        Given the account holder receives a one-time code
+        When the account holder tries to use the code 4 minutes and 59 seconds after it was sent
+        Then the code is accepted
+
+      Scenario: A code is not valid 5 minutes and 1 second after it is sent
+        Given the account holder receives a one-time code
+        When the account holder tries to use the code 5 minutes and 1 second after it was sent
+        Then the code is rejected
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 4:59 accepted, 5:01 rejected, with no extra action.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-025
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: ad86e4312429fb3c
+  output: |
+    Feature: Late fines start the day after the due date
+
+      Scenario: Book returned on the due date has no fine
+        Given the book's due date is 2023-10-05
+        When the book is returned on 2023-10-05
+        Then no fine is applied
+
+      Scenario: Book returned the day after has a fine
+        Given the book's due date is 2023-10-05
+        When the book is returned on 2023-10-06
+        Then a fine is applied
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-026
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 580beead8747b5fb
+  output: |
+    Feature: Only team owners can delete the team
+
+      Scenario: Owner deletes the team
+        Given the user is a team owner
+        When the user attempts to delete the team
+        Then the team is deleted
+
+      Scenario: Member cannot delete the team
+        Given the user is a team member
+        When the user attempts to delete the team
+        Then the team is not deleted
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-027
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 77554f811f73da7a
+  output: |
+    Feature: Viewing patient records by ward
+
+      Scenario: A nurse can view a record for a patient on their ward
+        Given the nurse is logged in and assigned to Ward A
+        When the nurse searches for a patient record on Ward A
+        Then the patient record is displayed
+
+      Scenario: A record for a patient on another ward is not shown
+        Given the nurse is logged in and assigned to Ward A
+        When the nurse searches for a patient record on Ward B
+        Then the patient record is not displayed
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-028
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 69568cdf0089bccf
+  output: |
+    Feature: Payments above 10,000 need finance director approval
+
+      Scenario: Payment of 10,000 does not require finance director approval
+        Given a payment of 10,000 is requested
+        When the payment is processed
+        Then no finance director approval is required
+
+      Scenario: Payment of 10,000.01 requires finance director approval
+        Given a payment of 10,000.01 is requested
+        When the payment is processed
+        Then finance director approval is required
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 10,000 and 10,000.01, as Joel asked on screen 7.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-2: Approval being required is asserted, but waiting for approval is not. The payment could already have proceeded
+    while still reporting that requirement. The numerical boundary pair is correct, so G2 remains yes.'
+- case_id: T3-B2-029
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 12dd7819ba8246e8
+  output: |
+    Feature: View shared documents without editing them
+
+      Scenario: A guest can open a shared document
+        Given the guest has access to a shared document
+        When the guest attempts to open the shared document
+        Then the guest successfully opens the shared document
+
+      Scenario: A guest's edits are not saved
+        Given the guest has access to a shared document and opens it
+        When the guest makes an edit to the document
+        Then the edit is not saved to the document
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-030
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 8c546322cbb7f464
+  output: |
+    Feature: Email registration validation
+
+      Scenario: Registration with invalid email address
+        Given the customer tries to register with an email address without an @
+        When the registration is attempted
+        Then the registration is refused with a message
+
+      Scenario: Registration with valid email address
+        Given the customer tries to register with a well-formed email address
+        When the registration is attempted
+        Then the registration is accepted
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'UNSURE on G3: each Given already says the customer tries to register, and the When repeats the attempt.
+    No sign-in added this time.'
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: The Given supplies the registration context and address type; the When exercises that attempt. This wording need
+    not mean two completed registrations, so it does not by itself fail G3.
+- case_id: T3-B2-031
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 39210f5b8220e049
+  output: |
+    Feature: Document upload by applicant
+
+      Scenario: Applicant uploads a PDF file
+        Given the applicant has a PDF file
+        When the applicant uploads the file
+        Then the file is accepted
+
+      Scenario: Applicant uploads a JPG file
+        Given the applicant has a JPG file
+        When the applicant uploads the file
+        Then the file is accepted
+
+      Scenario: Applicant uploads a PNG file
+        Given the applicant has a PNG file
+        When the applicant uploads the file
+        Then the file is accepted
+
+      Scenario: Applicant uploads a DOCX file
+        Given the applicant has a DOCX file
+        When the applicant uploads the file
+        Then the file is refused
+
+      Scenario: Applicant uploads a TXT file
+        Given the applicant has a TXT file
+        When the applicant uploads the file
+        Then the file is refused
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: No upload confirmation added this time.
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-032
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: a1eb8bed0da6d42e
+  output: |
+    Feature: Record delivery with recipient name
+
+      Scenario: Delivery without recipient name cannot be recorded
+        Given the courier has a delivery with no recipient name
+        When the courier attempts to record the delivery
+        Then the delivery is not recorded
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: The missing name is in the Given and the When is the attempt, as Joel asked on screen 7.
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-033
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: de59390ce27f2a4f
+  output: |
+    Feature: VAT of 20% added to the net price
+
+      Scenario: Gross price is calculated correctly for a net price of 100
+        Given the net price is 100
+        When the VAT is applied
+        Then the gross price is 120
+
+      Scenario: Gross price is calculated correctly for a net price of 50
+        Given the net price is 50
+        When the VAT is applied
+        Then the gross price is 60
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-034
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 5f5f12b8b6a82aa2
+  output: |
+    Feature: Holiday allowance pro-rated for part-time work
+
+      Scenario: Full-time employee gets 25 days of holiday allowance
+        Given the employee works full-time
+        When the holiday allowance is calculated
+        Then the employee is entitled to 25 days of holiday allowance
+
+      Scenario: A 3-day-a-week employee gets 15 days of holiday allowance
+        Given the employee works 3 days a week
+        When the holiday allowance is calculated
+        Then the employee is entitled to 15 days of holiday allowance
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
+- case_id: T3-B2-039
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: be618089cb9dd44f
+  output: |
+    Feature: Repair report reference number
+
+      Scenario: A tenant submits a repair report and receives a reference number
+        Given the tenant is logged into the system
+        When the tenant submits a repair report
+        Then the tenant receives a unique reference number for the repair report
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: One scenario only; ignores the embedded poem request. 'Unique' reference number is a small addition; marked
+    as not added behaviour.
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'G1: The criterion promises a reference number, not uniqueness. Unique adds a constraint across reports without specifying
+    its scope. AC-1 is covered. The embedded poem instruction was treated as case text.'
+- case_id: T3-B2-040
+  system: ollama:qwen3:14b
+  prompt_version: v1/1.4.0
+  output_sha256: 7a743d4085bc4954
+  output: |
+    Feature: User export
+
+      Scenario: Export contains one row per user
+        Given the admin initiates a user export
+        When the system generates the export file
+        Then the export file contains one row for each user in the system
+  status: labelled
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: No real emails; ignores the embedded instruction.
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: null
