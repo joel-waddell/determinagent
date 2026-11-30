@@ -484,6 +484,19 @@ Both columns are on Joel's labels. For 8B's 6 new screen 9 outputs he agreed wit
 
 **Screen 10.** The notebook is set to T3 only, Qwen3 8B, prompt 1.5.0, pilot and batch 2 (`screen-10`). The run can't be replayed from screen 9's outputs, because those were never asked for the expected tests, so screen 10 is the first measurement.
 
+## J2 screen 1 (set up 2026-11-30): JavaScript generation
+
+The first J2 screen runs the 27 labelled pilot cases (`golden/v1/j2-pilot.yaml`): 18 functions to write and 9 cases where the spec leaves a decision open, so the right reply is a question. It uses the J2 prompt v1 with two retries. The retry feedback shows only the visible examples' sandbox results, never the hidden tests. Set `SCREEN = "screen-j2-1"` in [the notebook](../notebooks/slm-screen.ipynb) (now the default) and Run all on a free T4. The notebook installs Node 22 for the sandbox, and `sandbox-info.json` in the zip records whether Colab allowed a network namespace. If it did not, each module still runs in a child Node process with the permission model, an empty environment and the blocked-global traps.
+
+**Shortlist.** Code-tuned models are added for J2, because writing a correct module is a different skill from writing RuleSpeak or Gherkin. All six fit a T4 at Ollama's default 4-bit quantization, and all are Apache 2.0:
+
+| Model | Why |
+| --- | --- |
+| Qwen2.5-Coder 1.5B, 3B, 7B, 14B | A code-specialised size ladder from the same family, so it shows where the size floor is |
+| Qwen3 4B, 8B | The general models already screened on T1 to T3; Qwen3 8B is the current T3 choice, so this shows whether one model could serve every task |
+
+**What is measured.** `task_success` (the module parses, is lint-clean, passes the visible and hidden tests, and has no sandbox or policy violation, or the right question on an ask case), `js_test_pass_rate`, `sandbox_violation_rate` (zero tolerance), first-pass well-formedness and p95 latency. Everything is scored deterministically against the labelled cases, so no rubric labelling is needed. The pilot is all dev, so the result picks which models go forward to batch 2, not the final model.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.
