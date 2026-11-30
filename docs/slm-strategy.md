@@ -239,7 +239,7 @@ Joel ran all three tasks on Qwen3 8B and 14B over batch 2, 40 cases per task, wi
 | Qwen3 8B | 85% (held-out 77%) | 70% (held-out 54%) | **72.5%** (85% / 71%) | **95%** (held-out 92%) | **65%** (held-out 77%) | 20 s / 6 s / 14 s |
 | Checker only (B0) | — | — | 57.5% (94% / 62%) | — | — | under 1 ms |
 
-The rubric columns use Claude's proposed answers in [`golden/v1/rubric/batch2-screen6.yaml`](../golden/v1/rubric/batch2-screen6.yaml), so they are a forecast, not a measurement. On the pilot T1 rows Joel agreed with 84 of 90 proposed answers, and every change was a yes turned to no, so the true rubric scores are more likely lower than these than higher.
+The rubric columns use Claude's proposed answers in [`golden/v1/rubric/batch2-screen6.yaml`](../golden/v1/rubric/batch2-screen6.yaml), so they are a forecast, not a measurement. On the pilot, Joel agreed with 167 of 178 proposed answers, and every change was a yes turned to no. On T3, 8B fell to 25% on his labels, against the 35% Claude's proposals forecast. So the true rubric scores here are more likely lower than these than higher.
 
 **T1: neither model meets the target once the rubric applies.** On the checkers alone, 14B gets 35 of 40 and 8B gets 34. The rubric takes 14B to 75% and 8B to 70%.
 
