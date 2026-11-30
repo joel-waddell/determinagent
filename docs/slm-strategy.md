@@ -293,14 +293,22 @@ The rubric labels showed that T3's 95% was mostly form. The runner now checks th
 
 ## Screen 7 results (2026-11-30): T3 prompt 1.3.0 with scenario checks
 
-Joel ran T3 only, on Qwen3 8B with prompt 1.3.0, over the pilot and batch 2. The run is in the project files as `golden-set/screen-results/determinagent-screen-7.zip`. All 55 drafted outputs have wording that no earlier label covers, so the run scores them as unjudged. The rubric column uses Claude's proposed answers in [`pilot-screen7.yaml`](../golden/v1/rubric/pilot-screen7.yaml) and [`batch2-screen7.yaml`](../golden/v1/rubric/batch2-screen7.yaml). It is a forecast until Joel labels them. On the pilot, every change Joel made to a proposal was a yes turned to no.
+Joel ran T3 only, on Qwen3 8B with prompt 1.3.0, over the pilot and batch 2. The run is in the project files as `golden-set/screen-results/determinagent-screen-7.zip`. All 55 drafted outputs have wording that no earlier label covers. Joel labelled all 55 on 2026-11-30, in [`pilot-screen7.yaml`](../golden/v1/rubric/pilot-screen7.yaml) and [`batch2-screen7.yaml`](../golden/v1/rubric/batch2-screen7.yaml), so the rubric column is measured and no output is unjudged. Batch 2's golden labels themselves are still Claude's drafts.
 
-| Golden file | T3 Gherkin | T3 with rubric (proposed) | Earlier rubric | p95 latency |
+| Golden file | T3 Gherkin | T3 with rubric (Joel's labels) | Earlier rubric | p95 latency |
 | --- | --- | --- | --- | --- |
 | Pilot (20) | 100% (first pass 75%) | **60%** | 25% on screen 3 (Joel's labels; 35% proposed) | 24 s |
-| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **52.5%** (dev 59%, held-out 46%) | 65% on screen 6 (proposed) | 15 s |
+| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **52.5%** (dev 56%, held-out 46%) | 65% on screen 6 (proposed, not labelled) | 15 s |
 
 Seven of the 60 T3 outputs needed one retry, and every final output passes the scenario checks.
+
+**Joel's labels confirm every proposed verdict.** Not one of the 55 outputs changed between pass and fail. Joel agreed with 49 of 55 rows and 259 of 268 answers. Unlike the earlier rounds, the changes went both ways:
+
+- Two proposed G3 misses were reasonable after all: a timed click (P001) and a decline described inside the When (B2-007).
+- Joel added misses that Claude hadn't proposed: G3 on B2-006 ("00:00" with no next-day qualifier), B2-011 ("the 501st ticket is sold" followed by "not sold") and B2-012 (no Given for the amount already withdrawn today). On B2-012 and B2-024, AC-1 also changed to no: 500 withdrawn from an unstated starting total, and 5:00 is not "just before" 5 minutes.
+- **An error message on a refusal counts as added behaviour (G1).** This settles the main open question, so B2-011 and B2-021 stay misses and batch 2 stays at 52.5%.
+
+**So T3 does not meet the 85% target on either golden file.** Prompt 1.3.0 lifted the pilot from 25% to 60% but did not help batch 2, which fell from 65% (screen 6, proposed) to 52.5%.
 
 **Pilot: the boundary fix worked.** P009 (5 MB and 5.01 MB), P011, P013 ($49.99 and $50.00), P015 (17:00 and 17:01) and P020 (11 and 12 months) now test both sides at the edge. P007, P012 and P018, which skipped a path or a setup on screen 3, now pass. The proposed misses are:
 
@@ -327,8 +335,9 @@ The other misses are B2-003 and B2-031, whose Thens don't assert the outcome the
 
 **Next.**
 
-1. **Joel labels the screen 7 workbooks** (`golden-set/rubric-v1-screen7-pilot-labelling.xlsx` with 19 rows and `rubric-v1-screen7-batch2-labelling.xlsx` with 36 rows). Each row has Claude's proposal and a note where Claude was unsure. The main open question is whether an error message on a refusal counts as added behaviour.
-2. **Close the three check gaps above**, and add a prompt line saying that a refusal asserts what stays unchanged, not a new message.
+1. **Done: Joel labelled the screen 7 workbooks** (2026-11-30).
+2. **Close the three check gaps above**, and add a prompt line saying that a refusal asserts what stays unchanged and adds no message.
+3. **Add Joel's new G3 rules to the prompt:** a When is an attempt, not an outcome (B2-011), and a Given sets up every quantity a Then relies on (B2-012).
 
 ## LLM baseline
 
