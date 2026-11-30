@@ -1,0 +1,56 @@
+# Domains to put through the economics template (E.3)
+
+A ranked list of domains for the [economics template](template.md), each with the first performance targets that make it sellable. The scores use the template's [monetization feasibility score](template.md#monetization-feasibility-score). They are Claude's first judgement, dated 2026-11-30, for Joel to review. Nothing here changes the program's targets.
+
+## Ranking
+
+Criteria are scored 1 to 5: willingness to pay (WTP, 25%), lift over do-it-yourself (25%), deterministic checkability (20%), private or self-hosted demand (15%) and reuse of DeterminAgent assets (15%).
+
+| Rank | Domain | WTP | Lift | Check | Private | Reuse | Score | Next step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Requirements quality checking (EARS patterns and INCOSE rules) for systems engineering | 5 | 4 | 4 | 5 | 4 | **4.40** | Full analysis |
+| 2 | RuleSpeak validation (T2) | 4 | 4 | 5 | 4 | 5 | **4.35** | Full analysis, first |
+| 3 | RuleSpeak generation (T1) | 4 | 3 | 4 | 4 | 5 | **3.90** | Full analysis, with T2 |
+| 4 | DMN decision tables from business rules | 3 | 4 | 5 | 3 | 4 | **3.80** | Full analysis |
+| 5 | Policy as code (OPA Rego) from typed controls | 4 | 3 | 5 | 4 | 3 | **3.80** | Full analysis |
+| 6 | Control-to-evidence mapping (SOC 2, ISO 27001, ISO 42001) | 5 | 3 | 2 | 4 | 3 | 3.45 | Bundle with 1 or 5 |
+| 7 | Gherkin requirements (T3) | 2 | 2 | 4 | 3 | 5 | 3.00 | Bundle only, [analysed](gherkin.md) |
+| 8 | Text to SQL against a typed schema | 3 | 2 | 4 | 4 | 2 | 2.95 | Bundle only |
+| 9 | Data contracts (JSON Schema) from typed fields | 2 | 2 | 5 | 3 | 3 | 2.90 | Bundle only |
+| 10 | JavaScript generation (J2) | 2 | 1 | 5 | 2 | 5 | 2.80 | Bundle only |
+| 11 | OpenAPI specs from typed endpoints | 2 | 2 | 5 | 2 | 3 | 2.75 | Bundle only |
+| — | Clinical coding (ICD-10) | 5 | 2 | 2 | 5 | 1 | 3.05 | **Excluded:** liability and medical-device rules outweigh the score |
+
+Gherkin's 3.0 agrees with its full analysis (bundle only). That is one check that the score and the template point the same way.
+
+## Why the top five rank where they do
+
+1. **Requirements quality (EARS and INCOSE).** Aerospace, automotive, rail and medical-device teams pay for requirements tools, and their requirements often can't leave the network. The work has the same shape as RuleSpeak validation: a sentence-pattern checker (EARS has five templates) plus a model that settles the judgement calls (ambiguity, singularity, verifiability). It reuses the T2 checker, prompt and golden-set method. A new domain profile and golden set are needed.
+2. **RuleSpeak validation.** This is the closest to sellable today. Qwen3 8B met all three T2 targets on the pilot (90% success, 100% precision, 88% recall, screen 2), and the checker alone scores 75%, so the model's lift is measured. Buyers are business-rules and decision-governance teams in banks, insurers and government. It needs held-out confirmation and a do-it-yourself arm.
+3. **RuleSpeak generation.** Same buyers as T2, sold together. Lift is lower, because a frontier model writes plausible rules. The value is in the template match and in asking when a decision is missing.
+4. **DMN decision tables.** A DMN engine executes the table, so a hit-policy or completeness error is caught deterministically. That catches errors direct prompting leaves in. It extends RuleSpeak: a rule set in, a decision table out.
+5. **Policy as code (Rego).** `opa test` and the policy's own tests decide pass or fail, much as J2's sandbox does. Security and platform teams pay, and policies are often private. Lift is moderate, because frontier models write passable Rego.
+
+## First performance targets
+
+These come from the template defaults: draft tier ≥ max(85%, do-it-yourself + 10 points), autonomous tier ≥ 95% only where checkability is 4 or more, cost ≤ 10% of the planning price, and p95 ≤ 15 s. The do-it-yourself figure has to be measured per domain. Planning prices are hypotheses for each domain's own analysis.
+
+| Domain | Draft-tier target | Autonomous tier | Planning price (hypothesis) | Where it stands |
+| --- | --- | --- | --- | --- |
+| Requirements quality | Success ≥ 85% and ≥ DIY + 10; defect precision ≥ 90%, recall ≥ 85% | Not offered at first: a missed defect is costly | $0.05–$0.20 a requirement, or a self-hosted licence | Not started |
+| RuleSpeak validation | Same as the program's T2 targets, plus ≥ DIY + 10 | ≥ 95% success with precision ≥ 95% | $0.02–$0.10 a statement, or a self-hosted licence | 90% / 100% / 88% on 20 pilot cases (screen 2) |
+| RuleSpeak generation | ≥ 85% and ≥ DIY + 10 on the rubric; asks when a decision is missing | Not offered: rules need an owner's sign-off | Sold with T2 | 75% (screen 2), 85% with Qwen3 14B (screen 5) |
+| DMN decision tables | ≥ 85% and ≥ DIY + 10; 100% of tables execute | ≥ 95% where the engine's tests decide | $0.10–$0.50 a table | Not started |
+| Policy as code (Rego) | ≥ 85% of policies pass hidden tests and ≥ DIY + 10 | ≥ 95% of hidden tests, with a sandbox violation rate of 0 | $0.10–$0.50 a policy | Not started; reuses the J2 sandbox approach |
+
+## What the ranking says about the program
+
+- **The best-scoring domains sit near RuleSpeak.** They are validation-shaped (a checker plus model judgement) and sold to regulated buyers who often need to self-host. That fits the program's design principles (determinism and receipts) better than generation for developers does.
+- **The base case for these should be checked again.** For Gherkin, Joel chose a developer API. For domains 1, 2 and 4, a self-hosted licence or a bundled governance API may be the better base case. Each domain's analysis should ask that.
+- **Bundle-only domains still matter.** They share stages 2 to 4 of the freemium plan, which no single domain can carry alone.
+
+## Proposed order
+
+1. **RuleSpeak validation and generation**, as one analysis: two to four sessions. Nothing new needs building, and it can run as soon as the do-it-yourself arm runs.
+2. **Requirements quality (EARS)**: two to four sessions for the economics. If it passes, it becomes a candidate new domain, which would need its own amendment.
+3. **DMN and Rego** together: three to five sessions.
