@@ -149,4 +149,4 @@ Accessed 2026-11-30. Prices are listings, not quotes.
 - QVscribe, priced on contact with the vendor: [Capterra, updated 2026-11-19](https://www.capterra.com/p/227746/QVscribe/).
 - GoRules: free for 2 users, Pro at $200 and Business at $600 a month flat: [Capterra, updated 2026-10-21](https://www.capterra.com/p/10026457/GoRules/).
 - RuleXpress, with RuleSpeak support and priced on request: [TechYorker](https://techyorker.com/products/rulexpress/).
-- T1 and T2 measurements: screen 6 run files (`golden-set/screen-results/determinagent-screen-6.zip`) and [slm-strategy.md](../slm-strategy.md#screen-6-results-2026-11-29-first-batch-2-run). The rules-first design is in PR 38, `docs/rules-first-pipeline.md` on its branch.
+- T1 and T2 measurements: screen 6 run files (`golden-set/screen-results/determinagent-screen-6.zip`) and [slm-strategy.md](../slm-strategy.md#screen-6-results-2026-11-29-first-batch-2-run). The rules-first design is in [rules-first-pipeline.md](../rules-first-pipeline.md) (Amendment 3).
