@@ -339,6 +339,15 @@ The other misses are B2-003 and B2-031, whose Thens don't assert the outcome the
 2. **Close the three check gaps above**, and add a prompt line saying that a refusal asserts what stays unchanged and adds no message.
 3. **Add Joel's new G3 rules to the prompt:** a When is an attempt, not an outcome (B2-011), and a Given sets up every quantity a Then relies on (B2-012).
 
+**After screen 7: prompt T3 1.4.0 and tighter scenario checks.** These changes target the misses in Joel's screen 7 labels:
+
+- **Money is stepped by one cent.** A bare number in a money clause, such as "withdrawals above 500" or "payments above 10,000", now counts as money, so 501 is no longer accepted as next to 500.
+- **The neighbour has to be across the limit.** Words such as over, more than, up to and within put the limit value on the low side, so the next value up is required. Under, less than, at least and or more put it on the high side, so the next value down is required. Words that fix neither side, such as "capacity of", accept a neighbour on either side. For a count, after and before fix no side, because "locked after 5 failed logins" happens at the 5th. This is why 19 kg no longer stands in for 20.01 kg in B2-009.
+- **More non-events are caught**, such as "no action is taken" and "the name is not provided".
+- **Joel's two shape rules are in the prompt.** A When is one attempt by an actor, never an outcome or an absence. A Given sets up every quantity a Then relies on, including totals so far. The prompt also says not to add an error message or confirmation on a refusal, and gives the one-cent money step.
+
+Replaying screen 7's 55 outputs through the new checks flags 6 of the 25 that Joel failed (P003, P008, B2-009, B2-012, B2-028 and B2-032) and none that he passed. Every golden reference feature still passes the checks. The other misses need the rubric. **Screen 8** reruns the screen 7 settings with these changes: T3 only, Qwen3 8B, pilot and batch 2.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.

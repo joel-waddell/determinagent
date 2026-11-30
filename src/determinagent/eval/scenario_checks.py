@@ -46,7 +46,14 @@ _QUANTITY = [
 ]
 # A limit can be tested with values of a related family: a 15-minute hold with
 # clock times (19:14:59, 19:15:01), a deadline with dates or times.
-_TESTED_BY = {"duration": {"duration", "clock"}, "date": {"date", "clock"}}
+# A money limit written as a bare number ("a daily limit of 500") is tested by bare numbers too.
+_TESTED_BY = {"duration": {"duration", "clock"}, "date": {"date", "clock"}, "money": {"money", "count"}}
+# Words that make a bare number money, so it is stepped by 0.01 ("withdrawals above 500").
+_MONEY_WORDS = re.compile(
+    r"\b(?:payments?|withdraw\w*|cash|prices?|fees?|refunds?|amounts?|balances?|spend\w*|costs?|charges?|"
+    r"deposits?|invoices?|salar(?:y|ies)|discounts?|budgets?)\b",
+    re.I,
+)
 
 # Words that make a quantity a limit: something changes on one side of it. A
 # comparator counts only when it governs the quantity: just before it ("over
@@ -70,8 +77,26 @@ _COMPARATOR = re.compile(
 # Date limits with no number: an end date, a due date, a deadline.
 _DATE_LIMIT = re.compile(r"\b(?:end date|due date|expiry date|deadline|the day after)\b", re.I)
 
-# A When that describes an absence has no event to test.
-_NON_EVENT = re.compile(r"\b(?:does not|do not|doesn't|don't|did not|didn't|never|nobody|no one|fails to)\b", re.I)
+# A When that describes an absence has no event to test: "does not approve", "no action is taken",
+# "the recipient name is not provided".
+_NON_EVENT = re.compile(
+    r"\b(?:does not|do not|doesn't|don't|did not|didn't|never|nobody|no one|fails to|"
+    r"no (?:action|response|reply|input|activity|payment|login|change)s? (?:is|are|was|were|has been|have been)|"
+    r"(?:is|are|was|were|has|have) not(?: been)? (?:provided|given|entered|supplied|received|made|taken|sent|done))\b",
+    re.I,
+)
+# Which side of a limit the limit value sits on, from the words that state it. "More than 20 kg":
+# 20 kg is on the low side, so the value next to it is 20.01 kg. "At least 18": 18 is on the high
+# side, so the value next to it is 17. Words that fix no side, such as "capacity of" (a capacity is
+# often tested as "500 sold, then 1 more"), accept a neighbour on either side.
+_LIMIT_ON_LOW_SIDE = re.compile(
+    r"\b(?:over|above|more than|exceed(?:s|ing)?|longer than|older than|after|up to|at most|no more than|"
+    r"or (?:less|fewer|under|below)|within|until|by|through)\b",
+    re.I,
+)
+_LIMIT_ON_HIGH_SIDE = re.compile(
+    r"\b(?:under|below|less than|fewer than|younger than|before|at least|or (?:more|over|above))\b", re.I
+)
 # Elapsed time in a Then: the time passing belongs in a Given or When.
 _TIME_IN_THEN = re.compile(
     rf"\b(?:after|within|for|later than)\s+(?:{_NUM}|an?|one)\s*{_UNITS['duration']}|\bthe (?:next )?day after\b",
@@ -121,6 +146,8 @@ def limits(requirement: dict[str, Any]) -> list[tuple[str, str]]:
                 if fam == "percent" and not re.search(r"\b(?:up to|over|under|above|below|at least|at most)\b", clause):
                     governed = False
                 if governed:
+                    if fam == "count" and _MONEY_WORDS.search(clause) and not re.search(r"\d(?:st|nd|rd|th)\b", clause):
+                        fam = "money"
                     out.append((fam, clause.strip()))
                     break
     seen: set[str] = set()
@@ -150,13 +177,15 @@ _STEPPED = {"money", "count", "size", "weight", "distance", "percent"}
 def _number(fam: str, text: str) -> float | None:
     """The first quantity of ``fam`` in ``text``, as a number."""
     for f, v in _family(text):
-        if f == fam and (m := re.search(_NUM, v)):
+        if f in _TESTED_BY.get(fam, {fam}) and (m := re.search(_NUM, v)):
             return float(m.group(0).replace(",", ""))
     return None
 
 
-def _step(limit: float, values: set[float]) -> float:
-    """The smallest step the data allows: one unit for whole numbers, else the finest decimal used."""
+def _step(fam: str, limit: float, values: set[float]) -> float:
+    """The smallest step the data allows: a cent for money, a unit for whole numbers, else the finest decimal."""
+    if fam == "money":
+        return 0.01
     places = [len(repr(x).split(".")[1].rstrip("0")) if x != int(x) else 0 for x in {limit, *values}]
     return 10.0 ** -max(places) if max(places) else 1.0
 
@@ -194,11 +223,23 @@ def problems(reply: dict[str, Any], requirement: dict[str, Any]) -> list[str]:
             # The scenarios don't test the limit value itself (a daily total reached by adding two
             # amounts, say), so the distance to it can't be read off the steps.
             continue
-        step = _step(limit, values)
-        if not any(0 < abs(v - limit) <= step + 1e-9 for v in values):
+        step = _step(fam, limit, values)
+        # "Locked after 5 failed logins" happens at the 5th: after and before fix a side only for time.
+        side_words = re.sub(r"\b(?:after|before)\b", "", words, flags=re.I) if fam == "count" else words
+        low, high = bool(_LIMIT_ON_LOW_SIDE.search(side_words)), bool(_LIMIT_ON_HIGH_SIDE.search(side_words))
+        # The neighbour must be on the far side of the limit from the limit value: 20.01 kg for
+        # "more than 20 kg", not 19 kg, which has the same outcome as 20 kg.
+        sign = 1 if low and not high else -1 if high and not low else 0
+        near = [v for v in values if 0 < abs(v - limit) <= step + 1e-9 and (sign == 0 or (v - limit) * sign > 0)]
+        if not near:
+            if sign:
+                decimals = 2 if fam == "money" else max(0, len(f"{step:g}".partition(".")[2]))
+                where = f" ({limit + sign * step:,.{decimals}f}, a step of {step:g})"
+            else:
+                where = f", {step:g} away"
             out.append(
-                f"the requirement sets a limit ({words!r}), but no scenario tests a value next to it; add one "
-                f"just across the limit, {step:g} away (the smallest step the data allows), not a distant value"
+                f"the requirement sets a limit ({words!r}), but no scenario tests the value just across it{where}; "
+                "replace the distant value with that one"
             )
     for sc in scenarios:
         name = " ".join(sc["name"].split())
