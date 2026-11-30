@@ -210,6 +210,81 @@ def freemium_report(cfg: dict) -> list[str]:
     ad = ad_revenue_per_free_account(cfg)
     if ad:
         out += ads_report(cfg, first, ad, ad_rows)
+    if cfg.get("subscription", {}).get("enabled"):
+        out += subscription_report(cfg)
+    return out
+
+
+def subscription_net(cfg: dict, price: float, option: dict) -> float:
+    """Monthly contribution of one subscriber after card, billing and serving costs.
+
+    Monthly payers pay the per-invoice fee every month; annual payers pay it once a year at a discount.
+    """
+    sub, pay = cfg["subscription"], cfg["payments"]
+    share, disc = sub["annual_share"], sub["annual_discount"]
+    pct = pay["percent"] + sub["billing_percent"]
+    monthly = price * (1 - pct) - pay["per_invoice"]
+    annual = price * (1 - disc) * (1 - pct) - pay["per_invoice"] / 12
+    serving = sub["features_per_subscriber"] * cost_per_request(option, cfg["usage"])
+    return (1 - share) * monthly + share * annual - serving
+
+
+def subscription_report(cfg: dict) -> list[str]:
+    sub, fm = cfg["subscription"], cfg["freemium"]
+    host_cfg = next(h for h in fm["free_hosts"] if h["id"] == sub["host"])
+    option = option_by_id(cfg, host_cfg["option"])
+    unit = cost_per_request(option, cfg["usage"])
+    allowance = host_cfg["allowance_usd"] / unit
+    free_users = allowance / sub["free_cap"]
+    out = [
+        f"## Subscription: {sub['segment']}",
+        "",
+        f"Served on {option['label']}; {sub['features_per_subscriber']} features per subscriber a month, "
+        f"{sub['free_cap']} free before the paywall, {sub['annual_share']:.0%} on an annual plan at "
+        f"{sub['annual_discount']:.0%} off.",
+        "",
+        "| Price a month | Net per subscriber a month | Lifetime value at "
+        + " / ".join(f"{c['churn']:.0%}" for c in sub["quality_cases"])
+        + " monthly churn |",
+        "| --- | --- | --- |",
+    ]
+    for price in sub["prices"]:
+        net = subscription_net(cfg, price, option)
+        ltv = " / ".join(fmt_usd(net / c["churn"]) for c in sub["quality_cases"])
+        out.append(f"| {fmt_usd(price)} | {fmt_usd(net)} | {ltv} |")
+    out += [
+        "",
+        f"- The free allowance ({fmt_n(allowance)} features a month) carries {fmt_n(free_users)} active free "
+        f"users at {sub['free_cap']} features each. Each subscriber's features go to paid overage, at "
+        f"{fmt_usd(sub['features_per_subscriber'] * unit)} a month.",
+        "",
+        f"Subscribers to break even at {fmt_usd(sub['planning_price'])} a month, and the new free users a month "
+        "that keeps that many, by quality level (steady state: new subscribers = churned subscribers).",
+        "",
+    ]
+    net = subscription_net(cfg, sub["planning_price"], option)
+    stages = {st["name"]: st["fixed"] for st in fm["stages"]}
+    cases = sub["quality_cases"]
+    out += [
+        "| Stage | Fixed a month | Subscribers | "
+        + " | ".join(f"New free users a month, {c['label']}" for c in cases)
+        + " |",
+        "| --- | --- | --- |" + " --- |" * len(cases),
+    ]
+    for name in sub["stages"]:
+        fixed = stages[name]
+        subs = fixed / net
+        cells = [fmt_n(subs * c["churn"] / c["conversion"]) for c in cases]
+        out.append(f"| {name} | {fmt_usd(fixed)} | {fmt_n(subs)} | " + " | ".join(cells) + " |")
+    out += ["", "Steady-state subscribers per 1,000 new free users a month:", ""]
+    out += [
+        "| Quality | Conversion | Monthly churn | Subscribers | Net a month |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for c in cases:
+        subs = 1000 * c["conversion"] / c["churn"]
+        out.append(f"| {c['label']} | {c['conversion']:.0%} | {c['churn']:.0%} | {subs:.0f} | {fmt_usd(subs * net)} |")
+    out.append("")
     return out
 
 

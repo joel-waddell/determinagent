@@ -78,3 +78,20 @@ def test_ads_lower_stage_break_even_and_switch_off_cleanly():
     assert model.ad_revenue_per_free_account(cfg) == 0
     cfg["ads"] = {"enabled": True, "cpm": 2.0, "rendered_share": 0.5, "impressions_per_feature": 1}
     assert model.ad_revenue_per_free_account(cfg) == pytest.approx(0.05)
+
+
+def test_subscription_net_counts_fees_annual_plans_and_serving():
+    cfg = {
+        "usage": {"input_tokens": 0, "output_tokens": 1_000_000},
+        "payments": {"percent": 0.0, "per_invoice": 0.30},
+        "subscription": {
+            "annual_share": 0.0,
+            "annual_discount": 0.2,
+            "billing_percent": 0.0,
+            "features_per_subscriber": 10,
+        },
+    }
+    opt = {"kind": "token_api", "price_in": 0.0, "price_out": 0.01}  # $0.01 a feature
+    assert model.subscription_net(cfg, 5.0, opt) == pytest.approx(5.0 - 0.30 - 0.10)
+    cfg["subscription"]["annual_share"] = 1.0
+    assert model.subscription_net(cfg, 5.0, opt) == pytest.approx(4.0 - 0.025 - 0.10)

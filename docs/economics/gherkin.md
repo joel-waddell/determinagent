@@ -14,7 +14,8 @@ Status: first pass, 2026-11-30. The base case is a **pay-per-request developer A
 4. **At 60% on the rubric, the service has nothing to charge for yet.** A developer can prompt Haiku 5.5 directly for under a tenth of a cent. What DeterminAgent adds is the checker pipeline: the official parser, criterion coverage, the scenario checks and the retry loop. That is only worth paying for once it gives clearly better features than direct prompting. Today's 60% is a free-beta level.
 5. **Freemium on free hosting works from day one.** Cloudflare Workers AI's free daily allocation covers about 12,000 features a month on Qwen3 30B-A3B. At 50 free features per account, that is about 245 free accounts, and about 7 paying customers at 3% conversion. Two paying customers cover the $5 a month that turns on paid overage. Each extra free account costs about $0.01 a month, so growing the free tier pays for itself at any conversion above 0.3%. The catch is that Qwen3 30B-A3B has not been screened yet. See [Freemium](#freemium-and-when-to-scale-up).
 6. **Ads are a small top-up, not a revenue stream.** An ad earns only when a person sees it, on the playground page, in the CLI or in an IDE panel. A feature fetched by a script earns nothing. At $2.50 CPM with 30% of free features seen, a free account earns about $0.04 a month. That covers its own serving cost on Workers AI ($0.01) but not on a self-hosted 8B ($0.17). Ad networks also need at least 10,000 views a month, which the free allowance alone doesn't reach. From stage 2 on, ads cut the paying customers needed by about a quarter. See [Ads](#ads-on-the-free-tier).
-7. **Alone, it's a lean side income, not a business.** With $200 a month of fixed cost, the API breaks even at about 4,400 paid features a month at $0.05 each, which is about 45 customers. If it has to carry a quarter of an engineer, that becomes about 88,000 features and 880 customers. A niche developer API is unlikely to reach that. Sharing fixed costs across several validated-generation endpoints is what makes it work, which is why the [domain list](domains.md) matters.
+7. **A $5-a-month subscription for individual business analysts is a credible second offer, and quality drives it.** At today's 60%, the assumed figures are 2% conversion and 12% monthly churn. That keeps about 167 subscribers, or $717 a month, for every 1,000 new free users a month. At 85%, the same traffic keeps about three times as many. The free allowance carries about 1,200 free users at 10 features each. See [Subscription](#subscription-for-individual-business-analysts).
+8. **Alone, it's a lean side income, not a business.** With $200 a month of fixed cost, the API breaks even at about 4,400 paid features a month at $0.05 each, which is about 45 customers. If it has to carry a quarter of an engineer, that becomes about 88,000 features and 880 customers. A niche developer API is unlikely to reach that. Sharing fixed costs across several validated-generation endpoints is what makes it work, which is why the [domain list](domains.md) matters.
 
 **Proposed quality bar to start charging (not adopted, needs Joel):** rubric pass of at least 85%, *and* at least 10 points above Haiku 5.5 prompted directly without the checkers, on the held-out split. The existing 85% target is unchanged. The new part is the comparison with the do-it-yourself alternative.
 
@@ -183,6 +184,57 @@ Joel asked whether ad revenue can be modelled. It can, as a top-up on the free t
 
 **Recommendation:** leave ads off at launch. Turn them on at stage 2, on the playground page only, if measured traffic passes a network's minimum. Weigh a single free-tier sponsor once there are a few thousand active free accounts.
 
+## Subscription for individual business analysts
+
+Joel's option: a very low paywall for business analysts who pay out of their own pocket to make their own work faster and better. It is modelled alongside the API base case, on the same backend and free host. The inputs are in the `subscription` block of the config.
+
+**Surface.** A BA won't call an API. The product is a web app: paste a user story and its acceptance criteria, get a checked feature, and copy it into Jira. A later step is a browser helper that adds a button inside Jira or Azure DevOps. The checks are shown as the selling point, with every criterion covered, both sides of every limit tested, and a note on anything the checks couldn't confirm.
+
+**Price.** The modelled prices are $3, $5 and $9 a month, with $5 as the planning price and an annual plan at 20% off. The anchors are general assistants a BA may already pay for: ChatGPT Go is $8 a month (with ads) and Plus is $20. Jira test-generation apps cost about $1 a user, but the employer pays for those. Card and billing fees take 2.9% + 30¢ plus 0.7%, so $5 nets about $4.30 after serving costs. Fees are 17% of a $3 plan, which is why the annual plan matters. A merchant of record, which handles sales tax and VAT for individual buyers, costs more per sale. That isn't modelled.
+
+| Price a month | Net per subscriber a month | Lifetime value at 12% / 8% / 5% monthly churn |
+| --- | --- | --- |
+| $3 | $2.49 | $20.75 / $31.13 / $49.80 |
+| $5 | $4.30 | $35.85 / $53.78 / $86.05 |
+| $9 | $7.93 | $66.06 / $99.09 / $159 |
+
+**Free hosting.** At 10 free features a month before the paywall, Workers AI's free allowance carries about 1,225 active free users. Subscribers use about 40 features a month (assumed) through paid overage, at about $0.01 each a month. Serving costs nothing to speak of, and the paywall sets how much free traffic the allowance takes.
+
+**Quality sets conversion and churn.** A BA paying for themselves judges each draft against what ChatGPT already gives them. At 60%, four drafts in ten still need fixing, so the visible difference is small. These pairs are assumptions, set from low-price subscription benchmarks (good B2C SaaS churns 3–5% a month, and products under $50 a month retain worse):
+
+| Quality | Conversion of new free users | Monthly churn | Subscribers kept per 1,000 new free users a month | Net a month |
+| --- | --- | --- | --- | --- |
+| Today (60% rubric) | 2% | 12% | 167 | $717 |
+| Target (85% rubric) | 4% | 8% | 500 | $2,151 |
+| Autonomous bar (95% rubric) | 6% | 5% | 1,200 | $5,163 |
+
+**Break-even at $5 a month.** The table gives the subscribers each stage needs, and the new free users a month it takes to keep that many.
+
+| Stage | Fixed a month | Subscribers | New free users a month at 60% | At 85% | At 95% |
+| --- | --- | --- | --- | --- | --- |
+| 1: paid overage on | $5 | 2 | 7 | 3 | 1 |
+| 2: lean | $200 | 47 | 279 | 93 | 39 |
+| 3: warm GPU | $784 | 183 | 1,094 | 365 | 152 |
+| 4: staffed | $3,950 | 919 | 5,509 | 1,837 | 766 |
+
+**Reading.**
+
+- **Quality is the biggest lever.** Moving from 60% to 85% roughly triples subscription revenue for the same traffic. That is a direct case for the T3 work.
+- **The subscription needs about as many paying customers as the API does,** 47 against 49 at stage 2. The difference is reach. Individual BAs are a larger group than developers calling a BDD API, and they need no integration work. They also churn faster, and reaching them costs marketing, which isn't modelled.
+- **Both offers can run on one backend.** The web app and the API share the checker pipeline, the free host and stages 0 to 2.
+
+**Risks:**
+
+- **Employer data rules.** Many employers forbid pasting requirements into a third-party tool, and a BA paying personally is the user most likely to be doing so. The app should store nothing, say where requests are processed, and offer a team plan the employer can approve.
+- **Expensing.** Many BAs will expense $5, which turns this into a small business sale and argues for invoices and a team plan.
+- **Churn is a guess.** New subscribers churn far faster in the first three months than at steady state. Measure it in the beta before trusting lifetime value.
+
+**Recommendation:**
+
+1. Launch the web app free at stage 0, with 10 features a month and no ads.
+2. Add a $5-a-month plan ($48 a year) once the rubric reaches 85%. Before then, offer it only as an early-supporter plan, so churn isn't measured on a product that isn't ready.
+3. In the beta, measure conversion and month-one to month-three churn, and decide from those between the subscription and the API.
+
 ## Alternatives to the base case
 
 | Model | When it beats the API | Notes |
@@ -206,6 +258,8 @@ These are proposals for Joel. The baseline targets stay as they are until he dec
 | --- | --- | --- | --- | --- |
 | Qwen3 30B-A3B quality on T3 (the free host's model) | Unknown | Whether freemium runs on free hosting | Screen on Workers AI's free allocation, 60 cases | Needs Joel's Cloudflare token |
 | Free-to-paid conversion | 3% | Free accounts each stage needs | Beta sign-ups and payments | After a beta |
+| Subscription conversion and churn at each quality level | 2% and 12% at 60%, up to 6% and 5% at 95% | Subscription revenue (threefold between 60% and 85%) | Beta of the web app with an early-supporter plan | After a beta |
+| Features a BA writes a month | 40 | Serving cost per subscriber (small) | Beta usage | After a beta |
 | Share of free features a person sees (ads) | 30% | Ad revenue, from $0 for a pure API up | Count playground and CLI calls against raw API calls in the beta | After a beta |
 | Quality of direct prompting (DIY arm) | Unknown | Whether there is anything to charge for | Haiku 5.5 and Sonnet 5.5 through the T3 runner, with and without checkers, 60 cases. About $1 | Needs the API key (open decision in [slm-strategy.md](../slm-strategy.md#open-decisions-for-joel)) |
 | Review and authoring minutes | 30 / 7 / 15 | Value per feature and per point | Time testers in the 0.6 user tests | 0.6 step 4 |
@@ -225,6 +279,9 @@ Accessed 2026-11-30. Prices change, so re-check them when refreshing (E.6).
 - EthicalAds publisher earnings (about $2.50 CPM, 70% share, 50,000 views a month to join): [calculator](https://www.ethicalads.io/publishers/calculator/) and [FAQ](https://www.ethicalads.io/publishers/faq/). Advertiser prices for Q4 2026: [pricing](https://www.ethicalads.io/advertisers/pricing/).
 - Carbon Ads publisher terms ($1.50–$2.30 CPM, 10,000 views a month, exclusive; reviewed 2026-10-25): [FAQ](https://carbonads.net/faq). The CLI SDK, in early access: [carbonads.net/cli](https://carbonads.net/cli).
 - Developer channel prices, including the $750 a week newsletter: [Dupple, Nov 2026](https://dupple.com/learn/developer-advertising-channels-compared).
+- ChatGPT Go at $8 and Plus at $20 a month (US), with ads in Go: [MacRumors, 2026-01-16](https://www.macrumors.com/2026/01/16/chatgpt-go-now-available-worldwide/).
+- Card fee of 2.9% + 30¢, and Stripe Billing at 0.7% of billed volume: [Stripe pricing](https://stripe.com/pricing).
+- Churn benchmarks: [Lenny's Newsletter](https://www.lennysnewsletter.com/p/monthly-churn-benchmarks) (good B2C SaaS at 3–5% a month), [Recurly, July 2026 data](https://recurly.com/research/churn-rate-benchmarks/) (churn by price band), and [ChartMogul, 2026-09-08](https://chartmogul.com/saas-metrics/customer-churn/) (products under $50 a month retain 20+ points worse).
 - Freemium conversion benchmarks: [Lenny's Newsletter](https://www.lennysnewsletter.com/p/what-is-a-good-free-to-paid-conversion).
 - Modal Starter plan, $30 a month of free credit: [modal.com/pricing](https://modal.com/pricing).
 - Qwen3 8B on OpenRouter: no provider has served it since 2026-11-08, so no hosted token price was used: [openrouter.ai/qwen/qwen3-8b](https://openrouter.ai/qwen/qwen3-8b).

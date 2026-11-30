@@ -128,6 +128,35 @@ ads:
   impressions_per_feature: 1
   min_monthly_impressions: 10000 # quoted: Carbon accepts sites from 10,000 views a month (EthicalAds 50,000)
 
+subscription:
+  # Joel's option (2026-11-30): a very low paywall for individual business analysts who
+  # pay out of pocket to make their own work faster and better. The surface is a web app
+  # and a Jira or Azure DevOps browser helper, not an API.
+  enabled: true
+  segment: individual business analysts, paying out of pocket
+  host: workers-ai-free            # free host from the freemium block that serves it
+  prices: [3, 5, 9]                # per month; assumed. Anchors: ChatGPT Go $8, Plus $20 (quoted)
+  planning_price: 5
+  annual_discount: 0.20            # an annual plan at 20% off, billed once a year
+  annual_share: 0.30               # assumed share of subscribers on the annual plan
+  billing_percent: 0.007           # quoted: Stripe Billing 0.7% of billed volume
+  features_per_subscriber: 40      # assumed: a BA's stories a month
+  free_cap: 10                     # features a month before the paywall
+  stages: ["1: paid overage on", "2: lean", "3: warm GPU", "4: staffed"]
+  # Conversion of new free users and monthly churn of subscribers, by quality level.
+  # Assumed: low-price self-serve products churn faster than SaaS (3-5% a month is good
+  # for B2C; under-$50 products retain worse), and quality drives both.
+  quality_cases:
+    - label: today (60% rubric)
+      conversion: 0.02
+      churn: 0.12
+    - label: target (85% rubric)
+      conversion: 0.04
+      churn: 0.08
+    - label: autonomous bar (95% rubric)
+      conversion: 0.06
+      churn: 0.05
+
 human_review:
   # Minutes per feature, and the reviewer's loaded hourly cost. All assumed; the
   # 0.6 user tests can time them (docs/economics/gherkin.md#human-review-model).
