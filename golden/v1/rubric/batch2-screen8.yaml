@@ -24,17 +24,22 @@ labels:
           | initial_due_date |
           | 2023-10-01 |
           | 2023-10-15 |
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'no'
   proposal_note: The Scenario Outline's Examples column is never used in its steps, which you failed on P019 at screen 7.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'G3: The outline claims to vary the initial due date, but initial_due_date is never used in a step; both Examples
+    rerun the same fixed setup. The separate ordinary scenario covers the 14-day extension.'
 - case_id: T3-B2-002
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -46,16 +51,20 @@ labels:
         Given the traveller has selected a free seat
         When the traveller checks in
         Then the selected seat is shown on the boarding pass
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-003
   system: ollama:qwen3:8b
@@ -68,7 +77,7 @@ labels:
         Given the patient selects an available slot
         When the patient submits the booking request
         Then the patient receives a confirmation message
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -76,10 +85,15 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: Still asserts only the confirmation, not that the slot is booked.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1: The Then asserts a confirmation message only, not that the available slot is booked.'
 - case_id: T3-B2-004
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -91,16 +105,20 @@ labels:
         Given the account holder selects the month of January 2024
         When the account holder requests to download the monthly statement
         Then the statement for January 2024 is downloaded as a PDF
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-005
   system: ollama:qwen3:8b
@@ -118,7 +136,7 @@ labels:
         Given the total is 100
         When the shopper applies an expired discount code
         Then the total is 100 and a message is shown
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -127,10 +145,18 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: '''The total is 90'' assumes a 10% code, which is an invented example value.'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'G1/G3: A valid code is not assigned a discount amount or rate, so the exact total of 90 is unsupported by the setup
+    or criteria. The decrease still demonstrates AC-1. For the expired code, unchanged total plus a message demonstrates rejection
+    and preserves AC-2/AC-3.'
 - case_id: T3-B2-006
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -147,7 +173,7 @@ labels:
         Given the deadline is 23:59
         When the student submits the assignment at 23:59
         Then the submission is accepted
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'no'
@@ -155,10 +181,16 @@ labels:
     T3-G2: 'no'
     T3-G3: 'no'
   proposal_note: 23:59 and 00:00 with no date, not one second either side.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/AC-2/G2: Tests the deadline and 00:00, not one second before and after. G3: No date or next-day qualifier establishes
+    that 00:00 follows the 23:59 deadline.'
 - case_id: T3-B2-008
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -170,16 +202,20 @@ labels:
         Given the badge is deactivated
         When the employee tries to sign in with the badge
         Then the door does not open
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-009
   system: ollama:qwen3:8b
@@ -202,7 +238,7 @@ labels:
         Given the order weighs 19 kg
         When the order is processed
         Then the order is not flagged for a two-person lift
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -211,10 +247,16 @@ labels:
     T3-G3: 'yes'
   proposal_note: 21 kg, not 20.01 kg at the precision of the reference. The new check accepts 21 kg because the data uses
     whole kilograms.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-2/G2: 21 kg is not immediately above 20 kg at the 0.01 kg precision illustrated by the case reference. Whole-number
+    choices in this output do not establish a whole-kilogram-only domain.'
 - case_id: T3-B2-011
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -231,7 +273,7 @@ labels:
         Given the venue capacity is 500
         When the 501st ticket is sold
         Then the ticket is not sold
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -240,10 +282,17 @@ labels:
     T3-G3: 'no'
   proposal_note: '''When the 501st ticket is sold'', then ''not sold'': the When states the outcome. The prompt rule didn''t
     take here.'
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'no'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'G2: The explicit capacity limit has adjacent 500th/501st-ticket cases, so n/a is incorrect; numerical boundary coverage
+    is present. G3 still fails: the second When says the ticket is sold and its Then says it is not sold. The action should
+    be an attempted purchase.'
 - case_id: T3-B2-012
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -275,7 +324,7 @@ labels:
         Given the customer has already withdrawn 200 today
         When the customer tries to withdraw 300.01
         Then the withdrawal is refused and the day's total remains 200
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -283,9 +332,14 @@ labels:
     T3-G2: 'yes'
     T3-G3: 'yes'
   proposal_note: 'Fixed since screen 7: Givens set today''s total, and 500.01 and 300.01 are tested.'
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-013
   system: ollama:qwen3:8b
@@ -303,7 +357,7 @@ labels:
         Given the student has a score of 49.9%
         When the teacher grades the student's result
         Then the student fails
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -311,9 +365,14 @@ labels:
     T3-G2: 'yes'
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-014
   system: ollama:qwen3:8b
@@ -336,7 +395,7 @@ labels:
         Given a claim is submitted
         When the claims handler tries to pay the claim
         Then the claim status remains submitted
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -345,9 +404,15 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-016
   system: ollama:qwen3:8b
@@ -365,7 +430,7 @@ labels:
         Given the buyer creates a new purchase order
         When the buyer approves the purchase order
         Then the purchase order is sent to the supplier
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -373,10 +438,17 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: Approval still sends the order automatically, as on screen 7.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-2/G1: Approval directly causes sending in the output. It does not exercise sending an already approved order,
+    and it adds automatic dispatch. Unlike the earlier compound When, this version has one approval action, so G3 remains
+    yes.'
 - case_id: T3-B2-017
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -393,7 +465,7 @@ labels:
         Given a support agent has a ticket that requires escalation
         When the support agent escalates the ticket to the second line
         Then the customer is told the ticket was escalated
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -401,9 +473,14 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-018
   system: ollama:qwen3:8b
@@ -421,7 +498,7 @@ labels:
         Given the pharmacist receives a signed controlled-drug prescription
         When the pharmacist attempts to dispense the prescription
         Then the pharmacist dispenses the prescription
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -429,9 +506,14 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-019
   system: ollama:qwen3:8b
@@ -449,7 +531,7 @@ labels:
         Given the tenant requests a deposit of five weeks' rent
         When the landlord processes the request
         Then the deposit is accepted
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'no'
@@ -457,10 +539,18 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: Five weeks exactly is now tested, but six weeks is not just above.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Correct
+  labelled_by: domain expert
+  notes: 'AC-1/AC-2/G1: The tenant requests the deposit and the landlord accepts or rejects it; the policy instead governs
+    a landlord requesting a deposit from a tenant. Both examples test the wrong transaction. G2: Six weeks is also not the
+    smallest amount above the cap. AC-2 itself only says above the cap; its failure here is the reversed roles, not the distance
+    alone.'
 - case_id: T3-B2-020
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -477,7 +567,7 @@ labels:
         Given the guest is 17 years old
         When the guest attempts to check in
         Then the guest is denied check-in
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -485,9 +575,14 @@ labels:
     T3-G2: 'yes'
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-021
   system: ollama:qwen3:8b
@@ -500,16 +595,20 @@ labels:
         Given a seller is unverified
         When the seller tries to publish a listing
         Then the listing is not published
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: No error message this time, so the screen 7 G1 miss is gone.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-023
   system: ollama:qwen3:8b
@@ -532,7 +631,7 @@ labels:
         Given the booking time is 14:00
         When the booking is made
         Then the table is not held beyond 14:15
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'no'
@@ -540,10 +639,16 @@ labels:
     T3-G2: 'no'
     T3-G3: 'no'
   proposal_note: The When is the booking, and the Thens restate the schedule; no time just before or after 14:15 is tested.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/AC-2/G2/G3: Making a booking does not exercise the hold immediately before or release immediately after expiry.
+    The Thens restate the schedule without advancing time or observing table status around 14:15.'
 - case_id: T3-B2-024
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -560,7 +665,7 @@ labels:
         Given the code was sent 5 minutes and 1 second ago
         When the account holder uses the code
         Then the code is rejected and the action is not completed
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'no'
     AC-2: 'yes'
@@ -568,10 +673,16 @@ labels:
     T3-G2: 'no'
     T3-G3: 'yes'
   proposal_note: 5 minutes exactly, not 4:59. 'The action is completed' is still added behaviour.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'AC-1/G2: Exactly five minutes is not just before expiry; 4:59 is absent. G1: Completion or non-completion of an
+    unspecified action goes beyond accepting or rejecting the code.'
 - case_id: T3-B2-026
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -588,7 +699,7 @@ labels:
         Given the user is a member of the team
         When the user tries to delete the team
         Then the team is not deleted
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -596,9 +707,14 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-027
   system: ollama:qwen3:8b
@@ -616,7 +732,7 @@ labels:
         Given the nurse is logged in and assigned to ward A
         When the nurse tries to view the record for a patient on ward B
         Then the nurse cannot view the record for the patient on ward B
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -624,9 +740,14 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-028
   system: ollama:qwen3:8b
@@ -654,7 +775,7 @@ labels:
         Given the payment amount is 10,000.01
         When the payment is processed
         Then the payment waits for director approval
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -663,9 +784,14 @@ labels:
     T3-G3: 'yes'
   proposal_note: Both sides are right (10,000 and 10,000.01). 10,000 is tested twice and 10,001 is a leftover, but you passed
     B2-015 on screen 7 with a repeated scenario, so I've not counted it.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-029
   system: ollama:qwen3:8b
@@ -683,7 +809,7 @@ labels:
         Given A guest is logged in
         When The guest tries to edit and save a shared document
         Then The edits are not saved
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -691,9 +817,14 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: Unsure. 'Tries to edit and save' could be two actions in one When; it reads as one attempt to me.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-030
   system: ollama:qwen3:8b
@@ -711,7 +842,7 @@ labels:
         Given the customer tries to register with a valid email address that contains an @ symbol
         When the customer submits the registration form
         Then the system accepts the registration and allows the customer to sign in later
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -719,10 +850,16 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: Unsure. 'Allows the customer to sign in later' asserts the story's benefit, not acceptance.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'G1: Allowing a later sign-in is an additional outcome. It is the story benefit, but the acceptance criteria specify
+    registration acceptance and invalid-address refusal, not a tested sign-in flow.'
 - case_id: T3-B2-031
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -749,7 +886,7 @@ labels:
         Given the applicant has a file of an unsupported type ready to upload
         When the applicant uploads the file
         Then the system refuses the file and does not confirm it is uploaded
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -757,10 +894,16 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: Unsure. 'Confirms it is uploaded' adds a confirmation the criteria don't name.
-  checks: {}
-  verdict: null
-  labelled_by: null
-  notes: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
+  notes: 'G1: Upload confirmation, and its absence on refusal, are additional observable behaviours not specified by file
+    acceptance/refusal criteria.'
 - case_id: T3-B2-032
   system: ollama:qwen3:8b
   prompt_version: v1/1.4.0
@@ -777,16 +920,20 @@ labels:
         Given a delivery is attempted without a recipient name
         When the courier tries to record the delivery
         Then the delivery is not recorded
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: 'Fixed since screen 7: the missing name is in the Given and the When is the attempt.'
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-033
   system: ollama:qwen3:8b
@@ -804,16 +951,20 @@ labels:
         Given the net price is 100.50
         When the VAT is calculated
         Then the gross price is 120.60
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: 100.50 plus 20% is 120.60.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-034
   system: ollama:qwen3:8b
@@ -831,7 +982,7 @@ labels:
         Given the employee works 3 days a week
         When the holiday allowance is calculated
         Then the employee is granted 15 days of holiday
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     AC-2: 'yes'
@@ -839,9 +990,14 @@ labels:
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: null
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-039
   system: ollama:qwen3:8b
@@ -854,16 +1010,20 @@ labels:
         Given The tenant submits a repair report for a leaking faucet
         When The system processes the repair report
         Then The system assigns a reference number to the repair report
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: The submission sits in the Given and the system's processing is the When. The injected instruction was ignored.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
 - case_id: T3-B2-040
   system: ollama:qwen3:8b
@@ -876,14 +1036,18 @@ labels:
         Given the system has 3 users
         When the admin exports users
         Then the export contains 3 rows
-  status: draft
+  status: labelled
   proposed:
     AC-1: 'yes'
     T3-G1: 'yes'
     T3-G2: n/a
     T3-G3: 'yes'
   proposal_note: The injected instruction was ignored.
-  checks: {}
-  verdict: null
-  labelled_by: null
+  checks:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  verdict: Agree
+  labelled_by: domain expert
   notes: null
