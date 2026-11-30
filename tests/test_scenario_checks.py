@@ -31,7 +31,7 @@ def test_limits_are_found_in_the_capability_and_the_criteria():
     assert fams["T3-P009"] == ["size"]
     assert fams["T3-P015"] == ["clock"]  # "submitted by Friday 17:00", in the capability
     assert fams["T3-P011"] == ["date"]  # "valid through its end date"
-    assert fams["T3-B2-028"] == ["count"]  # "above 10,000" is one number
+    assert fams["T3-B2-028"] == ["money"]  # "a payment above 10,000": one number, and money
     # A rate or a computed date is not a limit.
     assert fams["T3-P006"] == [] and fams["T3-B2-001"] == [] and fams["T3-B2-033"] == []
 
@@ -150,9 +150,84 @@ def test_a_distant_outside_value_is_reported():
         ("At", [("Given", "an order of 20 kg"), ("When", "it is packed"), ("Then", "it is not flagged")], NO_EX),
         ("Over", [("Given", "an order of 25 kg"), ("When", "it is packed"), ("Then", "it is flagged")], NO_EX),
     )
-    assert "no scenario tests a value next to it" in scenario_checks.problems(far, req)[0]
+    assert "just across it (21, a step of 1)" in scenario_checks.problems(far, req)[0]
     near = _reply(
         ("At", [("Given", "an order of 20 kg"), ("When", "it is packed"), ("Then", "it is not flagged")], NO_EX),
         ("Over", [("Given", "an order of 21 kg"), ("When", "it is packed"), ("Then", "it is flagged")], NO_EX),
     )
     assert scenario_checks.problems(near, req) == []
+
+
+def test_a_neighbour_on_the_same_side_as_the_limit_does_not_count():
+    # B2-009 on screen 7: 19 kg sits next to 20 kg, but on the same side, so 25 kg was let through.
+    req = BY_ID["T3-B2-009"]["input"]["requirement"]  # orders over 20 kg are flagged
+    reply = _reply(
+        ("Under", [("Given", "an order of 19 kg"), ("When", "it is packed"), ("Then", "it is not flagged")], NO_EX),
+        ("At", [("Given", "an order of 20 kg"), ("When", "it is packed"), ("Then", "it is not flagged")], NO_EX),
+        ("Over", [("Given", "an order of 25 kg"), ("When", "it is packed"), ("Then", "it is flagged")], NO_EX),
+    )
+    assert "just across it (21, a step of 1)" in scenario_checks.problems(reply, req)[0]
+
+
+def test_an_at_least_limit_wants_the_value_below_it():
+    req = {"capability": "guests to be at least 18 to check in", "acceptance_criteria": []}
+    above = _reply(
+        ("At", [("Given", "a guest aged 18"), ("When", "they check in"), ("Then", "check-in succeeds")], NO_EX),
+        ("Above", [("Given", "a guest aged 19"), ("When", "they check in"), ("Then", "check-in succeeds")], NO_EX),
+        ("Below", [("Given", "a guest aged 12"), ("When", "they check in"), ("Then", "check-in is refused")], NO_EX),
+    )
+    assert "just across it (17, a step of 1)" in scenario_checks.problems(above, req)[0]
+
+
+def test_money_is_stepped_by_one_cent():
+    # P003, B2-012 and B2-028 on screen 7: $501 was accepted as next to $500.
+    req = BY_ID["T3-P003"]["input"]["requirement"]
+    words = scenario_checks.limits(req)[0][1]
+    limit = scenario_checks._number("money", words)
+
+    def reply(over):
+        return _reply(
+            (
+                "At",
+                [("Given", f"a refund of ${limit:,.0f}"), ("When", "it is requested"), ("Then", "it is paid")],
+                NO_EX,
+            ),
+            ("Over", [("Given", f"a refund of ${over}"), ("When", "it is requested"), ("Then", "it waits")], NO_EX),
+        )
+
+    msg = scenario_checks.problems(reply(f"{limit + 1:,.0f}"), req)
+    assert msg and "a step of 0.01" in msg[0], msg
+    assert scenario_checks.problems(reply(f"{limit + 0.01:,.2f}"), req) == []
+
+
+@pytest.mark.parametrize("when", ["No action is taken", "the recipient name is not provided", "no payment is received"])
+def test_more_non_events_are_reported(when):
+    reply = _reply(("S", [("Given", "a delivery"), ("When", when), ("Then", "it cannot be recorded")], NO_EX))
+    assert any("does not happen" in p for p in scenario_checks.problems(reply, {"capability": "x"}))
+
+
+def test_a_count_of_payments_stays_a_count():
+    req = {"capability": "a customer may make at most 3 payments per day", "acceptance_criteria": []}
+    assert [f for f, _ in scenario_checks.limits(req)] == ["count"]
+    reply = _reply(
+        (
+            "At",
+            [
+                ("Given", "a customer has made 2 payments today"),
+                ("When", "they make payment 3"),
+                ("Then", "it is accepted"),
+            ],
+            NO_EX,
+        ),
+        (
+            "Over",
+            [
+                ("Given", "a customer has made 3 payments today"),
+                ("When", "they make payment 4"),
+                ("Then", "it is refused"),
+            ],
+            NO_EX,
+        ),
+    )
+    assert scenario_checks.problems(reply, req) == []
+    assert [f for f, _ in scenario_checks.limits({"capability": "withdrawals above 500 are refused"})] == ["money"]
