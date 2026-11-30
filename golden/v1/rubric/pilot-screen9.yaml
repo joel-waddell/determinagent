@@ -1,0 +1,79 @@
+# Rubric labels for screen 9: Qwen3 8B, T3 Gherkin, prompt v1/1.4.0 with the PR 33 checks, on golden/v1/pilot.yaml.
+# "proposed" is Claude's answer; "checks" is the expert's.
+rubric_version: 1.0.0
+golden: golden/v1/pilot.yaml
+labels:
+- case_id: T3-P001
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: e6b6aff357e00e9b
+  output: "Feature: Password reset by email\n\n  Scenario: Reset link is emailed to a registered address\n    Given the customer\
+    \ is registered with an email address\n    When the customer requests a password reset\n    Then a reset link is emailed\
+    \ to the registered address\n\n  Scenario: Reset link expires after 1 hour (just before the limit)\n    Given the customer\
+    \ requests a password reset\n    When the customer tries to use the link after 59 minutes 59 seconds\n    Then the link\
+    \ is still valid\n\n  Scenario: Reset link expires after 1 hour (just after the limit)\n    Given the customer requests\
+    \ a password reset\n    When the customer tries to use the link after 1 hour and 1 second\n    Then the link is no longer\
+    \ valid\n"
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: Now tests 59 minutes 59 seconds (still valid) and 1 hour 1 second (no longer valid), the seconds-precision
+    pair Joel asked for on screen 8. Elapsed time in the When is acceptable per Joel's screen 8 ruling on this case.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P004
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: b8fba16f1c4c5c8f
+  output: "Feature: Accounts locked after 5 failed logins\n\n  Scenario: Account is locked after 5 consecutive failed logins\n\
+    \    Given the user has failed to log in 5 times consecutively\n    When the user attempts to log in for the 6th consecutive\
+    \ time\n    Then the account is locked\n\n  Scenario: Account is not locked after 4 consecutive failed logins\n    Given\
+    \ the user has failed to log in 4 times consecutively\n    When the user attempts to log in for the 5th consecutive time\n\
+    \    Then the account is not locked\n"
+  status: draft
+  proposed:
+    AC-1: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: The second scenario says the 5th consecutive attempt after 4 failures leaves the account not locked, which
+    contradicts the criterion that the 5th failure locks it. The first scenario moves the lock to a 6th attempt. Neither When
+    says the attempt fails.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P019
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 0b47ca135832c123
+  output: "Feature: Stock held for me during checkout\n\n  Scenario: Stock is reserved for 15 minutes then released\n    Given\
+    \ the shopper adds an item to their cart\n    When the shopper starts the checkout process\n    Then the stock of the\
+    \ item is reserved\n\n  Scenario: Stock is released after 15 minutes\n    Given the shopper adds an item to their cart\
+    \ and starts the checkout process 15 minutes ago\n    When the shopper completes the checkout process\n    Then the stock\
+    \ of the item is released\n\n  Scenario: Stock is released after 15 minutes and 1 second\n    Given the shopper adds an\
+    \ item to their cart and starts the checkout process 15 minutes and 1 second ago\n    When the shopper completes the checkout\
+    \ process\n    Then the stock of the item is released\n\n  Scenario: Stock is not released after 14 minutes and 59 seconds\n\
+    \    Given the shopper adds an item to their cart and starts the checkout process 14 minutes and 59 seconds ago\n    When\
+    \ the shopper completes the checkout process\n    Then the stock of the item is still reserved\n"
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'no'
+  proposal_note: UNSURE. The 14:59 and 15:01 pair is now present. But every timed When is 'the shopper completes the checkout
+    process', so the stock is purchased, not left unpurchased, and AC-2 (unpurchased stock is available just after 15 minutes)
+    is not what is tested. Released stock on completing checkout is also a behaviour the criteria do not state.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null

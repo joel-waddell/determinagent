@@ -402,6 +402,36 @@ The other seven corrections changed answers on outputs that fail either way. Two
 
 Replayed over Joel's labels, the checks flag 10 of screen 7's 25 rubric fails and none of its passes. On Joel's screen 8 labels, they flag 6 of 24 fails (P001, P004, P019, B2-011, B2-023 and B2-024) and none of the passes. Every golden reference feature still passes.
 
+## Screen 9 results (2026-11-30): the new checks in the retry loop
+
+Joel ran T3 on Qwen3 8B with prompt 1.4.0, now with the three checks from PR 33 feeding the runner's retries. The run is in the project files as `golden-set/screen-results/determinagent-screen-9.zip`. It has Qwen3 8B only: the 14B half of screen 9 is in PR 34, which was not merged before the run, so 14B still needs a run.
+
+54 of the 60 features are word for word the same as screen 8. The other 6 are exactly the cases the new checks flagged on screen 8 (P001, P004, P019, B2-011, B2-023 and B2-024): each now passes the checks on its retry (P019 already needed one retry on screen 8). The three other retries (P020, B2-012 and B2-028) also happened on screen 8 and end in the same feature. Every final output passes the checks. The 6 new outputs carry Claude's proposed answers in [`pilot-screen9.yaml`](../golden/v1/rubric/pilot-screen9.yaml) and [`batch2-screen9.yaml`](../golden/v1/rubric/batch2-screen9.yaml).
+
+| Golden file | T3 Gherkin | T3 with rubric (6 proposed, rest Joel's) | Screen 8 (Joel's labels) | p95 latency |
+| --- | --- | --- | --- | --- |
+| Pilot (20) | 100% (first pass 80%) | **55%** | 50% | 36 s |
+| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **62.5%** (dev 63%, held-out 62%) | 60% | 47 s |
+
+**What the retries fixed (proposed):**
+
+- **P001** now tests 59 minutes 59 seconds and 1 hour 1 second, and passes.
+- **B2-011** now has "When a customer tries to buy the 501st ticket", and passes.
+- **B2-024** now tests 4:59 and 5:01, but still adds "the action is completed" (G1), so it fails.
+- **P019** now has 14:59 and 15:01, but each timed When is "completes the checkout", so the stock is bought, not left unpurchased. Marked unsure for Joel.
+
+**What the retries made worse or left alone:**
+
+- **P004** now says the 5th attempt after 4 failures does not lock the account, which contradicts the criterion. The opposite-Then check pushed the model to change the setup, and it moved the limit.
+- **B2-023** added 14:14:59 and 14:15:01, but only in Thens after "When the booking is made". The check reads the clock times and is satisfied, while time never advances.
+
+**Reading.** The checks work as a gate: every case they flag gets a new answer, and on the proposed labels the run gains 2 passes (36 of 60, against 34 on screen 8). That is still far from 85%. The checks can catch a missing boundary value, but a retry fixes it only when the rest of the feature is already right; when the action itself is wrong (P019, B2-023) the model adds the values and keeps the wrong action. A further check that times must sit in a Given or When, not only in a Then, would catch B2-023; one that a limit's own scenario must not contradict the limit would catch P004.
+
+**Next.**
+
+1. **Joel labels the screen 9 workbooks**: `golden-set/rubric-v1-screen9-pilot-labelling.xlsx` and `rubric-v1-screen9-batch2-labelling.xlsx`, 3 rows each.
+2. **Merge PR 34 and run the 14B half of screen 9.** The notebook would rerun 8B too; set `MODELS = ["qwen3:14b"]` to skip it.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.
