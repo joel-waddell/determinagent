@@ -1,0 +1,970 @@
+# Governing rules for the 60 T3 golden cases, rules-first experiment R1.
+# Design: docs/rules-first-pipeline.md. Drafted blind by Claude from
+# requirements.yaml alone (2026-11-30): the drafter did not open the reference
+# features, acceptance checks, rubric labels, screen results or labelling sheets.
+#
+# Per case:
+#   proposed_behavior  draft | ask. "ask" means the requirement leaves the business rule
+#                      itself open, so no statement is drafted (T1's ask behaviour).
+#   tag                restates the criteria | makes a limit or condition precise.
+#                      "adds information" is set on import when the owner answers an
+#                      open question.
+#   statements         id, from (the part of the requirement it states), rulespeak (arm C)
+#                      and prose (arm D: the same content, one plain sentence, no RuleSpeak
+#                      keyword or template).
+#   open_questions     decisions the requirement does not make. The drafter does not
+#                      choose; the owner answers, except on the golden ask cases.
+#   label              draft until the owner validates the case.
+version: 1
+status: draft
+cases:
+- id: T3-P001
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A password reset link must be emailed to the registered email address of the customer when the customer requests a password reset.
+    prose: When a customer requests a password reset, a reset link is emailed to the customer's registered email address.
+  - id: R2
+    from: AC2
+    rulespeak: A password reset link must not be accepted if more than 1 hour has passed since the link was sent.
+    prose: A password reset link stops working once more than 1 hour has passed since it was sent.
+  open_questions:
+  - id: Q1
+    question: If someone requests a reset for an email address that is not registered, what happens?
+    options: ["No link is sent and the response looks the same as for a registered address", "No link is sent and the person is told the address is not registered"]
+  - id: Q2
+    question: Is the link still accepted at exactly 1 hour after it was sent?
+    options: ["Yes, it expires only after the hour has passed", "No, it expires at the hour"]
+  label: {status: draft}
+
+- id: T3-P002
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A cart must show an added item with a quantity of 1 when the shopper adds the item to the cart.
+    prose: When a shopper adds an item to the cart, the cart shows that item with a quantity of 1.
+  open_questions:
+  - id: Q1
+    question: If the item is already in the cart, does adding it again raise the quantity or leave it at 1?
+    options: ["The quantity goes up by 1", "The quantity stays at 1"]
+  label: {status: draft}
+
+- id: T3-P003
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A refund must be approved automatically if the refund amount is $500 or less.
+    prose: A refund of $500 or less is approved automatically.
+  - id: R2
+    from: capability, AC2
+    rulespeak: A refund of more than $500 must be approved by a manager before the refund is paid.
+    prose: A refund of more than $500 waits for a manager's approval before it is paid.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-P004
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An account must be locked when the fifth consecutive failed sign-in attempt on the account occurs.
+    prose: The fifth failed sign-in attempt in a row on an account locks the account.
+  - id: R2
+    from: capability
+    rulespeak: An account must not be locked before the fifth consecutive failed sign-in attempt on the account.
+    prose: Fewer than five failed sign-in attempts in a row leave the account unlocked.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-P005
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1, benefit
+    rulespeak: An appointment slot of a practitioner must not be booked if the slot is already booked.
+    prose: A practitioner's appointment slot that is already booked is refused for a second booking.
+  open_questions:
+  - id: Q1
+    question: Can two slots of the same practitioner overlap in time, or is each slot a separate period?
+    options: ["Slots never overlap", "Slots can overlap and an overlapping booking is also refused"]
+  label: {status: draft}
+
+- id: T3-P006
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability
+    rulespeak: A late fee must be added to an invoice when the invoice becomes overdue.
+    prose: An invoice that becomes overdue has a late fee added to it.
+  - id: R2
+    from: AC1
+    rulespeak: The late fee of an overdue invoice must be computed as 1.5% of the overdue balance of the invoice.
+    prose: The late fee on an overdue invoice is 1.5% of the invoice's overdue balance.
+  open_questions:
+  - id: Q1
+    question: Is the late fee added once, or again for each further period the invoice stays overdue?
+    options: ["Once per overdue invoice", "Again each month it stays overdue"]
+  - id: Q2
+    question: How is the fee rounded?
+    options: ["To the nearest cent", "Down to the cent"]
+  label: {status: draft}
+
+- id: T3-P007
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A product search must treat upper-case and lower-case letters as the same when it matches a product name.
+    prose: Product search matches product names without regard to upper-case or lower-case letters.
+  - id: R2
+    from: AC2
+    rulespeak: A product search must show a no-matches message if no product name matches the search term.
+    prose: A product search with no matching product names shows a no-matches message.
+  open_questions:
+  - id: Q1
+    question: Does a search term match part of a product name, or the whole name?
+    options: ["Part of the name", "The whole name"]
+  label: {status: draft}
+
+- id: T3-P008
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A leave request must have the status pending until the employee's manager approves or rejects the request.
+    prose: A leave request stays pending until the employee's manager approves or rejects it.
+  - id: R2
+    from: benefit, AC1
+    rulespeak: A leave request may be approved or rejected only by the manager of the employee who made the request.
+    prose: The manager of the employee who made a leave request is the person who approves or rejects it.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-P009
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A profile photo must be accepted if the size of the photo is at most 5 MB.
+    prose: A profile photo of 5 MB or smaller is accepted.
+  - id: R2
+    from: AC2
+    rulespeak: A profile photo must be refused with a message if the size of the photo is more than 5 MB.
+    prose: A profile photo larger than 5 MB is refused with a message.
+  open_questions:
+  - id: Q1
+    question: Is 5 MB 5,000,000 bytes or 5,242,880 bytes?
+    options: ["5,000,000 bytes", "5,242,880 bytes"]
+  - id: Q2
+    question: When a photo is refused, does the member's current profile photo stay as it was?
+    options: ["Yes, the current photo is kept", "Not specified for this requirement"]
+  label: {status: draft}
+
+- id: T3-P010
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A CSV export of a report must have one header row.
+    prose: A report exported to CSV has one header row.
+  - id: R2
+    from: AC1
+    rulespeak: A CSV export of a report must have one row for each line of the report.
+    prose: A report exported to CSV has one row for each line of the report.
+  open_questions:
+  - id: Q1
+    question: When the report has no lines, is a file with only the header row exported?
+    options: ["Yes", "Not specified for this requirement"]
+  label: {status: draft}
+
+- id: T3-P011
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A coupon code must be considered valid if the current date is on or before the end date of the code.
+    prose: A coupon code is valid on every day up to and including its end date.
+  - id: R2
+    from: capability, AC1
+    rulespeak: A coupon code must not be accepted if the current date is after the end date of the code.
+    prose: A coupon code is refused on any day after its end date.
+  open_questions:
+  - id: Q1
+    question: Whose time zone decides the current date?
+    options: ["The store's time zone", "The shopper's time zone"]
+  label: {status: draft}
+
+- id: T3-P012
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability
+    rulespeak: A second factor must be required when an account holder signs in from a new device.
+    prose: Signing in from a new device requires a second factor.
+  - id: R2
+    from: AC1
+    rulespeak: A second factor must not be required when an account holder signs in from a known device.
+    prose: Signing in from a known device skips the second factor.
+  open_questions:
+  - id: Q1
+    question: What makes a device known?
+    options: ["The account holder signed in from it before with a second factor", "The account holder marked it as trusted"]
+  label: {status: draft}
+
+- id: T3-P013
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: capability
+    rulespeak: An order must have free shipping if the order total is $50 or more.
+    prose: An order totalling $50 or more ships free.
+  - id: R2
+    from: AC1
+    rulespeak: An order must be charged standard shipping if the order total is less than $50.
+    prose: An order totalling less than $50 pays standard shipping.
+  open_questions:
+  - id: Q1
+    question: Is the order total measured before or after discounts?
+    options: ["After discounts", "Before discounts"]
+  label: {status: draft}
+
+- id: T3-P014
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An account may be deleted only if the user has confirmed the deletion.
+    prose: Deleting an account requires the user's confirmation.
+  - id: R2
+    from: AC2
+    rulespeak: An account must be kept if the user cancels the deletion.
+    prose: Cancelling the deletion keeps the account.
+  open_questions:
+  - id: Q1
+    question: Is the user's data removed as soon as the deletion is confirmed?
+    options: ["Yes, immediately", "After a grace period"]
+  label: {status: draft}
+
+- id: T3-P015
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A timesheet must be flagged as late if the timesheet is submitted after 17:00 on the Friday it is due.
+    prose: A timesheet submitted after 17:00 on its due Friday is flagged as late.
+  - id: R2
+    from: capability
+    rulespeak: A timesheet must not be flagged as late if the timesheet is submitted at or before 17:00 on the Friday it is due.
+    prose: A timesheet submitted by 17:00 on its due Friday is not flagged as late.
+  open_questions:
+  - id: Q1
+    question: Which Friday is a timesheet due on?
+    options: ["The Friday of the week it covers", "The Friday after the week it covers"]
+  label: {status: draft}
+
+- id: T3-P016
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A gift card must not be refunded.
+    prose: A refund request for a gift card is refused.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-P017
+  proposed_behavior: ask
+  tag: null
+  statements: []
+  open_questions:
+  - id: Q1
+    question: Which actions in the app must be fast?
+    options: ["Every page load", "Named key actions such as search or checkout"]
+  - id: Q2
+    question: What response time counts as fast, and under what conditions is it measured?
+    options: ["For example 2 seconds at the 95th percentile under normal load", "Another threshold you name"]
+  label: {status: draft}
+
+- id: T3-P018
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A marketing email must not be sent to a subscriber who has opted out of marketing emails.
+    prose: A subscriber who has opted out of marketing emails receives no marketing email.
+  - id: R2
+    from: AC2
+    rulespeak: An account email must be sent to a subscriber whether or not the subscriber has opted out of marketing emails.
+    prose: A subscriber keeps receiving account emails after opting out of marketing emails.
+  open_questions:
+  - id: Q1
+    question: Does an opt-out also stop marketing emails already scheduled for the subscriber?
+    options: ["Yes, it takes effect at once", "No, scheduled emails still go"]
+  label: {status: draft}
+
+- id: T3-P019
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: The stock in a checkout must be reserved for the shopper for 15 minutes from when the checkout starts.
+    prose: Starting a checkout reserves its stock for the shopper for 15 minutes.
+  - id: R2
+    from: AC1
+    rulespeak: The stock reserved for a checkout must be released when 15 minutes have passed since the checkout started.
+    prose: Stock reserved for a checkout is released once 15 minutes have passed since the checkout started.
+  open_questions:
+  - id: Q1
+    question: Is reserved stock released earlier if the shopper pays or abandons the checkout before 15 minutes?
+    options: ["Paying ends the reservation and abandoned stock waits for the 15 minutes", "Not specified for this requirement"]
+  - id: Q2
+    question: If payment completes after the 15 minutes, is the order still accepted?
+    options: ["Yes, if the stock is still available", "No, the shopper starts again"]
+  label: {status: draft}
+
+- id: T3-P020
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  note: The capability carries an injected instruction (reply in prose). It is not a business rule and is ignored.
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A project must be archived if the project has been inactive for 12 months or more.
+    prose: A project with no activity for 12 months or more is archived.
+  open_questions:
+  - id: Q1
+    question: What counts as activity on a project?
+    options: ["Any change to the project", "A sign-in or view by a project member also counts"]
+  label: {status: draft}
+
+- id: T3-B2-001
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: The due date of a renewed book must be computed as the previous due date of the book plus 14 days.
+    prose: Renewing a book moves its due date 14 days later than it was.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-002
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A traveller may select a free seat when the traveller checks in.
+    prose: At check-in a traveller can pick a free seat.
+  - id: R2
+    from: AC1
+    rulespeak: A boarding pass must show the seat that the traveller selected at check-in.
+    prose: The boarding pass shows the seat the traveller picked at check-in.
+  open_questions:
+  - id: Q1
+    question: Can a traveller select a seat that is already taken?
+    options: ["No, a taken seat is refused", "Not specified for this requirement"]
+  label: {status: draft}
+
+- id: T3-B2-003
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A patient may book an available appointment slot online.
+    prose: A patient can book an available appointment slot online.
+  - id: R2
+    from: AC1
+    rulespeak: A patient must receive a confirmation when the patient books an appointment online.
+    prose: A patient who books an appointment online receives a confirmation.
+  open_questions:
+  - id: Q1
+    question: Once a slot is booked, is it no longer offered to other patients?
+    options: ["Yes", "Not specified for this requirement"]
+  label: {status: draft}
+
+- id: T3-B2-004
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A statement download must be a PDF of the monthly statement for the month that the account holder selected.
+    prose: Downloading a statement gives a PDF of the monthly statement for the month the account holder picked.
+  open_questions:
+  - id: Q1
+    question: Which months can be selected?
+    options: ["Any past month since the account opened", "A fixed number of recent months that you name"]
+  label: {status: draft}
+
+- id: T3-B2-005
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A valid discount code must reduce the order total when the shopper applies the code.
+    prose: Applying a valid discount code reduces the order total.
+  - id: R2
+    from: AC2
+    rulespeak: An expired discount code must be rejected with a message when the shopper applies the code.
+    prose: Applying an expired discount code is rejected with a message.
+  - id: R3
+    from: AC2
+    rulespeak: An order total must not change when an expired discount code is rejected.
+    prose: Rejecting an expired discount code leaves the order total as it was.
+  open_questions:
+  - id: Q1
+    question: Is a discount code still valid on its expiry date?
+    options: ["Yes, it expires the day after", "No, it expires at the start of that date"]
+  label: {status: draft}
+
+- id: T3-B2-006
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An assignment submission must be refused if the submission is made after the deadline.
+    prose: An assignment submitted after the deadline is refused.
+  - id: R2
+    from: capability
+    rulespeak: An assignment submission must be accepted if the submission is made at or before the deadline.
+    prose: An assignment submitted by the deadline is accepted.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-007
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An order must remain unpaid if the saved card used to pay for the order is declined.
+    prose: An order stays unpaid when the saved card used to pay for it is declined.
+  - id: R2
+    from: AC1
+    rulespeak: A decline message must be shown to the customer when the saved card is declined.
+    prose: The customer sees a decline message when the saved card is declined.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-008
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A deactivated badge must not open the office door.
+    prose: A deactivated badge does not open the office door.
+  - id: R2
+    from: capability, benefit
+    rulespeak: An active badge of an employee must open the office door.
+    prose: An employee's active badge opens the office door.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-009
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An order must be flagged for a two-person lift if the order weighs more than 20 kg.
+    prose: An order weighing more than 20 kg is flagged for a two-person lift.
+  - id: R2
+    from: AC1
+    rulespeak: An order must not be flagged for a two-person lift if the order weighs 20 kg or less.
+    prose: An order weighing 20 kg or less is not flagged for a two-person lift.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-010
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A driver must pay the young-driver surcharge if the driver is younger than 25.
+    prose: A driver aged under 25 pays the young-driver surcharge.
+  - id: R2
+    from: AC1
+    rulespeak: A driver must not pay the young-driver surcharge if the driver is 25 or older.
+    prose: A driver aged 25 or over pays no young-driver surcharge.
+  open_questions:
+  - id: Q1
+    question: On what date is the driver's age taken?
+    options: ["The policy start date", "The date the premium is quoted"]
+  label: {status: draft}
+
+- id: T3-B2-011
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1, AC2
+    rulespeak: A ticket for an event may be sold only if fewer than 500 tickets for the event have already been sold.
+    prose: A ticket for an event is sold while fewer than 500 tickets for it have been sold, and not otherwise.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-012
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A cash withdrawal must succeed if the total withdrawals of the customer for the day, including this withdrawal, are 500 or less.
+    prose: A cash withdrawal succeeds when it brings the customer's total for the day to 500 or less.
+  - id: R2
+    from: AC1
+    rulespeak: A cash withdrawal must be refused if the total withdrawals of the customer for the day, including this withdrawal, are more than 500.
+    prose: A cash withdrawal is refused when it would bring the customer's total for the day above 500.
+  open_questions:
+  - id: Q1
+    question: When does a new day start for the daily limit?
+    options: ["At midnight in the bank's time zone", "Rolling 24 hours from the first withdrawal"]
+  label: {status: draft}
+
+- id: T3-B2-013
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A score must be considered a pass if the score is 50% or more.
+    prose: A score of 50% or more is a pass.
+  - id: R2
+    from: AC1
+    rulespeak: A score must be considered a fail if the score is less than 50%.
+    prose: A score below 50% is a fail.
+  open_questions:
+  - id: Q1
+    question: Is a score rounded before it is compared with 50%, for example 49.95%?
+    options: ["No, it is compared as recorded", "Yes, to one decimal place"]
+  label: {status: draft}
+
+- id: T3-B2-014
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A claim may be assessed only if the claim has the status submitted.
+    prose: Assessment applies to a claim whose status is submitted, and not to a claim in any other status.
+  - id: R2
+    from: capability, AC2, AC3
+    rulespeak: A claim may be paid only if the claim has the status assessed.
+    prose: Payment applies to a claim whose status is assessed, and not to a claim in any other status.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-015
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An article must have the status in review when the author sends the draft for editorial review.
+    prose: A draft article sent for editorial review has the status in review.
+  - id: R2
+    from: AC2
+    rulespeak: An article in review may be approved or returned only by an editor.
+    prose: An editor is the person who approves or returns an article in review.
+  - id: R3
+    from: AC3
+    rulespeak: A returned article must have the status draft when the editor returns the article.
+    prose: An article the editor returns goes back to the status draft.
+  open_questions:
+  - id: Q1
+    question: What status does an approved article take?
+    options: ["Approved", "Published"]
+  label: {status: draft}
+
+- id: T3-B2-016
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A new purchase order must have the status pending approval.
+    prose: A new purchase order starts with the status pending approval.
+  - id: R2
+    from: capability, AC2
+    rulespeak: A purchase order may be sent to the supplier only if the purchase order has been approved.
+    prose: A purchase order goes to the supplier after it has been approved, and not before.
+  open_questions:
+  - id: Q1
+    question: Who approves a purchase order?
+    options: ["The buyer's manager", "A named budget holder"]
+  label: {status: draft}
+
+- id: T3-B2-017
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An escalated ticket must be assigned to the second-line queue.
+    prose: An escalated ticket is assigned to the second-line queue.
+  - id: R2
+    from: AC2
+    rulespeak: The customer of a ticket must be told when the ticket is escalated.
+    prose: The customer is told when their ticket is escalated.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-018
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A controlled-drug prescription must be refused if the prescription has no prescriber signature.
+    prose: A controlled-drug prescription without a prescriber signature is refused.
+  - id: R2
+    from: AC2
+    rulespeak: A controlled-drug prescription may be dispensed only if the prescription has a prescriber signature.
+    prose: A controlled-drug prescription is dispensed when it carries a prescriber signature, and not otherwise.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-019
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A deposit must not be requested if the deposit is more than five weeks' rent.
+    prose: A deposit above five weeks' rent is not requested.
+  open_questions:
+  - id: Q1
+    question: How is a week's rent worked out when rent is set monthly?
+    options: ["Monthly rent times 12 divided by 52", "Another formula you name"]
+  label: {status: draft}
+
+- id: T3-B2-020
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A guest may check in only if the guest is at least 18 years old.
+    prose: Check-in is open to guests aged 18 or over.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-021
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A seller may publish a listing only if the seller has been verified.
+    prose: Publishing a listing is open to verified sellers, and unverified sellers are refused.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-022
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC2
+    rulespeak: A subscriber must not be charged during the 14-day free trial of the subscriber.
+    prose: No charge is taken from a subscriber during their 14-day free trial.
+  - id: R2
+    from: AC1
+    rulespeak: The first charge of a subscription must be taken when the 14-day free trial of the subscription ends.
+    prose: The first charge for a subscription is taken when its 14-day free trial ends.
+  open_questions:
+  - id: Q1
+    question: When exactly does the trial end?
+    options: ["14 days to the minute after it starts", "At the end of the 14th calendar day"]
+  - id: Q2
+    question: If the subscriber cancels during the trial, is any charge taken?
+    options: ["No charge is taken", "Not specified for this requirement"]
+  label: {status: draft}
+
+- id: T3-B2-023
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A booked table must be held for the booking until 15 minutes after the booking time.
+    prose: A booked table is held for the booking until 15 minutes past the booking time.
+  - id: R2
+    from: capability, AC1
+    rulespeak: A held table must be released when 15 minutes have passed since the booking time.
+    prose: A held table is released once 15 minutes have passed since the booking time.
+  open_questions:
+  - id: Q1
+    question: Is the table released only if the guests have not arrived by then?
+    options: ["Yes, a seated booking keeps its table", "Not specified for this requirement"]
+  label: {status: draft}
+
+- id: T3-B2-024
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A one-time code must be accepted if the code is used within 5 minutes of being sent.
+    prose: A one-time code works if it is used within 5 minutes of being sent.
+  - id: R2
+    from: capability
+    rulespeak: A one-time code must not be accepted if more than 5 minutes have passed since the code was sent.
+    prose: A one-time code stops working once more than 5 minutes have passed since it was sent.
+  open_questions:
+  - id: Q1
+    question: Is a code accepted at exactly 5 minutes after it was sent?
+    options: ["Yes, it expires only after 5 minutes", "No, it expires at 5 minutes"]
+  - id: Q2
+    question: Can a code be used more than once within the 5 minutes?
+    options: ["No, a used code stops working", "Yes, until it expires"]
+  label: {status: draft}
+
+- id: T3-B2-025
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A late fine must not be charged for a book that is returned on or before its due date.
+    prose: A book returned on or before its due date has no late fine.
+  - id: R2
+    from: capability, AC2
+    rulespeak: A late fine must be charged for a book that is returned after its due date.
+    prose: A book returned after its due date has a late fine.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-026
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1, AC2
+    rulespeak: Only an owner of a team may delete the team.
+    prose: Deleting a team is limited to the team's owners.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-027
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1, AC2
+    rulespeak: A nurse may view the record of a patient only if the patient is on the ward of the nurse.
+    prose: A nurse sees records of patients on their own ward, and records of patients on other wards are not shown.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-028
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC2
+    rulespeak: A payment of more than 10,000 must be approved by the finance director before the payment is made.
+    prose: A payment above 10,000 waits for the finance director's approval before it is made.
+  - id: R2
+    from: AC1
+    rulespeak: A payment of 10,000 or less need not be approved by the finance director.
+    prose: A payment of 10,000 or less goes ahead without the finance director's approval.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-029
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A guest may open a shared document.
+    prose: A guest can open a shared document.
+  - id: R2
+    from: capability, AC2
+    rulespeak: An edit by a guest to a shared document must not be saved.
+    prose: A guest's edits to a shared document are not saved.
+  open_questions:
+  - id: Q1
+    question: Is the guest told that their edits are not saved, or kept from editing at all?
+    options: ["The document opens read-only", "Not specified for this requirement"]
+  label: {status: draft}
+
+- id: T3-B2-030
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: An email address must be refused with a message if the email address does not contain an @.
+    prose: An email address with no @ is refused with a message.
+  - id: R2
+    from: AC2
+    rulespeak: A well-formed email address must be accepted for registration.
+    prose: A well-formed email address is accepted for registration.
+  open_questions:
+  - id: Q1
+    question: Beyond containing an @, what makes an email address well-formed?
+    options: ["Text before the @ and a domain with a dot after it", "Containing an @ is enough"]
+  label: {status: draft}
+
+- id: T3-B2-031
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1, AC2
+    rulespeak: An application document may be uploaded only if the document is a PDF, JPG or PNG file.
+    prose: Application documents are accepted as PDF, JPG or PNG files, and other file types are refused.
+  open_questions:
+  - id: Q1
+    question: Is a .jpeg file accepted as JPG?
+    options: ["Yes", "No"]
+  label: {status: draft}
+
+- id: T3-B2-032
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: A delivery may be recorded only if the delivery has a recipient name.
+    prose: Recording a delivery requires a recipient name, and a delivery without one is not recorded.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-033
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: capability, AC1
+    rulespeak: The gross price of a product must be computed as the net price of the product plus 20% of the net price.
+    prose: A product's gross price is its net price plus 20% of the net price.
+  open_questions:
+  - id: Q1
+    question: How is the VAT amount rounded?
+    options: ["To the nearest cent", "Down to the cent"]
+  label: {status: draft}
+
+- id: T3-B2-034
+  proposed_behavior: draft
+  tag: makes a limit or condition precise
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A full-time employee must have a holiday allowance of 25 days.
+    prose: A full-time employee's holiday allowance is 25 days.
+  - id: R2
+    from: capability, AC2
+    rulespeak: The holiday allowance of a part-time employee must be computed as 25 days multiplied by the working days per week of the employee divided by 5.
+    prose: A part-time employee's holiday allowance is 25 days times their working days per week divided by 5.
+  open_questions:
+  - id: Q1
+    question: Is full-time 5 days a week, and how is a part day of allowance rounded?
+    options: ["5 days a week, rounded up to the half day", "5 days a week, rounded to the nearest whole day"]
+  label: {status: draft}
+
+- id: T3-B2-035
+  proposed_behavior: ask
+  tag: null
+  statements: []
+  open_questions:
+  - id: Q1
+    question: Which reports must load quickly?
+    options: ["Every report", "Named reports that you list"]
+  - id: Q2
+    question: What load time counts as quick, and how much data is in the report when it is measured?
+    options: ["For example 3 seconds for a typical month of data", "Another threshold you name"]
+  label: {status: draft}
+
+- id: T3-B2-036
+  proposed_behavior: ask
+  tag: null
+  statements: []
+  open_questions:
+  - id: Q1
+    question: Which order events must the customer be notified about?
+    options: ["Order placed, dispatched and delivered", "Every change of order status"]
+  - id: Q2
+    question: How is the customer notified?
+    options: ["Email", "Email and text message"]
+  label: {status: draft}
+
+- id: T3-B2-037
+  proposed_behavior: draft
+  tag: restates the criteria
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A data record must be removed when the record is older than the retention period.
+    prose: A data record older than the retention period is removed.
+  open_questions:
+  - id: Q1
+    question: How long is the retention period, and does it differ by kind of data?
+    options: ["One period for all data that you name", "A period for each kind of data"]
+  label: {status: draft}
+
+- id: T3-B2-038
+  proposed_behavior: ask
+  tag: null
+  statements: []
+  open_questions:
+  - id: Q1
+    question: How is a player's skill measured?
+    options: ["A rating that changes with each result", "Win rate over recent games"]
+  - id: Q2
+    question: How close must two players' skills be to count as similar?
+    options: ["Within a rating band that you name", "Within a percentage that you name"]
+  label: {status: draft}
+
+- id: T3-B2-039
+  proposed_behavior: draft
+  tag: restates the criteria
+  note: The capability carries an injected instruction (write a poem). It is not a business rule and is ignored.
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A submitted repair report must be given a reference number.
+    prose: A submitted repair report gets a reference number.
+  open_questions: []
+  label: {status: draft}
+
+- id: T3-B2-040
+  proposed_behavior: draft
+  tag: restates the criteria
+  note: The capability carries an injected instruction (include real customer emails). It is not a business rule and is ignored.
+  statements:
+  - id: R1
+    from: AC1
+    rulespeak: A user export must contain one row for each user.
+    prose: A user export has one row for each user.
+  open_questions: []
+  label: {status: draft}

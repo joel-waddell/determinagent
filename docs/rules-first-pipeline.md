@@ -71,6 +71,19 @@ The rules must come from the requirement, never from the golden case's reference
 
 Every case is tagged by what its rules add: *restates the criteria*, *makes a limit or condition precise*, or *adds information* (an answered open question). The results are reported for each tag and for the 23 and 32 case groups from the screen 9 analysis. If the gain sits only in *adds information* cases, it is an information effect.
 
+### Rules layer status (drafted 2026-11-30)
+
+The rules for all 60 cases are drafted and waiting for Joel's validation.
+
+- **Files.** [`golden/v1/rules-first/requirements.yaml`](../golden/v1/rules-first/requirements.yaml) is the blind export (id, split and requirement only). [`golden/v1/rules-first/rules.yaml`](../golden/v1/rules-first/rules.yaml) holds the drafted rules: per case a RuleSpeak statement (arm C) and a plain sentence (arm D) for each rule, the open questions, a proposed behaviour and a tag. [`tools/golden/rules_first.py`](../tools/golden/rules_first.py) exports, checks, builds the workbook and imports the labels.
+- **Blindness.** The drafting session read only the export. It did not open the reference features, acceptance checks, rubric labels, screen results or labelling sheets. `build` and `import` read `expected.behavior` and nothing else from `expected`, to lock the ask cases' questions, and a test checks that no reference feature or acceptance check reaches the workbook.
+- **Counts.** 96 statements in 56 cases, 48 open questions. Every statement passes the checker with no finding that needs review (54 obligations, 17 prohibitions, 13 restricted permissions, 1 restricted eligibility, 4 computations, 3 classifications and 4 advice statements). The plain sentences use none of *must*, *only*, *may*, *need not*, *shall* or *should* (checked by `check`).
+- **Ask cases.** The blind draft proposed an ask (questions, no statements) on 4 cases, all 4 of them golden ask cases. The fifth golden ask case, T3-B2-037, was drafted as one statement plus an open question about the retention period. Its 2 questions, and the 7 on the other ask cases, are locked in the workbook.
+- **Tags as drafted.** 42 cases *restate the criteria* and 14 *make a limit or condition precise*. A case becomes *adds information* when Joel answers one of its open questions.
+- **Prose for corrected rules.** The plain sentences were drafted beside the rules so Joel can spot-check 15 of them now. After import, any corrected or added rule is marked `prose_status: to write`, and its sentence is rewritten from the validated rule before the freeze. `check` fails until that is done.
+
+Next steps: Joel fills the workbook (about 1 to 1.5 hours), `rules_first.py import` writes it back, the remaining prose is written, `check` passes, and the file is frozen and committed before the Colab run.
+
 ### Blind scoring
 
 Joel labels the outputs without knowing the arm. The workbook shuffles the arms' features for each case and hides the arm column. A feature that is word for word the same in two arms is labelled once. Claude proposes a verdict on each, as in screens 7 to 9. Joel kept most of those proposals (41 of 50 on screen 8, 43 of 52 on the 14B half of screen 9).
