@@ -454,7 +454,7 @@ Joel ran the same settings on Qwen3 14B. The run is in the project files as `gol
 
 8B in turn passes cases that 14B fails, including B2-012 (a 14B violation), P001, P007, P012, P013 and P018.
 
-**Reading.** On Joel's labels the two models tie at 36 of 60 (60%). 14B is worse on the pilot (45% against 55%), because 3 of its 20 pilot cases never resolve, and better on batch 2 (67.5% against 62.5%), including held-out (69% against 62%). Neither model reaches 85%, and neither is close. 14B's gains come from feature quality and its losses from reliability, at about 1.5 times the latency. Had 14B's 5 unresolved drafts all passed, it would reach about 68%, still far from 85%. So switching T3 to 14B does not solve T3; the remaining misses are the ones Joel keeps flagging (wording that adds a channel or constraint, outcomes asserted as permissions or requirements rather than observed, missing setup), and both models make them.
+**Reading.** On Joel's labels the two models tie at 36 of 60 (60%). 14B is worse on the pilot (45% against 55%), because 3 of its 20 pilot cases never resolve, and better on batch 2 (67.5% against 62.5%), including held-out (69% against 62%). Neither model reaches 85%, and neither is close. 14B's gains come from feature quality and its losses from reliability, at about 1.5 times the latency. Had 14B's 5 cases that never resolved all passed, it would reach about 68%, still far from 85%. So switching T3 to 14B does not solve T3; the remaining misses are the ones Joel keeps flagging (wording that adds a channel or constraint, outcomes asserted as permissions or requirements rather than observed, missing setup), and both models make them.
 
 **Next.**
 
