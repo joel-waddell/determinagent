@@ -231,3 +231,87 @@ def test_a_count_of_payments_stays_a_count():
     )
     assert scenario_checks.problems(reply, req) == []
     assert [f for f, _ in scenario_checks.limits({"capability": "withdrawals above 500 are refused"})] == ["money"]
+
+
+def test_a_time_limit_needs_a_second_either_side():
+    req = BY_ID["T3-B2-024"]["input"]["requirement"]  # codes expire after 5 minutes
+
+    def reply(before, after):
+        return _reply(
+            (
+                "Before",
+                [("Given", f"a code sent {before} ago"), ("When", "the holder enters it"), ("Then", "ok")],
+                NO_EX,
+            ),
+            ("After", [("Given", f"a code sent {after} ago"), ("When", "the holder enters it"), ("Then", "no")], NO_EX),
+        )
+
+    assert "1 second either side" in scenario_checks.problems(reply("5 minutes", "5 minutes and 1 second"), req)[0]
+    assert "1 second either side" in scenario_checks.problems(reply("4 minutes", "6 minutes"), req)[0]
+    assert scenario_checks.problems(reply("4 minutes and 59 seconds", "5 minutes and 1 second"), req) == []
+
+
+def test_a_hold_tested_with_clock_times_is_measured_from_the_booking():
+    req = BY_ID["T3-B2-023"]["input"]["requirement"]  # released 15 minutes after the booking time
+    schedule = _reply(
+        (
+            "Held",
+            [("Given", "a booking at 14:00"), ("When", "the booking is made"), ("Then", "held until 14:15")],
+            NO_EX,
+        ),
+    )
+    assert "limit" in scenario_checks.problems(schedule, req)[0]
+    # Screen 8's B2-023: three schedules from one booking, none just either side of 14:15.
+    three = _reply(
+        *[
+            (n, [("Given", "the booking time is 14:00"), ("When", "the booking is made"), ("Then", then)], NO_EX)
+            for n, then in [("A", "held until 14:15"), ("B", "released at 14:15"), ("C", "not held beyond 14:15")]
+        ]
+    )
+    assert any("time limit" in p for p in scenario_checks.problems(three, req))
+    exact = _reply(
+        ("A", [("Given", "a booking for 19:00"), ("When", "the time is 19:14:59"), ("Then", "still held")], NO_EX),
+        ("B", [("Given", "a booking for 19:00"), ("When", "the time is 19:15:01"), ("Then", "released")], NO_EX),
+    )
+    assert scenario_checks.problems(exact, req) == []
+
+
+def test_a_when_that_states_the_outcome_the_then_denies():
+    reply = _reply(
+        (
+            "S",
+            [
+                ("Given", "the venue holds 500"),
+                ("When", "the 501st ticket is sold"),
+                ("Then", "the ticket is not sold"),
+            ],
+            NO_EX,
+        )
+    )
+    assert any("states an outcome" in p for p in scenario_checks.problems(reply, {"capability": "x"}))
+    attempt = _reply(
+        (
+            "S",
+            [
+                ("Given", "500 tickets are sold"),
+                ("When", "a customer tries to buy 1 ticket"),
+                ("Then", "it is not sold"),
+            ],
+            NO_EX,
+        )
+    )
+    assert not any("states an outcome" in p for p in scenario_checks.problems(attempt, {"capability": "x"}))
+
+
+def test_same_setup_with_opposite_outcomes_is_reported():
+    steps = [("Given", "4 failed logins"), ("When", "the user fails again")]
+    reply = _reply(
+        ("A", [*steps, ("Then", "the account is locked")], NO_EX),
+        ("B", [*steps, ("Then", "the account is not locked")], NO_EX),
+    )
+    assert any("opposite Thens" in p for p in scenario_checks.problems(reply, {"capability": "x"}))
+    # The same setup asserting two different outcomes is fine (B2-017: queue, then customer told).
+    two = _reply(
+        ("A", [*steps, ("Then", "the account is locked")], NO_EX), ("B", [*steps, ("Then", "an alert is sent")], NO_EX)
+    )
+    assert not any("opposite" in p for p in scenario_checks.problems(two, {"capability": "x"}))

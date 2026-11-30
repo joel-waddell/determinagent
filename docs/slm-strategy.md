@@ -348,6 +348,60 @@ The other misses are B2-003 and B2-031, whose Thens don't assert the outcome the
 
 Replaying screen 7's 55 outputs through the new checks flags 6 of the 25 that Joel failed (P003, P008, B2-009, B2-012, B2-028 and B2-032) and none that he passed. Every golden reference feature still passes the checks. The other misses need the rubric. **Screen 8** reruns the screen 7 settings with these changes: T3 only, Qwen3 8B, pilot and batch 2.
 
+## Screen 8 results (2026-11-30): T3 prompt 1.4.0 with the tighter checks
+
+Joel ran T3 only, on Qwen3 8B with prompt 1.4.0, over the pilot and batch 2. The run is in the project files as `golden-set/screen-results/determinagent-screen-8.zip`. All 60 cases resolved. Four needed a retry, and every final output passes the scenario checks. Ten outputs repeat wording that Joel already labelled. Joel labelled the other 50 in [`pilot-screen8.yaml`](../golden/v1/rubric/pilot-screen8.yaml) and [`batch2-screen8.yaml`](../golden/v1/rubric/batch2-screen8.yaml). He agreed with 41 of Claude's proposals and corrected 9. Two corrections turned a proposed pass into a fail:
+
+- **P020:** "not accessed" is not the same as "no activity", the 11-month case is missing, and "11 months and 30 days" may already be 12 months without calendar dates.
+- **B2-005:** the exact total of 90 is not supported, because the valid code has no discount amount or rate.
+
+The other seven corrections changed answers on outputs that fail either way. Two of them matter for the checks. In P001 and P019, Joel ruled that elapsed time in a When ("When 15 minutes pass") is a valid event, and that a duplicate scenario does not by itself make a feature misshapen. Neither of the new checks rejects those.
+
+| Golden file | T3 Gherkin | T3 with rubric (Joel's labels) | Screen 7 (Joel's labels) | p95 latency |
+| --- | --- | --- | --- | --- |
+| Pilot (20) | 100% (first pass 90%) | **50%** | 60% | 29 s |
+| Batch 2 (40) | 95% (dev 96%, held-out 92%) | **60%** (dev 63%, held-out 54%) | 52.5% | 21 s |
+
+**What the changes fixed:**
+
+- P003 now tests $500 and $500.01.
+- B2-012 sets today's running total in a Given and tests 500.01 and 300.01.
+- B2-021 and B2-039 no longer add an error message or extra scenarios.
+- B2-032 puts the missing name in a Given and makes the When the attempt.
+- B2-019 now tests exactly five weeks, but six weeks is still not just above.
+
+**What still misses:**
+
+- **Boundaries in time and dates.** The checks can't step these, and the misses are P001, P019, B2-006, B2-023 and B2-024. B2-009 now uses 21 kg, which passes the check for whole kilograms but not Joel's 20.01 kg.
+- **A When that states the outcome.** B2-011 has "When the 501st ticket is sold, Then the ticket is not sold". The prompt rule didn't take.
+- **Thens that restate the rule or skip the outcome.** P008 restates the rule, and B2-003 and P005 don't assert the outcome.
+- **Added behaviour.** P009 and B2-016 still add behaviour.
+- **Shape.** P004 has two scenarios with the same setup and opposite outcomes.
+- **Three new misses, all confirmed by Joel:**
+  - P011: the When is a date, not an attempt.
+  - P015: receipt times stand in for submission times, so the 17:00 boundary is not tested.
+  - B2-001: an unused Examples column.
+- **Wrong reading of the requirement.** P020 tests access instead of activity, and B2-019 swaps the tenant and landlord.
+
+**Reading.** On Joel's labels, the pilot moves from 60% to 50% and batch 2 from 52.5% to 60%. Over all 60 cases that is 34 passes on screen 8 against 33 on screen 7, so prompt 1.4.0 is about level with 1.3.0, and T3 is still far from 85%. The next lever is deterministic, not more prompt text:
+
+- step times and dates as well as numbers;
+- reject a When whose verb the Then negates ("is sold" then "is not sold");
+- reject two scenarios with the same Given and When but opposite Thens.
+
+**Next.**
+
+1. ~~Joel labels the screen 8 workbooks.~~ Done.
+2. **Add the three checks above**, then run screen 9.
+
+**After screen 8: three more scenario checks.** These are the checks proposed in the screen 8 reading:
+
+- **Time limits.** For a period under a day, the check wants a value one second either side, such as 4 minutes 59 seconds and 5 minutes 1 second for "expires after 5 minutes". For days, months or years, it wants the limit and one neighbour in that unit (12 months and 11 months). A clock limit ("by 17:00") is stepped by the minute, or by the second when the scenarios use seconds. A hold measured from a booking time is read from the clock times in the scenario: a booking at 19:00 checked at 19:14:59 is 14 minutes 59 seconds.
+- **A When that states the outcome the Then denies**, such as "When the 501st ticket is sold, Then the ticket is not sold".
+- **The same Given and When with opposite Thens**, as in P004. An exact repeat is not reported, because Joel passed B2-015 with one.
+
+Replayed over Joel's labels, the checks flag 10 of screen 7's 25 rubric fails and none of its passes. On Joel's screen 8 labels, they flag 6 of 24 fails (P001, P004, P019, B2-011, B2-023 and B2-024) and none of the passes. Every golden reference feature still passes.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.
