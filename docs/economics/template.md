@@ -16,7 +16,7 @@ Use this to decide whether a DeterminAgent service can be charged for, and at wh
 
 | Block | What goes in it | Where it usually comes from |
 | --- | --- | --- |
-| `unit` | What one paid request is. Bill only requests that end Resolved. `unit_short` is the one-word name the report uses, such as statement or requirement (default: feature) | The task's output contract |
+| `unit` | What one paid request is. Bill only requests that end Resolved. `unit_short` is the one-word name the report uses, such as statement or requirement (default: feature), and `unit_plural` its plural when adding an s is wrong | The task's output contract |
 | Chained services | For a bundle of tasks run as one unit (such as rules then tests), sum the tokens and GPU seconds of each link, and bill the bundle as one unit | Each link's screen |
 | `base_case` | Developer API, per seat, self-hosted licence or bundled | Joel |
 | `usage` | Input and output tokens per request with retries, attempts per request, and requests per customer a month | Screen run files (`input_tokens`, `output_tokens`, `attempts`), plus the rendered prompt from `eval run --dry-run` for uncached input |

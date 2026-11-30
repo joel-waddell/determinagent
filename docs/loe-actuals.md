@@ -24,5 +24,6 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | E.1–E.3 Service economics (Amendment 2) | 6–10 | 1 | Workstream proposal; Gherkin analysis with a freemium developer API base case; template, calculator and tests; ranked domain list with first targets. |
 | E.5 RuleSpeak economics (Amendment 2) | 2–4 | 1 | Validation alone and the rules-and-tests bundle, with the rules-first pipeline (PR 38) as the product; report text follows each config's unit. Measurements fold in when the three open inputs arrive. |
 | E.5 Requirements quality economics (Amendment 2) | 2–4 | 1 | EARS and INCOSE-style checking, self-hosted licence base case, market scan of quote-only incumbents, build estimate. |
+| E.5 DMN and Rego economics (Amendment 2) | 3–5 | 1 | Both domains in one pass; DMN folded into the rules plan, Rego not built; irregular unit plurals in the calculator. |
 | 0.9 Rules-first pipeline (Amendment 3) | 11–18 | 1 | Workstream proposal; experiment R1/R2 design with structure and information arms, blind rules and labelling, decision rule; compounding-error and product analysis. |
 | 0.4 SLM strategy, J2 screen set-up (Amendment 1) | 2–4 (tranche 1 share) | 1 | J2 preset in the screen notebook (Node 22 install, J2 metrics, sandbox info in the zip), code-model shortlist, dry run with a stub model. Run pending on Colab. |

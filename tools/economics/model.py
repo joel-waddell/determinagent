@@ -329,7 +329,9 @@ def ads_report(cfg: dict, host: dict, ad: float, rows: list) -> list[str]:
 def unit_word(cfg: dict, plural: bool = False) -> str:
     """The short name of the unit sold (default "feature"), for report text."""
     word = cfg.get("unit_short", "feature")
-    return word + "s" if plural else word
+    if not plural:
+        return word
+    return cfg.get("unit_plural", word + "s")
 
 
 def fmt_usd(x: float) -> str:
