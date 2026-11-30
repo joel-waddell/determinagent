@@ -85,21 +85,45 @@ def crossover(token_option: dict, dedicated: dict, usage: dict) -> float | None:
     return dedicated_monthly(dedicated) / token
 
 
-def stage_customers(fixed: float, margin: float, conversion: float, free_accounts: float, cost_per_free: float):
+def stage_customers(
+    fixed: float,
+    margin: float,
+    conversion: float,
+    free_accounts: float,
+    cost_per_free: float,
+    ad_per_free: float = 0.0,
+):
     """Paying customers that cover a stage's fixed cost and the free usage past the allowance it implies.
 
-    Each paying customer brings 1 / conversion free accounts; those past the free allowance cost
-    cost_per_free a month each. None when free usage grows faster than margin.
+    Each paying customer brings 1 / conversion free accounts. Those past the free allowance cost
+    cost_per_free a month each, and every free account earns ad_per_free a month from ads.
+    None when free usage grows faster than margin and ads together.
     """
     if fixed <= 0:
         return 0.0
-    customers = fixed / margin
-    if customers / conversion <= free_accounts:
-        return customers
-    net = margin - cost_per_free / conversion
+    inside = margin + ad_per_free / conversion
+    if inside > 0 and (fixed / inside) / conversion <= free_accounts:
+        return fixed / inside
+    net = margin + (ad_per_free - cost_per_free) / conversion
     if net <= 0:
         return None
     return (fixed - free_accounts * cost_per_free) / net
+
+
+def ad_revenue_per_free_account(cfg: dict) -> float:
+    """Monthly ad revenue from one free account using its whole cap (0 when ads are off)."""
+    ads = cfg.get("ads")
+    if not ads or not ads.get("enabled", False):
+        return 0.0
+    cap = cfg["freemium"]["free_cap_per_account"]
+    return cap * ads["rendered_share"] * ads["impressions_per_feature"] * ads["cpm"] / 1000
+
+
+def ad_impressions(cfg: dict, free_accounts: float) -> float:
+    ads = cfg["ads"]
+    return (
+        free_accounts * cfg["freemium"]["free_cap_per_account"] * ads["rendered_share"] * ads["impressions_per_feature"]
+    )
 
 
 def option_by_id(cfg: dict, option_id: str) -> dict:
@@ -169,6 +193,7 @@ def freemium_report(cfg: dict) -> list[str]:
         "| --- | --- | --- | --- | --- | --- |",
     ]
     first = hosts[0]
+    ad_rows = []
     for st in fm["stages"]:
         customers = stage_customers(st["fixed"], first["margin"], conv, first["accounts"], first["cost_per_account"])
         if customers is None:
@@ -179,6 +204,46 @@ def freemium_report(cfg: dict) -> list[str]:
         out.append(
             f"| {st['name']} | {fmt_usd(st['fixed']) if st['fixed'] else '$0'} | {fmt_n(customers)} | "
             f"{fmt_n(accounts)} | {fmt_usd(over) if over else '$0'} | {st['enter']} |"
+        )
+        ad_rows.append((st, customers))
+    out.append("")
+    ad = ad_revenue_per_free_account(cfg)
+    if ad:
+        out += ads_report(cfg, first, ad, ad_rows)
+    return out
+
+
+def ads_report(cfg: dict, host: dict, ad: float, rows: list) -> list[str]:
+    ads, fm = cfg["ads"], cfg["freemium"]
+    conv = fm["conversion"]
+    out = [
+        f"## Ads on the free tier: {fmt_usd(ads['cpm'])} CPM to the publisher, "
+        f"{ads['rendered_share']:.0%} of free features shown to a person",
+        "",
+        f"- One free account at the cap earns {fmt_usd(ad)} a month from ads, against "
+        f"{fmt_usd(host['cost_per_account'])} to serve it past the free allowance on {host['option']['label']}.",
+        f"- The free allowance alone ({fmt_n(host['accounts'])} accounts) shows "
+        f"{fmt_n(ad_impressions(cfg, host['accounts']))} ads a month, worth {fmt_usd(host['accounts'] * ad)}. "
+        f"An ad network needs at least {fmt_n(ads['min_monthly_impressions'])} a month.",
+        "",
+        "| Stage | Paying customers without ads | With ads | Ad impressions a month | Ad revenue a month |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for st, without in rows:
+        with_ads = stage_customers(st["fixed"], host["margin"], conv, host["accounts"], host["cost_per_account"], ad)
+        if with_ads is None:
+            out.append(f"| {st['name']} | {fmt_n(without)} | never | — | — |")
+            continue
+        accounts = with_ads / conv
+        imps = ad_impressions(cfg, accounts)
+        if imps < ads["min_monthly_impressions"]:
+            out.append(
+                f"| {st['name']} | {fmt_n(without)} | {fmt_n(without)} (below the ad network minimum) | "
+                f"{fmt_n(imps)} | $0 |"
+            )
+            continue
+        out.append(
+            f"| {st['name']} | {fmt_n(without)} | {fmt_n(with_ads)} | {fmt_n(imps)} | {fmt_usd(accounts * ad)} |"
         )
     out.append("")
     return out

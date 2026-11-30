@@ -25,6 +25,7 @@ Use this to decide whether a DeterminAgent service can be charged for, and at wh
 | `payments` | Card fee percent and per-invoice fee | Payment provider |
 | `prices` | Three to five candidate prices per unit | Market anchors (below) |
 | `freemium` | Free hosts (an allowance in dollars a month on one serving option, and whether it is a hard cap), the free cap per account, the conversion rate and range, the planning price, and the scaling stages with their fixed costs and entry triggers | Free-tier pages, Joel |
+| `ads` | Whether ads run on the free tier, the publisher CPM, the share of free units a person sees (0 for a pure API), impressions per unit and the ad network's monthly minimum | Ad network publisher pages; the share is assumed until a beta measures it |
 | `human_review` | Minutes to write one by hand, to review a good draft and to fix a bad one, and the reviewer's hourly cost | Timed in the 0.6 user tests, or assumed and flagged |
 
 ## Sections of the doc
@@ -84,6 +85,8 @@ The free-host table, the conversion break-even for growing the free tier, and th
 4. buying free capacity only above the conversion break-even.
 
 Each stage needs an entry trigger written as a measurable condition (paid margin covering the stage's fixed cost for N months), not as a date.
+
+If `ads` is on, also add the ads table: ad revenue per free account against its serving cost, whether the allowance clears the network minimum, and paying customers per stage with and without ads. Say which surfaces can carry an ad. A raw API response can't, because nobody sees it.
 
 ### 8. Alternatives to the base case
 

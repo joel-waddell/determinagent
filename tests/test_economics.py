@@ -65,3 +65,16 @@ def test_stage_customers_cover_free_overage():
     assert model.stage_customers(10, 5.0, 0.10, 100, 0.1) == pytest.approx(2)
     assert model.stage_customers(100, 0.5, 0.10, 0, 0.1) is None
     assert model.stage_customers(0, 5.0, 0.10, 0, 0.1) == 0
+
+
+def test_ads_lower_stage_break_even_and_switch_off_cleanly():
+    without = model.stage_customers(100, 5.0, 0.10, 100, 0.1)
+    with_ads = model.stage_customers(100, 5.0, 0.10, 100, 0.1, ad_per_free=0.2)
+    assert with_ads < without
+    n = with_ads
+    revenue = n * 5.0 + (n / 0.10) * 0.2
+    assert revenue == pytest.approx(100 + max(0, n / 0.10 - 100) * 0.1)
+    cfg = {"freemium": {"free_cap_per_account": 50}, "ads": {"enabled": False}}
+    assert model.ad_revenue_per_free_account(cfg) == 0
+    cfg["ads"] = {"enabled": True, "cpm": 2.0, "rendered_share": 0.5, "impressions_per_feature": 1}
+    assert model.ad_revenue_per_free_account(cfg) == pytest.approx(0.05)
