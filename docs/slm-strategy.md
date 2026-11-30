@@ -462,6 +462,28 @@ Both columns are on Joel's labels. For 8B's 6 new screen 9 outputs he agreed wit
 2. **T3 model.** The tie gives no reason to move T3 off 8B, which is faster and never violates. Revisit if a later prompt narrows 14B's reliability gap.
 3. **T3 is the 0.4 decision's weak point.** Two prompt versions and three rounds of checks have moved it from 52.5% to about 60%. Joel should decide whether T3 needs a different approach (a larger hosted model for T3 only, or a narrower T3 scope) rather than more prompt work.
 
+## Expectation rules and screen 10 (2026-11-30)
+
+**Why.** Comparing screen 9's passes and fails showed that the failed T3 cases are not larger or harder requirements. They are cases where the golden set's acceptance checks expect tests the requirement never names: the value just across a limit, the state a refusal leaves unchanged, each outcome of a decision. Where the checks ask for more than the criteria state (23 draft cases), 8B passed 35% and 14B 48%; where they match (32 cases), both passed 78%.
+
+**What.** [`determinagent/expectations.py`](../src/determinagent/expectations.py) holds a versioned set of generic rules (`RULES_VERSION` 1.0.0). Before the model drafts, a deterministic step reads the requirement (capability and criteria only, never a golden case's expected output) and appends the tests it implies to the criteria, each marked "(expected test)". The model sees them numbered after the requirement's own criteria, and the runner's coverage check requires a scenario for each, so a missing one triggers a retry. Golden cases are not edited. The rules:
+
+1. **Limits on both sides.** Each limit gets the value at it and the value one smallest step across it: one cent for money, 0.01 for sizes and weights, one for counts, one second for periods under a day, one of the written unit for longer periods, one minute for clock times, one second either side of a deadline, and the date and the day after for an end or due date. A limit stated twice is tested once.
+2. **A refusal changes nothing**, when the requirement names state that already exists ("already booked", a total, a balance) and the criteria don't already say so.
+3. **Each decision is its own scenario** ("until the manager approves or rejects it").
+4. **An absence is tested with the event that would cause it** ("no marketing email is sent").
+5. **A wait is observed** ("waits for approval" means it has not gone ahead).
+6. **Both sides of a named contrast** (known and new, verified and unverified) when the requirement names both.
+7. **Before and after a required confirmation.**
+
+29 of the 60 T3 cases get at least one expected test; the ask cases get none. Prompt 1.5.0 adds one line telling the model what the marked criteria are and that they add no outcome.
+
+**Keeping held-out honest.** Every rule comes from a failure class seen on dev cases (P001, P003, P005, P008, P009, P012, P014, P018, B2-006, B2-009, B2-028), and the rules match on wording, not on case ids, so they apply the same way to held-out cases (B2-010, B2-011, B2-012, B2-021, B2-022 and B2-029 get expected tests). The held-out score on screen 10 is the honest number.
+
+**How this relates to Phase 3.** Each rule is a failure class (3.1) turned into a versioned artifact (3.2), and screen 10 is its gate (3.3). Here the classes and rules are written by hand from Joel's labels; Phase 3 automates that step from traces.
+
+**Screen 10.** The notebook is set to T3 only, Qwen3 8B, prompt 1.5.0, pilot and batch 2 (`screen-10`). The run can't be replayed from screen 9's outputs, because those were never asked for the expected tests, so screen 10 is the first measurement.
+
 ## LLM baseline
 
 The quality and cost reference is a general-purpose Claude model, run once over the same cases with the same prompts and the same runner. I recommend Claude Sonnet 5.5 (`claude-sonnet-5-5`, $2 input and $10 output per million tokens). It is the balanced tier, so the 20% cost target is meaningful. The adapter uses the official `anthropic` SDK with structured outputs and caches the system prompt. It also uses the server-side refusal fallback, which Opus 5.5 and Sonnet 5.5 support.

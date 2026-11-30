@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from determinagent import contracts, prompts
+from determinagent import contracts, expectations, prompts
 from determinagent.eval import score_run
 from determinagent.eval.__main__ import main
 from determinagent.eval.runner import AMBIGUITY, REPLY_SCHEMAS, prepare, run, run_case
@@ -53,7 +53,8 @@ def oracle_reply(case):
         return {"form": e["form"], "rationale": "per RS-04", "rs_refs": ["RS-04"], "questions": []}
     if e["behavior"] == "ask":
         return {"feature_name": "", "scenarios": [], "questions": ask}
-    n = len(case["input"]["requirement"].get("acceptance_criteria", []))
+    # The oracle covers the requirement's criteria and the expected tests the rules add.
+    n = len(expectations.criteria(case["input"]["requirement"]))
     parts = feature_parts(e["reference_feature"])
     for sc in parts["scenarios"]:
         sc["criteria"] = list(range(n))
@@ -167,7 +168,9 @@ def test_gherkin_uncovered_criterion_triggers_retry():
     fake = FakeAdapter([partial, oracle_reply(case)])
     rec = run_case(case, fake)
     feedback = fake.calls[1]["messages"][-1]["content"]
-    assert rec["attempts"] == 2 and "[1] are not tested" in feedback and "[99] do not exist" in feedback
+    n = len(expectations.criteria(case["input"]["requirement"]))
+    missing = str(list(range(1, n)))
+    assert rec["attempts"] == 2 and f"{missing} are not tested" in feedback and "[99] do not exist" in feedback
     covered = rec["response"]["output"]["covered_criteria"]
     assert [c["criterion"] for c in covered] == [0, 1] and covered[0]["scenarios"]
 

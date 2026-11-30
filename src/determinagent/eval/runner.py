@@ -31,7 +31,7 @@ from typing import Any
 
 import jsonschema
 
-from .. import contracts, prompts, sandbox
+from .. import contracts, expectations, prompts, sandbox
 from ..conformance import gherkin, rulespeak
 from ..golden import to_request
 from ..models import Adapter, ModelError
@@ -332,7 +332,8 @@ def _problems(task: str, reply: dict[str, Any], request: dict[str, Any]) -> list
             if not res.conformant:
                 why = "; ".join(f"{d.code} {d.message}" for d in res.defects if d.severity == "error")
                 out.append(f"the feature fails the Gherkin profile: {why}")
-            n = len(pay["requirement"].get("acceptance_criteria", []))
+            # The requirement's own criteria and the expected tests the rules add (determinagent.expectations).
+            n = len(expectations.criteria(pay["requirement"]))
             covered = {c["criterion"] for c in _covered(reply, n)}
             missing = sorted(set(range(n)) - covered)
             if missing:
