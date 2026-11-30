@@ -1,7 +1,7 @@
 """python -m determinagent.eval {score|compare|baseline} ...
 
-score    GOLDEN.yaml RUN.jsonl [--task T] [--split S] [--labelled-only]
-compare  GOLDEN.yaml BASE.jsonl CANDIDATE.jsonl
+score    GOLDEN.yaml RUN.jsonl [--task T] [--split S] [--labelled-only] [--rubric LABELS.yaml ...]
+compare  GOLDEN.yaml BASE.jsonl CANDIDATE.jsonl [--rubric LABELS.yaml ...]
 baseline GOLDEN.yaml {oracle|checker} OUT.jsonl
 run      GOLDEN.yaml --model SPEC --out OUT.jsonl [--task T] [--limit N] [--retries N]
          [--max-cost USD] [--dry-run]
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import yaml
 
-from . import baselines
+from . import baselines, rubric
 from .gate import compare, gate
 from .score import score_run
 
@@ -68,10 +68,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--task")
     s.add_argument("--split")
     s.add_argument("--labelled-only", action="store_true")
+    s.add_argument("--rubric", action="append", default=[], help="rubric label file; repeat for several")
     c = sub.add_parser("compare")
     c.add_argument("golden")
     c.add_argument("baseline")
     c.add_argument("candidate")
+    c.add_argument("--rubric", action="append", default=[], help="rubric label file; repeat for several")
     b = sub.add_parser("baseline")
     b.add_argument("golden")
     b.add_argument("system", choices=["oracle", "checker"])
@@ -98,12 +100,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     cases = _cases([a.golden])
+    labels = rubric.load(a.rubric) if a.rubric else None
     if a.cmd == "score":
-        rep = score_run(cases, _records(a.run)).subset(task=a.task, split=a.split, labelled_only=a.labelled_only)
+        rep = score_run(cases, _records(a.run), labels=labels).subset(
+            task=a.task, split=a.split, labelled_only=a.labelled_only
+        )
         json.dump({"system": rep.system, "metrics": rep.metrics(), "targets": gate(rep)}, sys.stdout, indent=2)
     else:
-        base = score_run(cases, _records(a.baseline))
-        cand = score_run(cases, _records(a.candidate))
+        base = score_run(cases, _records(a.baseline), labels=labels)
+        cand = score_run(cases, _records(a.candidate), labels=labels)
         tasks = {r["response"]["task"] for r in _records(a.candidate) if "response" in r}
         if len(tasks) == 1:
             t = tasks.pop()

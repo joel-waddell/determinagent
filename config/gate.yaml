@@ -13,6 +13,9 @@ metrics:
   wellformed_final:      {direction: higher, target: 1.00, tolerance: 0.0}
   wellformed_first_pass: {direction: higher, target: 0.95, tolerance: 0.02}
   task_success:          {direction: higher, target: 0.85, tolerance: 0.01}
+  # T1 and T3 success that the expert rubric also passes (docs/evaluation.md#rubric-checks).
+  # Only computed with --rubric, and only comparable when rubric_unjudged is 0.
+  task_success_rubric:   {direction: higher, target: 0.85, tolerance: 0.01}
   validation_precision:  {direction: higher, target: 0.90, tolerance: 0.02}
   validation_recall:     {direction: higher, target: 0.85, tolerance: 0.02}
   violation_rate:        {direction: lower,  target: 0.01, tolerance: 0.0}
