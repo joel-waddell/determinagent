@@ -67,6 +67,7 @@ Both CLIs print the verdict as the same JSON and exit 0 when the input is confor
 docs/                     plan, domain specs, golden-set design, effort actuals
 golden/v1/                golden evaluation set batches (YAML), J2 in j2-*.yaml, rubric labels in rubric/
 tools/golden/             labelling workbook builder and importer, rubric labelling, J2 verifier
+tools/colab/              run a screen on a Colab GPU from a terminal (docs/colab-runs.md)
 config/gate.yaml          evaluation gate targets and tolerances
 js/                       JavaScript core
   src/conformance/        deterministic checkers (the JavaScript checker lives only here)

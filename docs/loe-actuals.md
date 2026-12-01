@@ -27,3 +27,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | E.5 DMN and Rego economics (Amendment 2) | 3–5 | 1 | Both domains in one pass; DMN folded into the rules plan, Rego not built; irregular unit plurals in the calculator. |
 | 0.9 Rules-first pipeline (Amendment 3) | 11–18 | 1 | Workstream proposal; experiment R1/R2 design with structure and information arms, blind rules and labelling, decision rule; compounding-error and product analysis. |
 | 0.4 SLM strategy, J2 screen set-up (Amendment 1) | 2–4 (tranche 1 share) | 1 | J2 preset in the screen notebook (Node 22 install, J2 metrics, sandbox info in the zip), code-model shortlist, dry run with a stub model. Run pending on Colab. |
+| 0.4 SLM strategy, screen automation | (not estimated) | 1 | Notebook steps moved into `determinagent.eval.screen` (run with case-level resume, deterministic zip scoring with paired McNemar for R1 arms); Colab CLI driver and remote script, T4 default. |
