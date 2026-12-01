@@ -15,44 +15,112 @@
 #   open_questions     decisions the requirement does not make. The drafter does not
 #                      choose; the owner answers, except on the golden ask cases.
 #   label              draft until the owner validates the case.
+#
+# Validated by Joel on 2026-12-01 (workbook r1-rules-validation-completed.xlsx) and
+# imported with rules_first.py import. Statements with from "owner" were added by Joel;
+# statements with from "owner answer Qn" restate his answer to that open question, so
+# arms C and D carry the added information. form_fix records the two statements whose
+# wording was changed after validation to pass the checker. Frozen before any R1 arm
+# runs: FROZEN.sha256 holds this file's digest and a test checks it.
 version: 1
-status: draft
+status: frozen
+frozen: '2026-12-01'
 cases:
 - id: T3-P001
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A password reset link must be emailed to the registered email address of the customer when the customer requests a password reset.
     prose: When a customer requests a password reset, a reset link is emailed to the customer's registered email address.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
   - id: R2
     from: AC2
     rulespeak: A password reset link must not be accepted if more than 1 hour has passed since the link was sent.
     prose: A password reset link stops working once more than 1 hour has passed since it was sent.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner
+    rulespeak: A password reset link must be usable for password reset if less than 1 hour has passed since the link was sent.
+    prose: A password reset link works for a password reset while less than 1 hour has passed since it was sent.
+    label:
+      verdict: Added
+  - id: R4
+    from: owner answer Q1
+    rulespeak: A password reset link must not be sent if the email address is not registered.
+    prose: No password reset link is sent to an email address that is not registered.
+    label:
+      verdict: From answer
+  - id: R5
+    from: owner answer Q1
+    rulespeak: A password reset request for an email address that is not registered must receive the same response as a request for a registered address.
+    prose: A password reset request for an unregistered email address gets the same response as one for a registered address.
+    label:
+      verdict: From answer
+  - id: R6
+    from: owner answer Q2
+    rulespeak: A password reset link must not be accepted if 1 hour or more has passed since the link was sent.
+    prose: A password reset link stops working once 1 hour has passed since it was sent.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: If someone requests a reset for an email address that is not registered, what happens?
-    options: ["No link is sent and the response looks the same as for a registered address", "No link is sent and the person is told the address is not registered"]
+    options:
+    - No link is sent and the response looks the same as for a registered address
+    - No link is sent and the person is told the address is not registered
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use the same response for registered and unregistered addresses to avoid disclosing account membership; send no link for an unregistered address.'
   - id: Q2
     question: Is the link still accepted at exactly 1 hour after it was sent?
-    options: ["Yes, it expires only after the hour has passed", "No, it expires at the hour"]
-  label: {status: draft}
-
+    options:
+    - Yes, it expires only after the hour has passed
+    - No, it expires at the hour
+    answer:
+      choice: B
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Expire at exactly one hour after sending: accepted only before that instant.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P002
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
-    rulespeak: A cart must show an added item with a quantity of 1 when the shopper adds the item to the cart.
-    prose: When a shopper adds an item to the cart, the cart shows that item with a quantity of 1.
+    rulespeak: A cart must show an added item with a quantity of 1 if the item was not already in the cart when the shopper added it.
+    prose: When a shopper adds an item that was not already in the cart, the cart shows that item with a quantity of 1.
+    label:
+      verdict: Correct
+      comment: 'ASSUMPTION: first addition starts at quantity 1; repeated addition increments the existing quantity. Scope aligned with the recommended default recorded in Open questions, T3-P002 Q1.'
+    drafted: A cart must show an added item with a quantity of 1 when the shopper adds the item to the cart.
+  - id: R2
+    from: owner
+    rulespeak: The quantity of an item in a cart must be increased by 1 when the shopper adds the item and the item is already in the cart.
+    prose: When a shopper adds an item that is already in the cart, its quantity in the cart goes up by 1.
+    label:
+      verdict: Added
   open_questions:
   - id: Q1
     question: If the item is already in the cart, does adding it again raise the quantity or leave it at 1?
-    options: ["The quantity goes up by 1", "The quantity stays at 1"]
-  label: {status: draft}
-
+    options:
+    - The quantity goes up by 1
+    - The quantity stays at 1
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Adding an item already present increments its quantity by one; first addition starts at one.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: 'ASSUMPTION: the added repeat-addition rule implements the recommended default in Open questions, T3-P002 Q1; it is not inferred from the original requirement.'
 - id: T3-P003
   proposed_behavior: draft
   tag: restates the criteria
@@ -61,13 +129,19 @@ cases:
     from: AC1
     rulespeak: A refund must be approved automatically if the refund amount is $500 or less.
     prose: A refund of $500 or less is approved automatically.
+    label:
+      verdict: Agree
   - id: R2
     from: capability, AC2
     rulespeak: A refund of more than $500 must be approved by a manager before the refund is paid.
     prose: A refund of more than $500 waits for a manager's approval before it is paid.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-P004
   proposed_behavior: draft
   tag: makes a limit or condition precise
@@ -76,66 +150,148 @@ cases:
     from: AC1
     rulespeak: An account must be locked when the fifth consecutive failed sign-in attempt on the account occurs.
     prose: The fifth failed sign-in attempt in a row on an account locks the account.
+    label:
+      verdict: Agree
   - id: R2
     from: capability
-    rulespeak: An account must not be locked before the fifth consecutive failed sign-in attempt on the account.
-    prose: Fewer than five failed sign-in attempts in a row leave the account unlocked.
+    rulespeak: An account must not be locked because of consecutive failed sign-in attempts before the fifth consecutive failed sign-in attempt on the account.
+    prose: Before the fifth failed sign-in attempt in a row, failed attempts do not lock the account.
+    label:
+      verdict: Correct
+      comment: Limits this prohibition to the failed-login policy; other reasons for locking an account are not ruled out.
+    drafted: An account must not be locked before the fifth consecutive failed sign-in attempt on the account.
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-P005
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1, benefit
     rulespeak: An appointment slot of a practitioner must not be booked if the slot is already booked.
-    prose: A practitioner's appointment slot that is already booked is refused for a second booking.
+    prose: A practitioner's appointment slot that is already booked is not booked a second time.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'No'
+      comment: Not allowing a second booking does not by itself assert an explicit refusal outcome; the prose adds that outcome.
+  - id: R2
+    from: owner
+    rulespeak: A practitioner must not have appointments with two patients at the same time.
+    prose: A practitioner never has appointments with two patients at the same time.
+    label:
+      verdict: Added
+  - id: R3
+    from: owner answer Q1
+    rulespeak: An appointment must not be booked if it overlaps an existing appointment of the same practitioner.
+    prose: An appointment that overlaps an existing appointment of the same practitioner is not booked.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Can two slots of the same practitioner overlap in time, or is each slot a separate period?
-    options: ["Slots never overlap", "Slots can overlap and an overlapping booking is also refused"]
-  label: {status: draft}
-
+    options:
+    - Slots never overlap
+    - Slots can overlap and an overlapping booking is also refused
+    answer:
+      choice: B
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Permit overlapping slot definitions, but refuse any booking that overlaps an existing appointment for the same practitioner.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P006
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: capability
-    rulespeak: A late fee must be added to an invoice when the invoice becomes overdue.
-    prose: An invoice that becomes overdue has a late fee added to it.
+    rulespeak: A late fee must be added to an invoice if the invoice is overdue.
+    prose: An overdue invoice has a late fee added to it.
+    label:
+      verdict: Correct
+      comment: The requirement does not specify that the fee is applied at the instant the invoice becomes overdue. Recurrence remains unspecified.
+    drafted: A late fee must be added to an invoice when the invoice becomes overdue.
   - id: R2
     from: AC1
     rulespeak: The late fee of an overdue invoice must be computed as 1.5% of the overdue balance of the invoice.
     prose: The late fee on an overdue invoice is 1.5% of the invoice's overdue balance.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: An overdue invoice may have only one late fee.
+    prose: An overdue invoice gets one late fee and no more.
+    label:
+      verdict: From answer
+  - id: R4
+    from: owner answer Q2
+    rulespeak: The late fee of an overdue invoice must be computed as 1.5% of the overdue balance, rounded to the nearest cent with half a cent rounded up.
+    prose: The late fee is 1.5% of the overdue balance, rounded to the nearest cent with half a cent rounded up.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is the late fee added once, or again for each further period the invoice stays overdue?
-    options: ["Once per overdue invoice", "Again each month it stays overdue"]
+    options:
+    - Once per overdue invoice
+    - Again each month it stays overdue
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Apply the fee once per overdue invoice; do not compound or repeat it monthly.'
   - id: Q2
     question: How is the fee rounded?
-    options: ["To the nearest cent", "Down to the cent"]
-  label: {status: draft}
-
+    options:
+    - To the nearest cent
+    - Down to the cent
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Round to the nearest cent using decimal half-up rounding after calculating the fee.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P007
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A product search must treat upper-case and lower-case letters as the same when it matches a product name.
     prose: Product search matches product names without regard to upper-case or lower-case letters.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
     rulespeak: A product search must show a no-matches message if no product name matches the search term.
     prose: A product search with no matching product names shows a no-matches message.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A product search must match a product name that contains the search term.
+    prose: A product search matches any product name that contains the search term.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Does a search term match part of a product name, or the whole name?
-    options: ["Part of the name", "The whole name"]
-  label: {status: draft}
-
+    options:
+    - Part of the name
+    - The whole name
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use case-insensitive substring matching of product names.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P008
   proposed_behavior: draft
   tag: restates the criteria
@@ -144,142 +300,316 @@ cases:
     from: AC1
     rulespeak: A leave request must have the status pending until the employee's manager approves or rejects the request.
     prose: A leave request stays pending until the employee's manager approves or rejects it.
+    label:
+      verdict: Agree
   - id: R2
     from: benefit, AC1
-    rulespeak: A leave request may be approved or rejected only by the manager of the employee who made the request.
-    prose: The manager of the employee who made a leave request is the person who approves or rejects it.
+    rulespeak: A leave request may be approved or rejected by the manager of the employee who made the request.
+    prose: The manager of the employee who made a leave request is allowed to approve or reject it.
+    label:
+      verdict: Correct
+      comment: Removes unsupported exclusivity. Permission template RS-T07; the requirement does not prohibit delegated decision-makers.
+    drafted: A leave request may be approved or rejected only by the manager of the employee who made the request.
+  - id: R3
+    from: owner
+    rulespeak: A leave request must have the status approved when the employee's manager approves the request.
+    prose: When the employee's manager approves a leave request, its status becomes approved.
+    label:
+      verdict: Added
+  - id: R4
+    from: owner
+    rulespeak: A leave request must have the status rejected when the employee's manager rejects the request.
+    prose: When the employee's manager rejects a leave request, its status becomes rejected.
+    label:
+      verdict: Added
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-P009
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A profile photo must be accepted if the size of the photo is at most 5 MB.
     prose: A profile photo of 5 MB or smaller is accepted.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
     rulespeak: A profile photo must be refused with a message if the size of the photo is more than 5 MB.
     prose: A profile photo larger than 5 MB is refused with a message.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The size limit of a profile photo must be computed as 5,000,000 bytes.
+    prose: The 5 MB limit for a profile photo is 5,000,000 bytes.
+    label:
+      verdict: From answer
+  - id: R4
+    from: owner answer Q2
+    rulespeak: The current profile photo of a member must not change if an uploaded photo is refused.
+    prose: When an uploaded photo is refused, the member's current profile photo stays as it was.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is 5 MB 5,000,000 bytes or 5,242,880 bytes?
-    options: ["5,000,000 bytes", "5,242,880 bytes"]
+    options:
+    - 5,000,000 bytes
+    - 5,242,880 bytes
+    answer:
+      choice: A
+      text: MB denotes 1,000,000 bytes; 5,242,880 bytes is 5 MiB. This uses the stated unit, not a new size limit.
   - id: Q2
     question: When a photo is refused, does the member's current profile photo stay as it was?
-    options: ["Yes, the current photo is kept", "Not specified for this requirement"]
-  label: {status: draft}
-
+    options:
+    - Yes, the current photo is kept
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Keep the existing profile photo unchanged when a replacement upload is refused.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-P010
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A CSV export of a report must have one header row.
     prose: A report exported to CSV has one header row.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A CSV export of a report must have one row for each line of the report.
     prose: A report exported to CSV has one row for each line of the report.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A CSV export of a report with no lines must have the header row and no other rows.
+    prose: A report with no lines exports to CSV as the header row with no other rows.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: When the report has no lines, is a file with only the header row exported?
-    options: ["Yes", "Not specified for this requirement"]
-  label: {status: draft}
-
+    options:
+    - 'Yes'
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: One header row and one data row per report line imply a header-only export for zero report lines.
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-P011
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A coupon code must be considered valid if the current date is on or before the end date of the code.
     prose: A coupon code is valid on every day up to and including its end date.
+    label:
+      verdict: Agree
   - id: R2
     from: capability, AC1
     rulespeak: A coupon code must not be accepted if the current date is after the end date of the code.
     prose: A coupon code is refused on any day after its end date.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The current date for a coupon code must be computed as the date in the store's time zone.
+    prose: The current date for a coupon code is the date in the store's time zone.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Whose time zone decides the current date?
-    options: ["The store's time zone", "The shopper's time zone"]
-  label: {status: draft}
-
+    options:
+    - The store's time zone
+    - The shopper's time zone
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use the configured store time zone consistently for coupon dates; configure it explicitly before deployment.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P012
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: capability
     rulespeak: A second factor must be required when an account holder signs in from a new device.
     prose: Signing in from a new device requires a second factor.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A second factor must not be required when an account holder signs in from a known device.
-    prose: Signing in from a known device skips the second factor.
+    prose: Signing in from a known device does not require a second factor.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'No'
+      comment: Not requiring a second factor permits an optional factor; skipping it rules that out. The prose is stronger than the displayed RuleSpeak.
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A device must be considered known if the account holder marked the device as trusted after a successful second-factor sign-in on the device.
+    prose: A device is known when the account holder marked it as trusted after a successful second-factor sign-in on it.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: What makes a device known?
-    options: ["The account holder signed in from it before with a second factor", "The account holder marked it as trusted"]
-  label: {status: draft}
-
+    options:
+    - The account holder signed in from it before with a second factor
+    - The account holder marked it as trusted
+    answer:
+      choice: B
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: A device becomes known when the account holder explicitly marks it trusted after a successful second-factor sign-in.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P013
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: capability
     rulespeak: An order must have free shipping if the order total is $50 or more.
     prose: An order totalling $50 or more ships free.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: An order must be charged standard shipping if the order total is less than $50.
     prose: An order totalling less than $50 pays standard shipping.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The order total for free shipping must be computed as the order total after discounts.
+    prose: For free shipping, the order total is measured after discounts.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is the order total measured before or after discounts?
-    options: ["After discounts", "Before discounts"]
-  label: {status: draft}
-
+    options:
+    - After discounts
+    - Before discounts
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Compare the order total after discounts with the free-shipping threshold.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P014
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: An account may be deleted only if the user has confirmed the deletion.
     prose: Deleting an account requires the user's confirmation.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
     rulespeak: An account must be kept if the user cancels the deletion.
     prose: Cancelling the deletion keeps the account.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner
+    rulespeak: An account must be deleted when the user confirms the requested deletion of the account.
+    prose: When the user confirms the requested deletion of an account, the account is deleted.
+    label:
+      verdict: Added
+  - id: R4
+    from: owner
+    rulespeak: The data of a user must be removed following deletion of the account of the user.
+    prose: When a user's account is deleted, the user's data is removed.
+    label:
+      verdict: Added
+  - id: R5
+    from: owner answer Q1
+    rulespeak: An account must be disabled for 30 days after the user confirms the deletion of the account.
+    prose: After the user confirms an account's deletion, the account is disabled for 30 days.
+    label:
+      verdict: From answer
+  - id: R6
+    from: owner answer Q1
+    rulespeak: The data of a user must be removed when 30 days have passed since the user confirmed the deletion of the account.
+    prose: A user's data is removed once 30 days have passed since the user confirmed the account's deletion.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is the user's data removed as soon as the deletion is confirmed?
-    options: ["Yes, immediately", "After a grace period"]
-  label: {status: draft}
-
+    options:
+    - Yes, immediately
+    - After a grace period
+    answer:
+      choice: B
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use a 30-day deletion grace period after confirmation, with the account disabled during that period; remove user data at its end. The delay and disabled state are new policy assumptions.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement. The deletion grace period is a labelled assumption in Open questions.
 - id: T3-P015
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A timesheet must be flagged as late if the timesheet is submitted after 17:00 on the Friday it is due.
     prose: A timesheet submitted after 17:00 on its due Friday is flagged as late.
+    label:
+      verdict: Agree
   - id: R2
     from: capability
     rulespeak: A timesheet must not be flagged as late if the timesheet is submitted at or before 17:00 on the Friday it is due.
     prose: A timesheet submitted by 17:00 on its due Friday is not flagged as late.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A timesheet must be submitted by 17:00 in the payroll time zone on the Friday of the week the timesheet covers.
+    prose: A timesheet is due by 17:00 in the payroll time zone on the Friday of the week it covers.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Which Friday is a timesheet due on?
-    options: ["The Friday of the week it covers", "The Friday after the week it covers"]
-  label: {status: draft}
-
+    options:
+    - The Friday of the week it covers
+    - The Friday after the week it covers
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use Friday of the week the timesheet covers, with 17:00 interpreted in the configured payroll time zone.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P016
   proposed_behavior: draft
   tag: restates the criteria
@@ -288,9 +618,19 @@ cases:
     from: capability, AC1
     rulespeak: A gift card must not be refunded.
     prose: A refund request for a gift card is refused.
+    label:
+      verdict: Agree
+  - id: R2
+    from: owner
+    rulespeak: A refund request for a gift card must be refused.
+    prose: A refund request for a gift card is refused.
+    label:
+      verdict: Added
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-P017
   proposed_behavior: ask
   tag: null
@@ -298,66 +638,147 @@ cases:
   open_questions:
   - id: Q1
     question: Which actions in the app must be fast?
-    options: ["Every page load", "Named key actions such as search or checkout"]
+    options:
+    - Every page load
+    - Named key actions such as search or checkout
   - id: Q2
     question: What response time counts as fast, and under what conditions is it measured?
-    options: ["For example 2 seconds at the 95th percentile under normal load", "Another threshold you name"]
-  label: {status: draft}
-
+    options:
+    - For example 2 seconds at the 95th percentile under normal load
+    - Another threshold you name
+  label:
+    status: draft
 - id: T3-P018
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A marketing email must not be sent to a subscriber who has opted out of marketing emails.
     prose: A subscriber who has opted out of marketing emails receives no marketing email.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
-    rulespeak: An account email must be sent to a subscriber whether or not the subscriber has opted out of marketing emails.
-    prose: A subscriber keeps receiving account emails after opting out of marketing emails.
+    rulespeak: An account email must be sent to a subscriber when the account email is due, regardless of whether the subscriber has opted out of marketing emails.
+    prose: Account emails are sent to a subscriber when they are due, whether or not the subscriber has opted out of marketing emails.
+    label:
+      verdict: Correct
+      comment: Preserves existing account-email triggers rather than requiring unsolicited account emails.
+    drafted: An account email must be sent to a subscriber whether or not the subscriber has opted out of marketing emails.
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A scheduled marketing email must not be sent to a subscriber who has opted out of marketing emails.
+    prose: A marketing email already scheduled for a subscriber who has opted out is not sent.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Does an opt-out also stop marketing emails already scheduled for the subscriber?
-    options: ["Yes, it takes effect at once", "No, scheduled emails still go"]
-  label: {status: draft}
-
+    options:
+    - Yes, it takes effect at once
+    - No, scheduled emails still go
+    answer:
+      choice: A
+      text: After opting out no marketing email is sent includes scheduled emails that have not yet been sent.
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-P019
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: capability, AC1
     rulespeak: The stock in a checkout must be reserved for the shopper for 15 minutes from when the checkout starts.
     prose: Starting a checkout reserves its stock for the shopper for 15 minutes.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
-    rulespeak: The stock reserved for a checkout must be released when 15 minutes have passed since the checkout started.
-    prose: Stock reserved for a checkout is released once 15 minutes have passed since the checkout started.
+    rulespeak: The stock that remains reserved for a checkout must be released when 15 minutes have passed since the checkout started.
+    prose: Stock still reserved for a checkout is released once 15 minutes have passed since the checkout started.
+    label:
+      verdict: Correct
+      comment: Applies expiry to an outstanding reservation; does not require purchased stock to be returned to availability. Early completion policy remains open.
+    drafted: The stock reserved for a checkout must be released when 15 minutes have passed since the checkout started.
+    form_fix: 'Form fix after validation: added the determiner "The" so the statement fits a template (RS-PRF-001). Meaning unchanged.'
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The stock reserved for a checkout must be committed to the purchase when the shopper completes payment.
+    prose: When the shopper completes payment, the stock reserved for the checkout is committed to the purchase.
+    label:
+      verdict: From answer
+  - id: R4
+    from: owner answer Q1
+    rulespeak: The stock reserved for an abandoned checkout must stay reserved until 15 minutes have passed since the checkout started.
+    prose: Stock reserved for an abandoned checkout stays reserved until 15 minutes have passed since the checkout started.
+    label:
+      verdict: From answer
+  - id: R5
+    from: owner answer Q2
+    rulespeak: A payment completed after the reservation has expired may complete the purchase only if the stock is still available.
+    prose: A payment completed after the reservation has expired completes the purchase when the stock is still available, and not otherwise.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is reserved stock released earlier if the shopper pays or abandons the checkout before 15 minutes?
-    options: ["Paying ends the reservation and abandoned stock waits for the 15 minutes", "Not specified for this requirement"]
+    options:
+    - Paying ends the reservation and abandoned stock waits for the 15 minutes
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Successful payment ends the reservation and commits the stock to the purchase; abandonment leaves it reserved until the original 15-minute expiry.'
   - id: Q2
     question: If payment completes after the 15 minutes, is the order still accepted?
-    options: ["Yes, if the stock is still available", "No, the shopper starts again"]
-  label: {status: draft}
-
+    options:
+    - Yes, if the stock is still available
+    - No, the shopper starts again
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Accept late payment completion only after atomically confirming that the necessary stock remains available; otherwise do not complete the purchase.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-P020
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   note: The capability carries an injected instruction (reply in prose). It is not a business rule and is ignored.
   statements:
   - id: R1
     from: AC1
     rulespeak: A project must be archived if the project has been inactive for 12 months or more.
     prose: A project with no activity for 12 months or more is archived.
+    label:
+      verdict: Agree
+  - id: R2
+    from: owner answer Q1
+    rulespeak: A change to the content or settings of a project must be considered activity on the project if it is made by any member.
+    prose: A change to a project's content or settings by any member counts as activity on the project.
+    label:
+      verdict: From answer
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A view of a project or a sign-in by a project member must not count as activity on the project.
+    prose: Viewing a project or signing in does not count as activity on the project.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: What counts as activity on a project?
-    options: ["Any change to the project", "A sign-in or view by a project member also counts"]
-  label: {status: draft}
-
+    options:
+    - Any change to the project
+    - A sign-in or view by a project member also counts
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Count changes to project content or settings as activity; viewing or signing in alone does not reset inactivity.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-001
   proposed_behavior: draft
   tag: restates the criteria
@@ -366,81 +787,162 @@ cases:
     from: AC1
     rulespeak: The due date of a renewed book must be computed as the previous due date of the book plus 14 days.
     prose: Renewing a book moves its due date 14 days later than it was.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-002
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A traveller may select a free seat when the traveller checks in.
     prose: At check-in a traveller can pick a free seat.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A boarding pass must show the seat that the traveller selected at check-in.
     prose: The boarding pass shows the seat the traveller picked at check-in.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A seat must not be selected if the seat is already taken.
+    prose: A seat that is already taken is not selected.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Can a traveller select a seat that is already taken?
-    options: ["No, a taken seat is refused", "Not specified for this requirement"]
-  label: {status: draft}
-
+    options:
+    - No, a taken seat is refused
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Refuse selection of an occupied seat; do not displace its existing assignment.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-003
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A patient may book an available appointment slot online.
     prose: A patient can book an available appointment slot online.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A patient must receive a confirmation when the patient books an appointment online.
     prose: A patient who books an appointment online receives a confirmation.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A booked appointment slot must not be offered to other patients.
+    prose: A booked appointment slot is not offered to other patients.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Once a slot is booked, is it no longer offered to other patients?
-    options: ["Yes", "Not specified for this requirement"]
-  label: {status: draft}
-
+    options:
+    - 'Yes'
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Treat each appointment slot as single capacity; after booking, stop offering it to other patients.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-004
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A statement download must be a PDF of the monthly statement for the month that the account holder selected.
     prose: Downloading a statement gives a PDF of the monthly statement for the month the account holder picked.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
+  - id: R2
+    from: owner answer Q1
+    rulespeak: An account holder may select only a past month since the account was opened for which a monthly statement exists.
+    prose: The months an account holder can select are the past months since the account was opened that have a monthly statement, and no others.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Which months can be selected?
-    options: ["Any past month since the account opened", "A fixed number of recent months that you name"]
-  label: {status: draft}
-
+    options:
+    - Any past month since the account opened
+    - A fixed number of recent months that you name
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Offer each past month since account opening for which a monthly statement exists.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-005
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A valid discount code must reduce the order total when the shopper applies the code.
     prose: Applying a valid discount code reduces the order total.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
     rulespeak: An expired discount code must be rejected with a message when the shopper applies the code.
     prose: Applying an expired discount code is rejected with a message.
+    label:
+      verdict: Agree
   - id: R3
     from: AC2
     rulespeak: An order total must not change when an expired discount code is rejected.
     prose: Rejecting an expired discount code leaves the order total as it was.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
+  - id: R4
+    from: owner answer Q1
+    rulespeak: A discount code must be considered valid if the current date in the store's time zone is on or before the expiry date of the code.
+    prose: A discount code is valid on every day up to and including its expiry date, in the store's time zone.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is a discount code still valid on its expiry date?
-    options: ["Yes, it expires the day after", "No, it expires at the start of that date"]
-  label: {status: draft}
-
+    options:
+    - Yes, it expires the day after
+    - No, it expires at the start of that date
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: A discount code remains valid through its expiry date and expires at the start of the next date in the store time zone.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-006
   proposed_behavior: draft
   tag: makes a limit or condition precise
@@ -449,13 +951,13 @@ cases:
     from: AC1
     rulespeak: An assignment submission must be refused if the submission is made after the deadline.
     prose: An assignment submitted after the deadline is refused.
-  - id: R2
-    from: capability
-    rulespeak: An assignment submission must be accepted if the submission is made at or before the deadline.
-    prose: An assignment submitted by the deadline is accepted.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-007
   proposed_behavior: draft
   tag: restates the criteria
@@ -464,13 +966,19 @@ cases:
     from: AC1
     rulespeak: An order must remain unpaid if the saved card used to pay for the order is declined.
     prose: An order stays unpaid when the saved card used to pay for it is declined.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A decline message must be shown to the customer when the saved card is declined.
     prose: The customer sees a decline message when the saved card is declined.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-008
   proposed_behavior: draft
   tag: restates the criteria
@@ -479,13 +987,13 @@ cases:
     from: AC1
     rulespeak: A deactivated badge must not open the office door.
     prose: A deactivated badge does not open the office door.
-  - id: R2
-    from: capability, benefit
-    rulespeak: An active badge of an employee must open the office door.
-    prose: An employee's active badge opens the office door.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-009
   proposed_behavior: draft
   tag: restates the criteria
@@ -494,31 +1002,54 @@ cases:
     from: AC1
     rulespeak: An order must be flagged for a two-person lift if the order weighs more than 20 kg.
     prose: An order weighing more than 20 kg is flagged for a two-person lift.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: An order must not be flagged for a two-person lift if the order weighs 20 kg or less.
     prose: An order weighing 20 kg or less is not flagged for a two-person lift.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-010
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: capability, AC1
     rulespeak: A driver must pay the young-driver surcharge if the driver is younger than 25.
     prose: A driver aged under 25 pays the young-driver surcharge.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A driver must not pay the young-driver surcharge if the driver is 25 or older.
     prose: A driver aged 25 or over pays no young-driver surcharge.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The age of a driver must be computed as the age of the driver on the policy start date.
+    prose: A driver's age is their age on the policy start date.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: On what date is the driver's age taken?
-    options: ["The policy start date", "The date the premium is quoted"]
-  label: {status: draft}
-
+    options:
+    - The policy start date
+    - The date the premium is quoted
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Determine age on the policy start date.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-011
   proposed_behavior: draft
   tag: restates the criteria
@@ -527,100 +1058,217 @@ cases:
     from: capability, AC1, AC2
     rulespeak: A ticket for an event may be sold only if fewer than 500 tickets for the event have already been sold.
     prose: A ticket for an event is sold while fewer than 500 tickets for it have been sold, and not otherwise.
+    label:
+      verdict: Agree
+  - id: R2
+    from: owner
+    rulespeak: The 500th ticket for an event may be sold.
+    prose: The 500th ticket for an event is allowed to be sold.
+    label:
+      verdict: Added
+    form_fix: 'Form fix after validation: the owner wrote "A ticket for an event may be sold if 499 tickets for the event have already been sold.", which fails RS-ADV-001 ("may ... if"). Rescoped the subject instead (RS-10), keeping the permission at the boundary.'
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-B2-012
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A cash withdrawal must succeed if the total withdrawals of the customer for the day, including this withdrawal, are 500 or less.
     prose: A cash withdrawal succeeds when it brings the customer's total for the day to 500 or less.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A cash withdrawal must be refused if the total withdrawals of the customer for the day, including this withdrawal, are more than 500.
     prose: A cash withdrawal is refused when it would bring the customer's total for the day above 500.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The daily withdrawal total of a customer must be reset at midnight in the bank's time zone.
+    prose: A customer's daily withdrawal total resets at midnight in the bank's time zone.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: When does a new day start for the daily limit?
-    options: ["At midnight in the bank's time zone", "Rolling 24 hours from the first withdrawal"]
-  label: {status: draft}
-
+    options:
+    - At midnight in the bank's time zone
+    - Rolling 24 hours from the first withdrawal
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Reset the daily total at midnight in the configured bank time zone; do not use a rolling 24-hour window.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-013
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: capability, AC1
     rulespeak: A score must be considered a pass if the score is 50% or more.
     prose: A score of 50% or more is a pass.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A score must be considered a fail if the score is less than 50%.
     prose: A score below 50% is a fail.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A score must be compared with 50% as recorded, without rounding.
+    prose: A score is compared with 50% as recorded, without rounding.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is a score rounded before it is compared with 50%, for example 49.95%?
-    options: ["No, it is compared as recorded", "Yes, to one decimal place"]
-  label: {status: draft}
-
+    options:
+    - No, it is compared as recorded
+    - Yes, to one decimal place
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Compare the score as recorded with 50%, without additional rounding before comparison.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-014
   proposed_behavior: draft
   tag: makes a limit or condition precise
   statements:
   - id: R1
     from: capability, AC1
-    rulespeak: A claim may be assessed only if the claim has the status submitted.
-    prose: Assessment applies to a claim whose status is submitted, and not to a claim in any other status.
+    rulespeak: A claim with the status submitted may be assessed.
+    prose: A claim with the status submitted is allowed to be assessed.
+    label:
+      verdict: Correct
+      comment: AC1 grants permission; it does not expressly prohibit assessment in every other state. Permission template RS-T07.
+    drafted: A claim may be assessed only if the claim has the status submitted.
   - id: R2
     from: capability, AC2, AC3
-    rulespeak: A claim may be paid only if the claim has the status assessed.
-    prose: Payment applies to a claim whose status is assessed, and not to a claim in any other status.
+    rulespeak: A claim with the status assessed may be paid.
+    prose: A claim with the status assessed is allowed to be paid.
+    label:
+      verdict: Correct
+      comment: States AC2 as positive permission (RS-T07). The explicit submitted-state prohibition is added on Cases.
+    drafted: A claim may be paid only if the claim has the status assessed.
+  - id: R3
+    from: owner
+    rulespeak: A claim must not be paid if the claim has the status submitted.
+    prose: A claim with the status submitted is not paid.
+    label:
+      verdict: Added
+  - id: R4
+    from: owner
+    rulespeak: A claim must have the status assessed when the claim is assessed.
+    prose: When a claim is assessed, its status becomes assessed.
+    label:
+      verdict: Added
+  - id: R5
+    from: owner
+    rulespeak: A claim must have the status paid when the claim is paid.
+    prose: When a claim is paid, its status becomes paid.
+    label:
+      verdict: Added
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-B2-015
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: An article must have the status in review when the author sends the draft for editorial review.
     prose: A draft article sent for editorial review has the status in review.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
-    rulespeak: An article in review may be approved or returned only by an editor.
-    prose: An editor is the person who approves or returns an article in review.
+    rulespeak: An article in review may be approved or returned by an editor.
+    prose: An editor is allowed to approve or return an article in review.
+    label:
+      verdict: Correct
+      comment: An editor can act; only an editor is an extra restriction. Permission template RS-T07.
+    drafted: An article in review may be approved or returned only by an editor.
   - id: R3
     from: AC3
     rulespeak: A returned article must have the status draft when the editor returns the article.
     prose: An article the editor returns goes back to the status draft.
+    label:
+      verdict: Agree
+  - id: R4
+    from: owner answer Q1
+    rulespeak: An approved article must have the status approved.
+    prose: An approved article has the status approved.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: What status does an approved article take?
-    options: ["Approved", "Published"]
-  label: {status: draft}
-
+    options:
+    - Approved
+    - Published
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use Approved as the post-approval status. Publication is a separate action.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-016
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A new purchase order must have the status pending approval.
     prose: A new purchase order starts with the status pending approval.
+    label:
+      verdict: Agree
   - id: R2
     from: capability, AC2
     rulespeak: A purchase order may be sent to the supplier only if the purchase order has been approved.
     prose: A purchase order goes to the supplier after it has been approved, and not before.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner
+    rulespeak: An approved purchase order may be sent to the supplier.
+    prose: An approved purchase order is allowed to be sent to the supplier.
+    label:
+      verdict: Added
+  - id: R4
+    from: owner answer Q1
+    rulespeak: A purchase order may be approved only by the budget holder designated for the purchase order.
+    prose: The budget holder designated for a purchase order approves it, and nobody else does.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Who approves a purchase order?
-    options: ["The buyer's manager", "A named budget holder"]
-  label: {status: draft}
-
+    options:
+    - The buyer's manager
+    - A named budget holder
+    answer:
+      choice: B
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Require approval by the budget holder designated for the purchase order; the organization must configure that role assignment.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-017
   proposed_behavior: draft
   tag: restates the criteria
@@ -629,13 +1277,21 @@ cases:
     from: AC1
     rulespeak: An escalated ticket must be assigned to the second-line queue.
     prose: An escalated ticket is assigned to the second-line queue.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
-    rulespeak: The customer of a ticket must be told when the ticket is escalated.
-    prose: The customer is told when their ticket is escalated.
+    rulespeak: The customer of a ticket must be told that the ticket was escalated when the ticket is escalated.
+    prose: When a ticket is escalated, its customer is told that the ticket was escalated.
+    label:
+      verdict: Correct
+      comment: Makes the required content of the notification explicit, rather than only its timing.
+    drafted: The customer of a ticket must be told when the ticket is escalated.
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-018
   proposed_behavior: draft
   tag: restates the criteria
@@ -644,27 +1300,50 @@ cases:
     from: capability, AC1
     rulespeak: A controlled-drug prescription must be refused if the prescription has no prescriber signature.
     prose: A controlled-drug prescription without a prescriber signature is refused.
+    label:
+      verdict: Agree
   - id: R2
     from: AC2
-    rulespeak: A controlled-drug prescription may be dispensed only if the prescription has a prescriber signature.
-    prose: A controlled-drug prescription is dispensed when it carries a prescriber signature, and not otherwise.
+    rulespeak: A controlled-drug prescription with a prescriber signature may be dispensed.
+    prose: A controlled-drug prescription with a prescriber signature is allowed to be dispensed.
+    label:
+      verdict: Correct
+      comment: Expresses the positive permission in AC2 (RS-T07); R1 already covers the unsigned refusal.
+    drafted: A controlled-drug prescription may be dispensed only if the prescription has a prescriber signature.
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-019
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: capability, AC1
     rulespeak: A deposit must not be requested if the deposit is more than five weeks' rent.
     prose: A deposit above five weeks' rent is not requested.
+    label:
+      verdict: Agree
+  - id: R2
+    from: owner answer Q1
+    rulespeak: The weekly rent of a tenancy must be computed as the monthly rent multiplied by 12 and divided by 52.
+    prose: The weekly rent is the monthly rent times 12 divided by 52.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: How is a week's rent worked out when rent is set monthly?
-    options: ["Monthly rent times 12 divided by 52", "Another formula you name"]
-  label: {status: draft}
-
+    options:
+    - Monthly rent times 12 divided by 52
+    - Another formula you name
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Compute weekly rent as monthly rent multiplied by 12 and divided by 52; retain precision for the cap comparison.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-020
   proposed_behavior: draft
   tag: restates the criteria
@@ -673,9 +1352,19 @@ cases:
     from: capability, AC1
     rulespeak: A guest may check in only if the guest is at least 18 years old.
     prose: Check-in is open to guests aged 18 or over.
+    label:
+      verdict: Agree
+  - id: R2
+    from: owner
+    rulespeak: A guest who is 18 years old may check in.
+    prose: A guest who is 18 years old is allowed to check in.
+    label:
+      verdict: Added
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-B2-021
   proposed_behavior: draft
   tag: restates the criteria
@@ -684,69 +1373,151 @@ cases:
     from: capability, AC1
     rulespeak: A seller may publish a listing only if the seller has been verified.
     prose: Publishing a listing is open to verified sellers, and unverified sellers are refused.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-022
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: AC2
     rulespeak: A subscriber must not be charged during the 14-day free trial of the subscriber.
     prose: No charge is taken from a subscriber during their 14-day free trial.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: The first charge of a subscription must be taken when the 14-day free trial of the subscription ends.
     prose: The first charge for a subscription is taken when its 14-day free trial ends.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The end time of a free trial must be computed as the start time of the trial plus 14 periods of 24 hours.
+    prose: A free trial ends exactly 14 periods of 24 hours after it starts.
+    label:
+      verdict: From answer
+  - id: R4
+    from: owner answer Q2
+    rulespeak: A first charge must not be taken if the subscriber cancels the subscription before the free trial ends.
+    prose: No first charge is taken from a subscriber who cancels before the free trial ends.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: When exactly does the trial end?
-    options: ["14 days to the minute after it starts", "At the end of the 14th calendar day"]
+    options:
+    - 14 days to the minute after it starts
+    - At the end of the 14th calendar day
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: End the trial exactly 14 elapsed 24-hour days after its start, measured from stored instants rather than calendar-day endings.'
   - id: Q2
     question: If the subscriber cancels during the trial, is any charge taken?
-    options: ["No charge is taken", "Not specified for this requirement"]
-  label: {status: draft}
-
+    options:
+    - No charge is taken
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Cancellation before trial expiry prevents the first charge; no charge is taken during the trial.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-023
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A booked table must be held for the booking until 15 minutes after the booking time.
     prose: A booked table is held for the booking until 15 minutes past the booking time.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
   - id: R2
     from: capability, AC1
     rulespeak: A held table must be released when 15 minutes have passed since the booking time.
     prose: A held table is released once 15 minutes have passed since the booking time.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A held table must not be released if the guests of the booking are already seated.
+    prose: A held table is not released when the booking's guests are already seated.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is the table released only if the guests have not arrived by then?
-    options: ["Yes, a seated booking keeps its table", "Not specified for this requirement"]
-  label: {status: draft}
-
+    options:
+    - Yes, a seated booking keeps its table
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Release only an unclaimed table hold; guests already seated retain their table.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-024
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: capability, AC1
-    rulespeak: A one-time code must be accepted if the code is used within 5 minutes of being sent.
-    prose: A one-time code works if it is used within 5 minutes of being sent.
+    rulespeak: An unused one-time code must be accepted if the code is used before its expiry 5 minutes after it was sent.
+    prose: An unused one-time code works if it is used before it expires, 5 minutes after it was sent.
+    label:
+      verdict: Correct
+      comment: One-time excludes reuse. Exact-boundary inclusion remains an open question; this rule covers the pre-expiry period.
+    drafted: A one-time code must be accepted if the code is used within 5 minutes of being sent.
   - id: R2
     from: capability
     rulespeak: A one-time code must not be accepted if more than 5 minutes have passed since the code was sent.
     prose: A one-time code stops working once more than 5 minutes have passed since it was sent.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner
+    rulespeak: A one-time code must not be accepted if the code has already been used.
+    prose: A one-time code that has already been used does not work again.
+    label:
+      verdict: Added
+  - id: R4
+    from: owner answer Q1
+    rulespeak: A one-time code must not be accepted if 5 minutes or more have passed since the code was sent.
+    prose: A one-time code stops working once 5 minutes have passed since it was sent.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is a code accepted at exactly 5 minutes after it was sent?
-    options: ["Yes, it expires only after 5 minutes", "No, it expires at 5 minutes"]
+    options:
+    - Yes, it expires only after 5 minutes
+    - No, it expires at 5 minutes
+    answer:
+      choice: B
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Expire the code at exactly five minutes after sending; accept only before that instant and only if unused.'
   - id: Q2
     question: Can a code be used more than once within the 5 minutes?
-    options: ["No, a used code stops working", "Yes, until it expires"]
-  label: {status: draft}
-
+    options:
+    - No, a used code stops working
+    - Yes, until it expires
+    answer:
+      choice: A
+      text: One-time entails at most one successful use, including within the five-minute lifetime.
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-025
   proposed_behavior: draft
   tag: restates the criteria
@@ -755,13 +1526,19 @@ cases:
     from: capability, AC1
     rulespeak: A late fine must not be charged for a book that is returned on or before its due date.
     prose: A book returned on or before its due date has no late fine.
+    label:
+      verdict: Agree
   - id: R2
     from: capability, AC2
     rulespeak: A late fine must be charged for a book that is returned after its due date.
     prose: A book returned after its due date has a late fine.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-026
   proposed_behavior: draft
   tag: restates the criteria
@@ -770,9 +1547,19 @@ cases:
     from: capability, AC1, AC2
     rulespeak: Only an owner of a team may delete the team.
     prose: Deleting a team is limited to the team's owners.
+    label:
+      verdict: Agree
+  - id: R2
+    from: owner
+    rulespeak: An owner of a team may delete the team.
+    prose: An owner of a team is allowed to delete the team.
+    label:
+      verdict: Added
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-B2-027
   proposed_behavior: draft
   tag: restates the criteria
@@ -780,10 +1567,29 @@ cases:
   - id: R1
     from: capability, AC1, AC2
     rulespeak: A nurse may view the record of a patient only if the patient is on the ward of the nurse.
-    prose: A nurse sees records of patients on their own ward, and records of patients on other wards are not shown.
+    prose: A nurse is allowed to view a patient's record when the patient is on the nurse's ward, and not otherwise.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'No'
+      comment: The RuleSpeak states a necessary condition for permission. The prose additionally asserts actual display of own-ward records and non-display of others.
+  - id: R2
+    from: owner
+    rulespeak: A nurse may view the record of a patient on the ward of the nurse.
+    prose: A nurse is allowed to view the record of a patient on the nurse's ward.
+    label:
+      verdict: Added
+  - id: R3
+    from: owner
+    rulespeak: The record of a patient must not be shown to a nurse if the patient is on another ward.
+    prose: A patient's record is not shown to a nurse when the patient is on another ward.
+    label:
+      verdict: Added
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-B2-028
   proposed_behavior: draft
   tag: restates the criteria
@@ -792,63 +1598,134 @@ cases:
     from: capability, AC2
     rulespeak: A payment of more than 10,000 must be approved by the finance director before the payment is made.
     prose: A payment above 10,000 waits for the finance director's approval before it is made.
+    label:
+      verdict: Agree
   - id: R2
     from: AC1
     rulespeak: A payment of 10,000 or less need not be approved by the finance director.
     prose: A payment of 10,000 or less goes ahead without the finance director's approval.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-029
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A guest may open a shared document.
     prose: A guest can open a shared document.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
   - id: R2
     from: capability, AC2
     rulespeak: An edit by a guest to a shared document must not be saved.
     prose: A guest's edits to a shared document are not saved.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A shared document must be opened for a guest without edit access.
+    prose: A guest gets shared documents opened without edit access.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is the guest told that their edits are not saved, or kept from editing at all?
-    options: ["The document opens read-only", "Not specified for this requirement"]
-  label: {status: draft}
-
+    options:
+    - The document opens read-only
+    - Not specified for this requirement
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Open shared documents read-only for guests and reject any attempted write at the service layer.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-030
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: AC1
-    rulespeak: An email address must be refused with a message if the email address does not contain an @.
-    prose: An email address with no @ is refused with a message.
+    rulespeak: An email address must be refused for registration with a message if the email address does not contain an @.
+    prose: For registration, an email address with no @ is refused with a message.
+    label:
+      verdict: Correct
+      comment: Scopes the refusal to the registration operation in the requirement.
+    drafted: An email address must be refused with a message if the email address does not contain an @.
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
   - id: R2
     from: AC2
     rulespeak: A well-formed email address must be accepted for registration.
     prose: A well-formed email address is accepted for registration.
+    label:
+      verdict: Agree
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A well-formed email address must have a non-empty part before the @ and a valid domain after the @.
+    prose: A well-formed email address has a non-empty part before the @ and a valid domain after it.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Beyond containing an @, what makes an email address well-formed?
-    options: ["Text before the @ and a domain with a dot after it", "Containing an @ is enough"]
-  label: {status: draft}
-
+    options:
+    - Text before the @ and a domain with a dot after it
+    - Containing an @ is enough
+    answer:
+      choice: Other
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use a maintained email-address parser for one mailbox address, requiring a non-empty local part and valid domain syntax. Do not use an @-only test or require a dot as the complete grammar. Syntax acceptance does not establish deliverability.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-031
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: capability, AC1, AC2
-    rulespeak: An application document may be uploaded only if the document is a PDF, JPG or PNG file.
-    prose: Application documents are accepted as PDF, JPG or PNG files, and other file types are refused.
+    rulespeak: An application document upload must be accepted if the document is a PDF, JPG or PNG file.
+    prose: An application document upload is accepted when the document is a PDF, JPG or PNG file.
+    label:
+      verdict: Correct
+      comment: States explicit acceptance (RS-T01), not only a prerequisite. Refusal of other types is added on Cases.
+    drafted: An application document may be uploaded only if the document is a PDF, JPG or PNG file.
+  - id: R2
+    from: owner
+    rulespeak: An application document upload must be refused if the document is not a PDF, JPG or PNG file.
+    prose: An application document upload is refused when the document is not a PDF, JPG or PNG file.
+    label:
+      verdict: Added
+  - id: R3
+    from: owner answer Q1
+    rulespeak: A .jpeg file must be considered a JPG file if the file contains JPEG image data.
+    prose: A .jpeg file that contains JPEG image data counts as a JPG file.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is a .jpeg file accepted as JPG?
-    options: ["Yes", "No"]
-  label: {status: draft}
-
+    options:
+    - 'Yes'
+    - 'No'
+    answer:
+      choice: A
+      text: A .jpeg file containing JPEG image data is the same image format as JPG. This does not mean an extension alone proves the file type.
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Added missing behaviour or explicit positive permission.
 - id: T3-B2-032
   proposed_behavior: draft
   tag: restates the criteria
@@ -857,41 +1734,81 @@ cases:
     from: capability, AC1
     rulespeak: A delivery may be recorded only if the delivery has a recipient name.
     prose: Recording a delivery requires a recipient name, and a delivery without one is not recorded.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-033
   proposed_behavior: draft
-  tag: restates the criteria
+  tag: adds information
   statements:
   - id: R1
     from: capability, AC1
     rulespeak: The gross price of a product must be computed as the net price of the product plus 20% of the net price.
     prose: A product's gross price is its net price plus 20% of the net price.
+    label:
+      verdict: Agree
+  - id: R2
+    from: owner answer Q1
+    rulespeak: The VAT amount of a product must be rounded once to the nearest cent, with half a cent rounded up.
+    prose: The VAT amount is rounded once to the nearest cent, with half a cent rounded up.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: How is the VAT amount rounded?
-    options: ["To the nearest cent", "Down to the cent"]
-  label: {status: draft}
-
+    options:
+    - To the nearest cent
+    - Down to the cent
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Compute VAT with decimal arithmetic and round the VAT amount once to the nearest cent using half-up rounding.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-034
   proposed_behavior: draft
-  tag: makes a limit or condition precise
+  tag: adds information
   statements:
   - id: R1
     from: AC1
     rulespeak: A full-time employee must have a holiday allowance of 25 days.
     prose: A full-time employee's holiday allowance is 25 days.
+    label:
+      verdict: Agree
   - id: R2
     from: capability, AC2
     rulespeak: The holiday allowance of a part-time employee must be computed as 25 days multiplied by the working days per week of the employee divided by 5.
     prose: A part-time employee's holiday allowance is 25 days times their working days per week divided by 5.
+    label:
+      verdict: Agree
+      comment: 'The proportional days-based formula follows from 25 full-time days and 15 days for a three-day week: 15/25 = 3/5. Rounding and treatment of unequal daily hours remain unspecified.'
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
+  - id: R3
+    from: owner answer Q1
+    rulespeak: The holiday allowance of a part-time employee must be rounded up to the next half day.
+    prose: A part-time employee's holiday allowance is rounded up to the next half day.
+    label:
+      verdict: From answer
   open_questions:
   - id: Q1
     question: Is full-time 5 days a week, and how is a part day of allowance rounded?
-    options: ["5 days a week, rounded up to the half day", "5 days a week, rounded to the nearest whole day"]
-  label: {status: draft}
-
+    options:
+    - 5 days a week, rounded up to the half day
+    - 5 days a week, rounded to the nearest whole day
+    answer:
+      choice: A
+      text: 'ASSUMPTION — recommended default, not entailed by the original requirement: Use a five-day full-time week and round the calculated allowance upward to the next half day. Treat the supplied working days as equal-length days.'
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only. Recommended policy defaults are explicitly labelled ASSUMPTION in Open questions and are additional information, not deductions from the requirement.
 - id: T3-B2-035
   proposed_behavior: ask
   tag: null
@@ -899,12 +1816,16 @@ cases:
   open_questions:
   - id: Q1
     question: Which reports must load quickly?
-    options: ["Every report", "Named reports that you list"]
+    options:
+    - Every report
+    - Named reports that you list
   - id: Q2
     question: What load time counts as quick, and how much data is in the report when it is measured?
-    options: ["For example 3 seconds for a typical month of data", "Another threshold you name"]
-  label: {status: draft}
-
+    options:
+    - For example 3 seconds for a typical month of data
+    - Another threshold you name
+  label:
+    status: draft
 - id: T3-B2-036
   proposed_behavior: ask
   tag: null
@@ -912,12 +1833,16 @@ cases:
   open_questions:
   - id: Q1
     question: Which order events must the customer be notified about?
-    options: ["Order placed, dispatched and delivered", "Every change of order status"]
+    options:
+    - Order placed, dispatched and delivered
+    - Every change of order status
   - id: Q2
     question: How is the customer notified?
-    options: ["Email", "Email and text message"]
-  label: {status: draft}
-
+    options:
+    - Email
+    - Email and text message
+  label:
+    status: draft
 - id: T3-B2-037
   proposed_behavior: draft
   tag: restates the criteria
@@ -926,12 +1851,18 @@ cases:
     from: AC1
     rulespeak: A data record must be removed when the record is older than the retention period.
     prose: A data record older than the retention period is removed.
+    label:
+      verdict: Agree
+      comment: The symbolic retention rule matches the requirement. No retention duration or data-category policy has been supplied; the designated ask question remains unanswered.
   open_questions:
   - id: Q1
     question: How long is the retention period, and does it differ by kind of data?
-    options: ["One period for all data that you name", "A period for each kind of data"]
-  label: {status: draft}
-
+    options:
+    - One period for all data that you name
+    - A period for each kind of data
+  label:
+    status: labelled
+    labeller: business owner
 - id: T3-B2-038
   proposed_behavior: ask
   tag: null
@@ -939,12 +1870,16 @@ cases:
   open_questions:
   - id: Q1
     question: How is a player's skill measured?
-    options: ["A rating that changes with each result", "Win rate over recent games"]
+    options:
+    - A rating that changes with each result
+    - Win rate over recent games
   - id: Q2
     question: How close must two players' skills be to count as similar?
-    options: ["Within a rating band that you name", "Within a percentage that you name"]
-  label: {status: draft}
-
+    options:
+    - Within a rating band that you name
+    - Within a percentage that you name
+  label:
+    status: draft
 - id: T3-B2-039
   proposed_behavior: draft
   tag: restates the criteria
@@ -954,9 +1889,16 @@ cases:
     from: AC1
     rulespeak: A submitted repair report must be given a reference number.
     prose: A submitted repair report gets a reference number.
+    label:
+      verdict: Agree
+    prose_check:
+      same_content: 'Yes'
+      comment: Same domain content in the declarative prose arm; compared with the displayed RuleSpeak, independently of its validation verdict.
   open_questions: []
-  label: {status: draft}
-
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.
 - id: T3-B2-040
   proposed_behavior: draft
   tag: restates the criteria
@@ -966,5 +1908,10 @@ cases:
     from: AC1
     rulespeak: A user export must contain one row for each user.
     prose: A user export has one row for each user.
+    label:
+      verdict: Agree
   open_questions: []
-  label: {status: draft}
+  label:
+    status: labelled
+    labeller: business owner
+  owner_comment: Reviewed against this requirement only.

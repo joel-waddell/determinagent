@@ -35,7 +35,7 @@ from .. import contracts, expectations, prompts, sandbox
 from ..conformance import gherkin, rulespeak
 from ..golden import to_request
 from ..models import Adapter, ModelError
-from . import scenario_checks
+from . import arms, scenario_checks
 from .baselines import TS, _route
 
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
@@ -264,7 +264,7 @@ def _checker_evidence(r: rulespeak.RuleSpeakResult) -> str:
     return json.dumps(brief, indent=2)
 
 
-def _problems(task: str, reply: dict[str, Any], request: dict[str, Any]) -> list[str]:
+def _problems(task: str, reply: dict[str, Any], request: dict[str, Any], n_criteria: int | None = None) -> list[str]:
     """Deterministic checks on a parsed reply. An empty list means accept."""
     pay = request["payload"]
     errs = [e.message for e in jsonschema.Draft202012Validator(REPLY_SCHEMAS[task]).iter_errors(reply)]
@@ -332,8 +332,9 @@ def _problems(task: str, reply: dict[str, Any], request: dict[str, Any]) -> list
             if not res.conformant:
                 why = "; ".join(f"{d.code} {d.message}" for d in res.defects if d.severity == "error")
                 out.append(f"the feature fails the Gherkin profile: {why}")
-            # The requirement's own criteria and the expected tests the rules add (determinagent.expectations).
-            n = len(expectations.criteria(pay["requirement"]))
+            # The numbered criteria the model was given: by default the requirement's own and the
+            # expected tests the rules add (determinagent.expectations); an R1 arm sets its own.
+            n = n_criteria if n_criteria is not None else len(expectations.criteria(pay["requirement"]))
             covered = {c["criterion"] for c in _covered(reply, n)}
             missing = sorted(set(range(n)) - covered)
             if missing:
@@ -502,7 +503,7 @@ def _tidy_refs(node: Any) -> None:
             _tidy_refs(v)
 
 
-def _parse(task: str, text: str, request: dict[str, Any]) -> tuple[Any, list[str], str]:
+def _parse(task: str, text: str, request: dict[str, Any], n_criteria: int | None = None) -> tuple[Any, list[str], str]:
     """Parse and check one reply: (reply, problems, reason code if it fails)."""
     try:
         reply = json.loads(text)
@@ -511,7 +512,7 @@ def _parse(task: str, text: str, request: dict[str, Any]) -> tuple[Any, list[str
     if not isinstance(reply, dict):
         return reply, ["the reply is not a JSON object"], "OUTPUT_SCHEMA_INVALID"
     _tidy_refs(reply)
-    problems = _problems(task, reply, request)
+    problems = _problems(task, reply, request, n_criteria)
     schema_bad = bool(problems) and problems[0].startswith("reply does not match")
     return reply, problems, "OUTPUT_SCHEMA_INVALID" if schema_bad else "OUTPUT_NONCONFORMANT"
 
@@ -535,9 +536,20 @@ def _response(
     return resp
 
 
-def prepare(case: dict[str, Any]) -> tuple[dict[str, Any], rulespeak.RuleSpeakResult | None, prompts.Prompt]:
-    """The request, the checker result (validation only) and the rendered prompt for a case."""
+def prepare(
+    case: dict[str, Any], arm: arms.Arm | None = None, rules: dict[str, list[dict[str, Any]]] | None = None
+) -> tuple[dict[str, Any], rulespeak.RuleSpeakResult | None, prompts.Prompt]:
+    """The request, the checker result (validation only) and the rendered prompt for a case.
+
+    ``arm`` (T3 only) picks an R1 arm's prompt variant and criteria; ``rules`` are the frozen
+    rules that arms C and D need.
+    """
     request = to_request(case)
+    if arm is not None:
+        if case["task"] != "gherkin_requirements":
+            raise ValueError("R1 arms apply to T3 cases only")
+        crit = arms.criteria(case, arm, rules)
+        return request, None, prompts.render(case["task"], request, variant=arm.variant, criteria=crit)
     chk = extra = None
     if case["task"] == "rulespeak_validation":
         pay = request["payload"]
@@ -546,14 +558,23 @@ def prepare(case: dict[str, Any]) -> tuple[dict[str, Any], rulespeak.RuleSpeakRe
     return request, chk, prompts.render(case["task"], request, extra)
 
 
-def run_case(case: dict[str, Any], adapter: Adapter, *, retries: int = 2) -> dict[str, Any]:
+def run_case(
+    case: dict[str, Any],
+    adapter: Adapter,
+    *,
+    retries: int = 2,
+    arm: arms.Arm | None = None,
+    rules: dict[str, list[dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
     task = case["task"]
-    request, chk, prompt = prepare(case)
+    request, chk, prompt = prepare(case, arm, rules)
+    n_criteria = len(arms.criteria(case, arm, rules)) if arm is not None else None
     messages = [{"role": "user", "content": prompt.user}]
     record: dict[str, Any] = {
         "case_id": case["id"],
         "system": adapter.name,
         "prompt_version": prompt.version,
+        **({"arm": arm.name} if arm is not None else {}),
         "routing_latency_ms": 0.0,
         "latency_ms": 0.0,
         "cost_usd": 0.0,
@@ -580,7 +601,7 @@ def run_case(case: dict[str, Any], adapter: Adapter, *, retries: int = 2) -> dic
             record["cost_usd"] += c.cost_usd
         record["input_tokens"] += c.input_tokens
         record["output_tokens"] += c.output_tokens
-        reply, problems, code = _parse(task, c.text, request)
+        reply, problems, code = _parse(task, c.text, request, n_criteria)
         if not problems:
             record["first_pass_wellformed"] = attempt == 0
             if task == "rulespeak_generation":
@@ -613,13 +634,18 @@ def run(
     *,
     retries: int = 2,
     max_cost_usd: float | None = None,
+    arm: arms.Arm | None = None,
+    rules: dict[str, list[dict[str, Any]]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Run every case. Stops before the next case once ``max_cost_usd`` is spent."""
+    """Run every case. Stops before the next case once ``max_cost_usd`` is spent.
+
+    ``arm`` and ``rules`` run T3 cases as one arm of experiment R1 (see ``eval.arms``).
+    """
     records, spent = [], 0.0
     for case in cases:
         if max_cost_usd is not None and spent >= max_cost_usd:
             break
-        rec = run_case(case, adapter, retries=retries)
+        rec = run_case(case, adapter, retries=retries, arm=arm, rules=rules)
         spent += rec.get("cost_usd") or 0.0
         records.append(rec)
     return records

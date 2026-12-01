@@ -96,3 +96,93 @@ def test_import_round_trip(tmp_path):
     st = next(s for s in cases[rejected[0]]["statements"] if s["id"] == rejected[1])
     assert st["prose_status"] == "to write" and st["prose_check"]["same_content"] == "No"
     assert counts["prose_rejected"] == 1
+
+
+# ---------------------------------------------------------------------------
+# Frozen rules and the R1 arms (determinagent.eval.arms)
+
+
+def _arms():
+    from determinagent.eval import arms
+
+    return arms
+
+
+def test_rules_are_frozen_and_unchanged():
+    arms = _arms()
+    rules = arms.load_rules(rf.RULES)
+    assert len(rules) == 60 and sum(map(len, rules.values())) > 0
+    data = rf.load_rules()
+    assert data["status"] == "frozen"
+    # Every answered open question reached a statement, so arms C and D carry it. Two answers
+    # were already stated by a rule Joel added (T3-P002 R2, T3-B2-024 R3).
+    covered_by_owner = {("T3-P002", "Q1"), ("T3-B2-024", "Q2")}
+    for c in data["cases"]:
+        from_answers = {s["from"].split()[-1] for s in c["statements"] if s["from"].startswith("owner answer")}
+        for q in c["open_questions"]:
+            if "answer" in q:
+                assert q["id"] in from_answers or (c["id"], q["id"]) in covered_by_owner
+
+
+def test_each_arm_gives_its_own_criteria_and_prompt():
+    from determinagent.eval.runner import prepare
+
+    arms = _arms()
+    rules = arms.load_rules(rf.RULES)
+    case = next(c for c in rf._t3_cases() if c["id"] == "T3-P003")
+    own = case["input"]["requirement"]["acceptance_criteria"]
+    versions = {}
+    for name, arm in arms.ARMS.items():
+        crit = arms.criteria(case, arm, rules)
+        _, _, p = prepare(case, arm, rules)
+        versions[name] = p.version
+        assert crit[: len(own)] == own
+        for c in crit:
+            assert c in p.user
+    assert versions == {"A": "v1/1.4.0", "B": "v1/1.5.0", "C": "v1/1.6.0-rules", "D": "v1/1.6.0-prose"}
+    assert arms.criteria(case, arms.ARMS["A"], rules) == own
+    assert any(c.startswith("(expected test)") for c in arms.criteria(case, arms.ARMS["B"], rules))
+    c_rules = arms.criteria(case, arms.ARMS["C"], rules)[len(own) :]
+    d_prose = arms.criteria(case, arms.ARMS["D"], rules)[len(own) :]
+    assert len(c_rules) == len(d_prose) == len(rules["T3-P003"]) and all(" must " in c for c in c_rules[:1])
+    assert not any(" must " in c for c in d_prose)
+
+
+def test_ask_cases_get_no_rules_and_questions_stay_out():
+    arms = _arms()
+    rules = arms.load_rules(rf.RULES)
+    for case in rf._t3_cases():
+        if case["id"] in {"T3-P017", "T3-B2-035", "T3-B2-036", "T3-B2-038"}:
+            own = case["input"]["requirement"].get("acceptance_criteria") or []
+            assert arms.criteria(case, arms.ARMS["C"], rules) == own
+
+
+def test_arm_run_checks_coverage_against_the_arms_criteria():
+    from determinagent.eval.runner import run_case
+    from determinagent.models import FakeAdapter
+
+    arms = _arms()
+    rules = arms.load_rules(rf.RULES)
+    case = next(c for c in rf._t3_cases() if c["id"] == "T3-B2-009")
+    n = len(arms.criteria(case, arms.ARMS["C"], rules))
+    steps = [
+        {"keyword": "Given", "text": "an order weighing 20.01 kg"},
+        {"keyword": "When", "text": "the warehouse manager reviews the order"},
+        {"keyword": "Then", "text": "the order is flagged for a two-person lift"},
+    ]
+    sc = {"name": "Heavy order", "criteria": [0], "steps": steps, "examples": {"columns": [], "rows": []}}
+    reply = {"feature_name": "Two-person lift", "scenarios": [sc], "questions": []}
+    fake = FakeAdapter([reply, reply, reply])
+    rec = run_case(case, fake, retries=1, arm=arms.ARMS["C"], rules=rules)
+    assert rec["arm"] == "C" and rec["prompt_version"] == "v1/1.6.0-rules"
+    feedback = fake.calls[1]["messages"][-1]["content"]
+    assert f"{list(range(1, n))} are not tested" in feedback
+
+
+def test_unfrozen_or_edited_rules_are_refused(tmp_path):
+    arms = _arms()
+    rules = tmp_path / "rules.yaml"
+    rules.write_text(rf.RULES.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    shutil.copy(rf.RULES.parent / "FROZEN.sha256", tmp_path / "FROZEN.sha256")
+    with pytest.raises(ValueError, match="changed"):
+        arms.load_rules(rules)
