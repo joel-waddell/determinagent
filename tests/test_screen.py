@@ -53,7 +53,10 @@ def test_run_resumes_mid_arm_and_zips_runs(repo, tmp_path):
     # Arm A (4 cases) finished and was zipped; arm B stopped after 2 cases.
     assert (runs / "qwen3_8b-arm-A.jsonl").exists()
     assert len((runs / "qwen3_8b-arm-B.jsonl.partial").read_text().splitlines()) == 2
-    assert "qwen3_8b-arm-A.jsonl" in zipfile.ZipFile(zp).namelist()
+    z = zipfile.ZipFile(zp)
+    assert "qwen3_8b-arm-A.jsonl" in z.namelist()
+    # The zip is current to the last finished case, so the stopped arm's cases are in it too.
+    assert len(z.read("qwen3_8b-arm-B.jsonl.partial").decode().splitlines()) == 2
 
     calls2 = []
     rows = screen.run_screen(_cfg(), runs, zp, adapter_for=_adapter(counter=calls2), pull_models=False)
@@ -108,3 +111,18 @@ def test_presets_resolve_and_override():
     assert cfg["models"] == ["qwen3:14b"] and cfg["arms"] == ["C", "D"] and cfg["tasks"] == ["gherkin_requirements"]
     with pytest.raises(SystemExit):
         screen.resolve(argparse.Namespace(screen="nope", golden=None, tasks=None, models=None, arms=None))
+
+
+def test_cut_off_first_line_is_not_appended_to(repo, tmp_path):
+    runs, zp = tmp_path / "runs", tmp_path / "z.zip"
+    runs.mkdir()
+    cases = screen.load_cases(_cfg(arms=[]))
+    partial = runs / "qwen3_8b.jsonl.partial"
+    partial.write_text('{"case_id": "T3-P0')
+    calls = []
+    with pytest.raises(Stop):
+        screen.run_screen(_cfg(arms=[]), runs, zp, adapter_for=_adapter(stop_after=2, counter=calls), pull_models=False)
+    assert len(screen._read_jsonl(partial)) == 2
+    calls2 = []
+    screen.run_screen(_cfg(arms=[]), runs, zp, adapter_for=_adapter(counter=calls2), pull_models=False)
+    assert len(calls2) == len(cases) - 2

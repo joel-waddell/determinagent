@@ -11,8 +11,8 @@ with two checker-feedback retries, write one JSONL run file per model (and per R
 
 It resumes. A finished run file is never run again, and each case is appended to
 ``<stem>.jsonl.partial`` as it finishes, so a run stopped mid-arm restarts at the next case.
-The zip is rewritten after every arm, so a stopped session still leaves a zip with what
-finished. The zip holds the same files as before, plus ``screen-manifest.json`` (the settings,
+The zip is rewritten after every case, so a stopped session still leaves a zip with every
+case that finished. The zip holds the same files as before, plus ``screen-manifest.json`` (the settings,
 commit and GPU); the ``.partial`` files are only there while a run is unfinished.
 
 ``score`` is the deterministic half of the scoring: every run file in a zip is scored against
@@ -401,9 +401,11 @@ def run_screen(
                 pulled = True
             partial = runs / f"{stem}.jsonl.partial"
             done = {r["case_id"]: r for r in _read_jsonl(partial)} if partial.exists() else {}
+            if partial.exists():
+                # Rewrite it from the lines that parsed, so a line cut off mid-write is not appended to.
+                partial.write_text("".join(json.dumps(r) + "\n" for r in done.values()))
             if done:
                 say(f"{label}: resuming after {len(done)} of {len(cases)} cases")
-                partial.write_text("".join(json.dumps(r) + "\n" for r in done.values()))
             adapter = adapter_for(model)
             arm_def = None if arm is None else r1_arms.ARMS[arm]
             t0 = time.time()
@@ -417,6 +419,8 @@ def run_screen(
                     done[case["id"]] = rec
                     status = rec.get("response", {}).get("status", "?")
                     say(f"  [{i}/{len(cases)}] {case['id']} {status} ({rec['latency_ms'] / 1000:.0f}s)")
+                    # Keep the zip current, so whatever stops the run, the zip holds every finished case.
+                    write_zip(runs, zip_path)
             recs = [done[c["id"]] for c in cases]
             out.write_text("".join(json.dumps(r) + "\n" for r in recs))
             partial.unlink()

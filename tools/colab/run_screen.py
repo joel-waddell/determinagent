@@ -83,7 +83,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--session", help="Colab session name (default determinagent-<screen>)")
     ap.add_argument("--out-dir", help="local results folder (default screen-results/<screen> in the repo)")
     ap.add_argument("--keep", action="store_true", help="leave the VM running afterwards (it keeps using compute)")
-    ap.add_argument("--fresh", action="store_true", help="ignore earlier local run files and start over")
+    ap.add_argument(
+        "--fresh", action="store_true", help="delete earlier run files, here and on a kept VM, and start over"
+    )
     ap.add_argument("--no-score", action="store_true", help="skip scoring the zip here")
     a, screen_args = ap.parse_known_args(argv)
 
@@ -123,7 +125,9 @@ def main(argv: list[str] | None = None) -> int:
             for f in earlier:
                 colab("upload", "-s", name, str(f), f"{WORK}/resume/{f.name}")
 
-        payload = json.dumps(["--branch", a.branch, "--screen", a.screen, *screen_args])
+        payload = json.dumps(
+            ["--branch", a.branch, *(["--fresh"] if a.fresh else []), "--screen", a.screen, *screen_args]
+        )
         code = stream(
             [
                 "colab", "exec", "-s", name, "-f", str(REMOTE), "--timeout", "0",

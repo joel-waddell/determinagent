@@ -36,7 +36,7 @@ Results go to `screen-results/<screen>/` (ignored by git): the zip, `runs/`, `co
 
 **GPU.** T4 by default, as with the notebook: every model in the screening set fits its 16 GB. `--gpu L4` or `A100` is faster but uses compute units much faster. The driver prints `colab usage` before it starts. Whether a CLI T4 counts against the free tier or against compute units depends on the account, so check the balance after the first run.
 
-**Resume.** Each case is appended to `runs/<stem>.jsonl.partial` as it finishes, each run file is written when its model or arm finishes, and the zip is rewritten after each. If the VM stops, the driver fetches what finished (when the VM is still reachable). Running the same command again uploads those files to a new VM, which starts at the next case. The notebook resumes the same way on Run all.
+**Resume.** Each case is appended to `runs/<stem>.jsonl.partial` as it finishes, each run file is written when its model or arm finishes, and the zip is rewritten after every case. If the VM stops, the driver fetches what finished (when the VM is still reachable). Running the same command again uploads those files to a new VM, which starts at the next case. The notebook resumes the same way on Run all.
 
 **The zip** holds what it held before (one JSONL run file per model and arm, `summary.csv`, and `sandbox-info.json` for J2), plus `screen-manifest.json` with the settings, commit, GPU and times. Scoring tools read only the `.jsonl` files, so older tools still work.
 

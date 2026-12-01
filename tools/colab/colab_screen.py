@@ -65,6 +65,7 @@ def parse() -> tuple[argparse.Namespace, list[str]]:
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--branch", default="main", help="branch to run (a PR's branch before it merges)")
     ap.add_argument("--workdir", default="/content/determinagent")
+    ap.add_argument("--fresh", action="store_true", help="delete runs/ and staged resume files first")
     # Under `colab exec`, sys.argv is the kernel's own, so the driver's JSON comes first.
     env = os.environ.get("DETERMINAGENT_SCREEN_ARGS")
     argv = json.loads(env) if env else sys.argv[1:]
@@ -84,8 +85,13 @@ def main() -> int:
     run([sys.executable, "-m", "pip", "install", "-q", "-e", str(repo_dir)])
 
     runs = repo_dir / "runs"
-    runs.mkdir(exist_ok=True)
     resume = work / "resume"
+    if a.fresh:
+        for d in (runs, resume):
+            shutil.rmtree(d, ignore_errors=True)
+        (work / f"determinagent-{screen}.zip").unlink(missing_ok=True)
+        print("fresh run: earlier run files deleted", flush=True)
+    runs.mkdir(exist_ok=True)
     if resume.is_dir():
         for f in resume.iterdir():
             if f.is_file() and not (runs / f.name).exists():
