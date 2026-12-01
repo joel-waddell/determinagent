@@ -114,14 +114,14 @@ def test_rules_are_frozen_and_unchanged():
     assert len(rules) == 60 and sum(map(len, rules.values())) > 0
     data = rf.load_rules()
     assert data["status"] == "frozen"
-    # Every answered open question reached a statement, so arms C and D carry it. Two answers
-    # were already stated by a rule Joel added (T3-P002 R2, T3-B2-024 R3).
-    covered_by_owner = {("T3-P002", "Q1"), ("T3-B2-024", "Q2")}
+    # Every answered open question reached a statement, so arms C and D carry it: either one
+    # of Joel's own rules states it (stated_by) or a statement restates the answer.
     for c in data["cases"]:
         from_answers = {s["from"].split()[-1] for s in c["statements"] if s["from"].startswith("owner answer")}
+        ids = {s["id"] for s in c["statements"]}
         for q in c["open_questions"]:
             if "answer" in q:
-                assert q["id"] in from_answers or (c["id"], q["id"]) in covered_by_owner
+                assert q["id"] in from_answers or q.get("stated_by") in ids, (c["id"], q["id"])
 
 
 def test_each_arm_gives_its_own_criteria_and_prompt():
