@@ -95,3 +95,9 @@ def test_subscription_net_counts_fees_annual_plans_and_serving():
     assert model.subscription_net(cfg, 5.0, opt) == pytest.approx(5.0 - 0.30 - 0.10)
     cfg["subscription"]["annual_share"] = 1.0
     assert model.subscription_net(cfg, 5.0, opt) == pytest.approx(4.0 - 0.025 - 0.10)
+
+
+def test_unit_word_uses_irregular_plural():
+    assert model.unit_word({}, plural=True) == "features"
+    assert model.unit_word({"unit_short": "policy", "unit_plural": "policies"}, plural=True) == "policies"
+    assert model.unit_word({"unit_short": "policy"}) == "policy"
