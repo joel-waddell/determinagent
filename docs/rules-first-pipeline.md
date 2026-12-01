@@ -98,6 +98,8 @@ He added 20 statements, mostly the positive side the draft left implicit (T3-B2-
 
 Joel labels the outputs without knowing the arm. The workbook shuffles the arms' features for each case and hides the arm column. A feature that is word for word the same in two arms is labelled once. Claude proposes a verdict on each, as in screens 7 to 9. Joel kept most of those proposals (41 of 50 on screen 8, 43 of 52 on the 14B half of screen 9).
 
+The outputs are drafted into `golden/v1/rubric/pilot-r1.yaml` and `batch2-r1.yaml` with `tools/golden/rubric.py draft`, and the workbook is built with `rubric.py build ... --blind`. That drops the model column and puts each case's outputs in a fixed shuffled order seeded by the case id, so neither a column nor a row's position gives away the arm. Drafting already keeps one entry per case and output digest, so a word-for-word duplicate across arms is one row, and an output Joel labelled on an earlier screen keeps its label.
+
 ### Decision rule, fixed before the run
 
 With 60 paired cases, the test can detect a gain of about 15 points, not 5. "Significantly" is therefore read as follows:

@@ -1,7 +1,7 @@
 """Rubric labels for T1 and T3 model outputs: draft them, build a workbook, import it.
 
     python tools/golden/rubric.py draft  LABELS.yaml GOLDEN.yaml RUN.jsonl [RUN.jsonl ...]
-    python tools/golden/rubric.py build  LABELS.yaml GOLDEN.yaml out.xlsx
+    python tools/golden/rubric.py build  LABELS.yaml GOLDEN.yaml out.xlsx [--blind]
     python tools/golden/rubric.py import LABELS.yaml GOLDEN.yaml labelled.xlsx
 
 "draft" adds an entry for every output that passes the deterministic checks
@@ -12,11 +12,17 @@ Claude's proposal; yellow columns are the expert's. "import" reads them back:
 Agree takes the proposal, Correct takes the expert's answers (a blank answer
 keeps the proposal), and either way the entry becomes "labelled". The checks
 are defined in determinagent.eval.rubric and docs/evaluation.md.
+
+"--blind" is for comparing arms of one model (R1, docs/rules-first-pipeline.md):
+it drops the model column and puts each case's outputs in a fixed shuffled
+order, so neither a column nor a row's position tells the labeller the arm.
+An output that two arms produced word for word is one entry, labelled once.
 """
 
 from __future__ import annotations
 
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -171,9 +177,21 @@ README += [
 ]
 
 
-def build(labels_path: Path, golden_path: Path, out_path: Path) -> None:
+def blind_order(entries: list[dict], seed: str = "r1") -> list[dict]:
+    """Group by case, then shuffle each case's outputs with a seed fixed by the case id."""
+    out: list[dict] = []
+    for cid in sorted({e["case_id"] for e in entries}):
+        group = sorted((e for e in entries if e["case_id"] == cid), key=lambda e: e["output_sha256"])
+        random.Random(f"{seed}:{cid}").shuffle(group)
+        out += group
+    return out
+
+
+def build(labels_path: Path, golden_path: Path, out_path: Path, blind: bool = False) -> None:
     cases = _cases(golden_path)
     entries = [e for e in _load(labels_path)["labels"] if e["status"] != "labelled"]
+    if blind:
+        entries = blind_order(entries)
     wb = Workbook()
     ws = wb.active
     ws.title = "README"
@@ -187,12 +205,8 @@ def build(labels_path: Path, golden_path: Path, out_path: Path) -> None:
         n_acs = max((len(cases[e["case_id"]]["expected"].get("acceptance_checks", [])) for e in rows), default=0)
         answers = _columns(task, n_acs)
         ids = [i for i, _ in answers]
-        grey = [
-            ("id", 11),
-            ("output id", 18),
-            ("model", 16),
-            ("intent" if task == "rulespeak_generation" else "requirement", 42),
-        ]
+        grey = [("id", 11), ("output id", 18)] + ([] if blind else [("model", 16)])
+        grey.append(("intent" if task == "rulespeak_generation" else "requirement", 42))
         if task == "gherkin_requirements":
             grey.append(("acceptance checks", 38))
         grey += [
@@ -210,7 +224,9 @@ def build(labels_path: Path, golden_path: Path, out_path: Path) -> None:
         for i, e in enumerate(rows, 2):
             c = cases[e["case_id"]]
             own = {chk.id for chk in rubric.checks_for(c)}
-            vals = [e["case_id"], e["output_sha256"], (e.get("system") or "").removeprefix("ollama:"), _context(c)]
+            vals = [e["case_id"], e["output_sha256"]]
+            vals += [] if blind else [(e.get("system") or "").removeprefix("ollama:")]
+            vals.append(_context(c))
             if task == "gherkin_requirements":
                 vals.append(_acs(c))
             vals += [_reference(c), e["output"], _proposal(e, [x for x in ids if x in own])]
@@ -286,7 +302,7 @@ def main(argv: list[str]) -> int:
     if cmd == "draft":
         print(f"{draft(Path(labels), Path(golden), [Path(r) for r in rest])} entries added")
     elif cmd == "build":
-        build(Path(labels), Path(golden), Path(rest[0]))
+        build(Path(labels), Path(golden), Path(rest[0]), blind="--blind" in rest[1:])
     else:
         print(import_labels(Path(labels), Path(golden), Path(rest[0])))
     return 0
