@@ -8,6 +8,8 @@ Nov 18, 2026 · @Joel
 
 > **Amendment 3 (Nov 30, 2026): a rules-first pipeline for Gherkin, proposed.** Joel asked for a workstream in which RuleSpeak generation and validation are the lead service and validated rules become the input to Gherkin generation. His hypothesis is that more predictable input improves Gherkin significantly. New workstream 0.9 tests it on the existing golden set first, separating the effect of the RuleSpeak form from the extra information the rules carry, and it measures the compounding of T1 and T2 errors before anything is adopted. No target, contract or golden case changes until the experiment decides. See [0.9](#phase-0-foundations), the [design](rules-first-pipeline.md) and its [estimate](#rules-first-pipeline-amendment-3).
 
+> **Amendment 4 (Dec 1, 2026): clarification rounds, proposed.** Joel asked whether the harness can gather missing detail over more than one round, where one answer raises a further question. Today it can't. A request is one shot: an ask returns questions and the request ends, the v1 contract has no way to send answers back, and nothing links a follow-up to the request it answers. This amendment adds clarification rounds across four places: an optional answers field in the 0.7 contracts (it must land before the v1 freeze), the answer step in the 0.6 intake sprint, a round loop with a round limit and a receipt per round in the 1.4 orchestrator, and multi-round golden cases to measure it. See [0.10](#phase-0-foundations) and its [estimate](#clarification-rounds-amendment-4).
+
 ## Purpose and design principles
 
 DeterminAgent routes structured requests to narrow, specialized small language models (SLMs) using deterministic logic, and improves itself from its own execution traces. This program delivers it in five phases, each closed by a measurable exit gate.
@@ -73,6 +75,11 @@ Phase 0 produces the yardstick and the contracts everything else is built agains
 - **0.7 Contracts.** Freeze the typed input schema and the output schemas for each task, plus the handoff schemas for downstream tools and governance registers. Orchestration starts synchronous behind an interface, so a durable workflow engine can be added later without touching nodes.
 - **0.8 Execution sandbox (Amendment 1).** An isolated runner for model-written JavaScript. It has no network, file system or child processes, enforces CPU, memory and time limits, and uses a fixed clock and seed. It captures parse, lint and per-test results in the `js_execution` contract. Any escape attempt fails the gate.
 - **0.9 Rules-first pipeline (Amendment 3, proposed).** Tests whether validated RuleSpeak rules, used as T3's input, improve Gherkin. Experiment R1 runs T3 on Qwen3 8B over the 60 T3 cases in five arms: requirement only, requirement plus the screen 10 expectation rules, plus validated rules, plus the same content as plain sentences, and (R2) plus rules from T1 and T2 with no human review. The rules are drafted blind to the golden expected outputs and frozen before any run, and Joel labels the arms blind. A positive result is confirmed on a fresh batch of chain cases (intent, rules, requirement) before the program adopts the pipeline. The design, decision rule and compounding-error analysis are in [rules-first-pipeline.md](rules-first-pipeline.md).
+- **0.10 Clarification rounds (Amendment 4, proposed).** Lets a request gather missing detail over more than one round, so an ask is a step in a conversation rather than the end of one:
+  - **Contracts (0.7, before the v1 freeze).** Each returned question gains an optional stable `id`. The request gains two optional fields: `clarifications` (the questions asked so far, each with the user's answer as text or a chosen alternative, and the round it came from) and `prior_request_id` (the request it follows). Both are additive and optional, so the change is allowed only until the 0.6 intake choice freezes v1. A new reason code, `CLARIFICATION_LIMIT`, ends a request that is still asking at the round limit.
+  - **Model behaviour.** The prompts treat answers as part of the input. A model may ask again only about what is still open, never re-asks an answered question, and drafts once nothing is open. A deterministic check rejects a reply that repeats an answered question.
+  - **Intake (0.6).** The sprint designs how questions and alternatives are shown and answered (pick an alternative or write an answer), and adds a two-round task to the user tests, timing each round.
+  - **Golden cases (0.2).** About 40 multi-round cases, 20 for T1 and 20 for T3, seeded from the existing ask cases (the clarified copies the [rules-first design](rules-first-pipeline.md) already plans). Each carries scripted answers, and about half are built so the first answer leaves a further question open. They measure resolution within the limit, rounds taken, repeated questions and the final output's rubric score. The eval runner gains a scripted answerer to play the user.
 
 **Exit gate:** golden set v1 exists for the POC domains (with J2 under Amendment 1), the 0.8 sandbox runs J2 cases deterministically, baselines are measured and targets set, an off-the-shelf model is selected per task (or flagged for fine-tuning), the fine-tuning readiness verdict is in, the intake pattern is chosen, and the input and output schemas are frozen at v1.
 
@@ -88,7 +95,7 @@ The POC proves that constrained input can be routed to the right SLM, with no LL
 
   The tier order, thresholds and rules live in versioned configuration, not code. In the POC, input no tier matches ends Rejected with a reason code. The LLM fallback tier arrives in Phase 3.
 - **1.3 Parameter-bound execution.** Strict, parameter-bound system prompts are written for each POC domain. A templating engine injects the typed payload, and each output is validated against its downstream contract.
-- **1.4 Pipeline orchestrator.** It moves each request through validation, routing, SLM execution and output validation, synchronously, behind an orchestration interface. A durable workflow engine can replace it later without changing any node.
+- **1.4 Pipeline orchestrator.** It moves each request through validation, routing, SLM execution and output validation, synchronously, behind an orchestration interface. A durable workflow engine can replace it later without changing any node. With Amendment 4 it also runs clarification rounds: each round is a new request that carries every earlier answer and the id of the request it follows, so the server stays stateless. A request still asking after the round limit (3 by default, set per task) ends with `CLARIFICATION_LIMIT` and its open questions. Every round emits its own receipt, linked to the previous round's (2.3).
 
 **Exit gate:** routing accuracy and task success on the golden set meet their Phase 0 targets, the routing path makes zero LLM calls, and p95 latency and cost per request are recorded.
 
@@ -204,6 +211,7 @@ The learning loop (Phase 3) is highlighted because it is the program's defining 
 | Routing rules sprawl | Prune and demote moves, per-domain caps, scheduled review |
 | An SLM falls short for its task | Fine-tune if ready; otherwise route that task to a larger model |
 | Automated changes drift behavior | Evaluation gate, canary and automatic rollback |
+| Clarification rounds don't converge, or users tire of answering (Amendment 4) | A round limit with a typed reason code, no repeated questions, alternatives offered where helpful, and rounds to resolution measured in 0.6 and on the multi-round golden cases |
 
 **Decisions**
 
@@ -306,5 +314,23 @@ Workstream 0.9 is estimated at 11 to 18 sessions in Phase 0, and 7 to 13 more in
 | Expectation rules from RuleSpeak | 2–3 | The PR 36 rules read limits from the templates |
 
 It also needs Joel's time: validating the drafted rules (1 to 2 hours), labelling R1 blind (3 to 5 hours), and, if the steps continue, R2 (1 to 2 hours) and the confirmation batch (2 to 3 hours). The T2 fidelity check, the strongest guard against compounding errors, is not included; it would be scoped in 0.9.5.
+
+### Clarification rounds (Amendment 4)
+
+Workstream 0.10 is estimated at 7 to 12 sessions in Phase 0 and 3 to 5 in Phase 1. The contract fields come first, because they can only land before the v1 freeze.
+
+| Workstream | Estimated LOE (agent sessions) | What it covers |
+| --- | --- | --- |
+| **Phase 0** | **7–12** | |
+| 0.7 Clarification fields | 1–2 | Question `id`, request `clarifications` and `prior_request_id`, `CLARIFICATION_LIMIT`, schema tests, `to_request` support |
+| 0.6 Answer step in intake | 1–2 | Question and alternative display in both concepts, a two-round user-test task |
+| T1 and T3 prompts and checks | 1–2 | Answers as input, ask only what is still open, a check against repeated questions |
+| Multi-round golden cases | 3–4 | About 40 cases (20 T1, 20 T3) with scripted answers, half needing two rounds, labelling workbook |
+| Eval runner: scripted rounds | 1–2 | A scripted answerer, per-round records, round metrics in the scorer |
+| **Phase 1** | **3–5** | |
+| 1.4 Round loop | 2–3 | Stateless rounds, round limit per task, ask propagation through chained tasks |
+| 2.3 hook: receipts per round | 1–2 | One receipt per round, linked to the previous round's |
+
+It also needs Joel's time: labelling the multi-round cases (1 to 2 hours) and the extra 0.6 user-test task.
 
 Not included: fine-tuning itself, if Phase 0 finds it is needed (scoped from the readiness assessment), and the later move to a durable workflow engine.

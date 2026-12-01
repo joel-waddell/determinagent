@@ -528,10 +528,11 @@ cases:
       verdict: Added
   - id: R4
     from: owner answer Q1
-    rulespeak: The data of a user must be removed when a grace period after the user confirms the deletion of the account has ended.
-    prose: A user's data is removed once a grace period after the user confirms the account's deletion has ended.
+    rulespeak: The data of a user must be removed when 30 days have passed since the user confirmed the deletion of the account.
+    prose: A user's data is removed once 30 days have passed since the user confirmed the account's deletion.
     label:
       verdict: From answer
+    note: Grace period length (30 days) supplied by Joel on 2026-12-01; the workbook answer left it unspecified.
   open_questions:
   - id: Q1
     question: Is the user's data removed as soon as the deletion is confirmed?
@@ -540,7 +541,7 @@ cases:
     - After a grace period
     answer:
       choice: B
-      text: Policy assumption. Data removal follows a grace period after confirmation. Its duration is unspecified.
+      text: Policy assumption. Data removal follows a grace period after confirmation. Its duration is unspecified. Length set to 30 days by Joel on 2026-12-01, after the freeze review, so the draft case leaves no question open.
   label:
     status: labelled
     labeller: business owner
