@@ -45,8 +45,10 @@ def _text(version: str, name: str) -> str:
 
 
 @cache
-def load(task: str, version: str = VERSION) -> PromptTemplate:
-    raw = _text(version, f"{task}.md")
+def load(task: str, version: str = VERSION, variant: str | None = None) -> PromptTemplate:
+    """Load a prompt. ``variant`` picks ``<task>@<variant>.md``, a pinned older or experimental
+    version kept beside the current one (for example the R1 arms, docs/rules-first-pipeline.md)."""
+    raw = _text(version, f"{task}@{variant}.md" if variant else f"{task}.md")
     if not raw.startswith("---\n"):
         raise ValueError(f"{task}.md has no front matter")
     _, front, body = raw.split("---\n", 2)
@@ -91,9 +93,21 @@ def _js_facts(spec: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def render(task: str, request: dict[str, Any], extra: dict[str, str] | None = None, version: str = VERSION) -> Prompt:
-    """Render the prompt for a v1 request. ``extra`` supplies runtime values such as checker output."""
-    t = load(task, version)
+def render(
+    task: str,
+    request: dict[str, Any],
+    extra: dict[str, str] | None = None,
+    version: str = VERSION,
+    *,
+    variant: str | None = None,
+    criteria: list[str] | None = None,
+) -> Prompt:
+    """Render the prompt for a v1 request. ``extra`` supplies runtime values such as checker output.
+
+    For T3, ``criteria`` replaces the default numbered criteria (the requirement's own plus the
+    expected tests), so an experiment arm can give the model a different list.
+    """
+    t = load(task, version, variant)
     pay = request["payload"]
     values = _profile_facts()
     vocab = pay.get("vocabulary") or []
@@ -106,7 +120,7 @@ def render(task: str, request: dict[str, Any], extra: dict[str, str] | None = No
         values["requirement"] = json.dumps(pay["requirement"], indent=2, ensure_ascii=False)
         from .. import expectations  # noqa: PLC0415 (expectations imports eval, which imports prompts)
 
-        crit = expectations.criteria(pay["requirement"])
+        crit = criteria if criteria is not None else expectations.criteria(pay["requirement"])
         values["criteria"] = "\n".join(f"{i}: {c}" for i, c in enumerate(crit)) or "(none given)"
     elif task == "js_generation":
         values.update(_js_facts(pay["spec"]))

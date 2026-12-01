@@ -71,9 +71,9 @@ The rules must come from the requirement, never from the golden case's reference
 
 Every case is tagged by what its rules add: *restates the criteria*, *makes a limit or condition precise*, or *adds information* (an answered open question). The results are reported for each tag and for the 23 and 32 case groups from the screen 9 analysis. If the gain sits only in *adds information* cases, it is an information effect.
 
-### Rules layer status (drafted 2026-11-30)
+### Rules layer status (validated and frozen 2026-12-01)
 
-The rules for all 60 cases are drafted and waiting for Joel's validation.
+The rules were drafted on 2026-11-30 as below, validated by Joel on 2026-12-01 and frozen. The validation is summarised after this list.
 
 - **Files.** [`golden/v1/rules-first/requirements.yaml`](../golden/v1/rules-first/requirements.yaml) is the blind export (id, split and requirement only). [`golden/v1/rules-first/rules.yaml`](../golden/v1/rules-first/rules.yaml) holds the drafted rules: per case a RuleSpeak statement (arm C) and a plain sentence (arm D) for each rule, the open questions, a proposed behaviour and a tag. [`tools/golden/rules_first.py`](../tools/golden/rules_first.py) exports, checks, builds the workbook and imports the labels.
 - **Blindness.** The drafting session read only the export. It did not open the reference features, acceptance checks, rubric labels, screen results or labelling sheets. `build` and `import` read `expected.behavior` and nothing else from `expected`, to lock the ask cases' questions, and a test checks that no reference feature or acceptance check reaches the workbook.
@@ -82,7 +82,17 @@ The rules for all 60 cases are drafted and waiting for Joel's validation.
 - **Tags as drafted.** 42 cases *restate the criteria* and 14 *make a limit or condition precise*. A case becomes *adds information* when Joel answers one of its open questions.
 - **Prose for corrected rules.** The plain sentences were drafted beside the rules so Joel can spot-check 15 of them now. After import, any corrected or added rule is marked `prose_status: to write`, and its sentence is rewritten from the validated rule before the freeze. `check` fails until that is done.
 
-Next steps: Joel fills the workbook (about 1 to 1.5 hours), `rules_first.py import` writes it back, the remaining prose is written, `check` passes, and the file is frozen and committed before the Colab run.
+**Validation (2026-12-01, revised the same day).** In his revised workbook Joel agreed with 70 of the 96 drafted statements, corrected 24 and dropped 2 (T3-B2-006 R2 and T3-B2-008 R2, both "the criterion does not entail the converse"). The corrections fall into three groups:
+
+- Removing an "only" the requirement does not state, which turns a restricted permission into a plain permission (T3-P008, T3-B2-014, T3-B2-015, T3-B2-018).
+- Narrowing a rule's scope (T3-P004, T3-P018, T3-P019, T3-B2-030).
+- Writing his own answers into the rule (expiry at exactly the limit in T3-P001 and T3-B2-024, one fee rounded to the cent in T3-P006, half-day rounding in T3-B2-034, "await approval" rather than "approved before payment" in T3-P003 and T3-B2-028).
+
+He added 20 statements, mostly the positive side the draft left implicit (T3-B2-026 "an owner may delete the team"). He answered all 39 open questions outside the ask cases with policy assumptions. He marked 3 of the 15 sampled plain sentences as stronger than their rule (T3-P005 R1, T3-P012 R2, T3-B2-027 R1), and those were rewritten.
+
+**After import.** For 8 answers, one of Joel's rules already states the answer, recorded as `stated_by` on the question. Each of the other 31 answers was written as a statement and plain sentence (`from: owner answer Qn`), 33 in all. An answer recorded only on the question would never reach arms C or D. One statement failed the checker and got the smallest form fix, recorded as `form_fix`: T3-P019 R2 lacked a determiner. Plain sentences for restricted permissions state the same necessary condition ("is not sold unless …"), not a guarantee. The frozen file has 147 statements in 56 cases, all passing the checker with no review finding, and 33 cases are tagged *adds information*. `FROZEN.sha256` holds its digest, and `eval.arms.load_rules` refuses the file if it changes.
+
+**Running R1.** `determinagent.eval.arms` defines the arms. A uses prompt 1.4.0 with the requirement's own criteria. B is the current default (1.5.0 plus the expected tests). C and D use 1.6.0-rules and 1.6.0-prose, which differ from 1.5.0 only in the sentence that introduces the extra criteria, and append each statement (RuleSpeak or plain sentence) as a numbered criterion marked "(business rule)". The coverage check therefore asks for a scenario per rule, which is mitigation 3's rule-to-scenario trace. The notebook's `r1` preset runs the four arms on Qwen3 8B in one session and writes one run file per arm.
 
 ### Blind scoring
 
