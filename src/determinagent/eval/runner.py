@@ -373,7 +373,13 @@ def _is_rs_ref(ref: str) -> bool:
     return len(ref) == 5 and ref.startswith("RS-") and ref[3:].isdigit()
 
 
-def _output(task: str, reply: dict[str, Any], request: dict[str, Any], chk: rulespeak.RuleSpeakResult | None) -> dict:
+def _output(
+    task: str,
+    reply: dict[str, Any],
+    request: dict[str, Any],
+    chk: rulespeak.RuleSpeakResult | None,
+    n_criteria: int | None = None,
+) -> dict:
     vocab = request["payload"].get("vocabulary")
     if task == "rulespeak_generation":
         statements = []
@@ -422,7 +428,9 @@ def _output(task: str, reply: dict[str, Any], request: dict[str, Any], chk: rule
         if assumptions:
             js["assumptions"] = assumptions
         return js
-    n = len(request["payload"]["requirement"].get("acceptance_criteria", []))
+    # An R1 arm keeps coverage of every criterion it gave the model, so the rule-to-scenario
+    # trace survives in the run file; otherwise only the requirement's own criteria are kept.
+    n = n_criteria if n_criteria is not None else len(request["payload"]["requirement"].get("acceptance_criteria", []))
     out: dict[str, Any] = {
         "covered_criteria": _covered(reply, n),
         "questions": _questions(reply["questions"]),
@@ -607,7 +615,7 @@ def run_case(
             if task == "rulespeak_generation":
                 # Kept for diagnosis: which checklist items the model marked open.
                 record["ambiguity"] = {k: reply["ambiguity"][k]["words"] for k in _open_items(reply)}
-            resp = _response(case, "resolved", _output(task, reply, request, chk))
+            resp = _response(case, "resolved", _output(task, reply, request, chk, n_criteria))
             errs = contracts.validate("response", resp)
             if errs:
                 resp = _response(case, "violated", code="OUTPUT_SCHEMA_INVALID", why="; ".join(map(str, errs[:3])))

@@ -178,6 +178,19 @@ def test_arm_run_checks_coverage_against_the_arms_criteria():
     feedback = fake.calls[1]["messages"][-1]["content"]
     assert f"{list(range(1, n))} are not tested" in feedback
 
+    # A reply that covers every criterion keeps the rule-to-scenario trace in the output.
+    light = [
+        {"keyword": "Given", "text": "an order weighing 20 kg"},
+        {"keyword": "When", "text": "the warehouse manager reviews the order"},
+        {"keyword": "Then", "text": "the order is not flagged for a two-person lift"},
+    ]
+    sc2 = {"name": "Order at the limit", "criteria": [], "steps": light, "examples": {"columns": [], "rows": []}}
+    full = {**reply, "scenarios": [{**sc, "criteria": list(range(n))}, {**sc2, "criteria": list(range(n))}]}
+    rec = run_case(case, FakeAdapter([full]), retries=0, arm=arms.ARMS["C"], rules=rules)
+    assert rec["response"]["status"] == "resolved", rec.get("problems")
+    covered = rec["response"]["output"]["covered_criteria"]
+    assert [c["criterion"] for c in covered] == list(range(n))
+
 
 def test_unfrozen_or_edited_rules_are_refused(tmp_path):
     arms = _arms()
