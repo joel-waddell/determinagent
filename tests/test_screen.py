@@ -4,6 +4,7 @@ import json
 import os
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -140,3 +141,50 @@ def test_screen_allows_600s_per_model_call_and_records_it(repo, tmp_path, monkey
     runs2 = tmp_path / "runs2"
     screen.run_screen(_cfg(arms=[]), runs2, tmp_path / "z2.zip", adapter_for=_adapter(), pull_models=False)
     assert json.loads((runs2 / screen.MANIFEST).read_text())["model_timeout_s"] == 900
+
+
+def test_deadline_stops_cleanly_and_a_new_session_resumes_from_the_zip(repo, tmp_path, monkeypatch):
+    runs, zp = tmp_path / "runs", tmp_path / "z.zip"
+    calls = []
+    # A deadline already past: nothing runs, and the zip and manifest say the run stopped.
+    screen.run_screen(_cfg(), runs, zp, adapter_for=_adapter(counter=calls), pull_models=False, deadline=0)
+    assert calls == []
+    assert json.loads((runs / screen.MANIFEST).read_text())["status"].startswith("stopped")
+
+    # Stop mid-arm A: the deadline passes after the second case.
+    runs2 = tmp_path / "runs2"
+    calls2 = []
+    real_time = screen.time
+    monkeypatch.setattr(screen, "time", SimpleNamespace(time=lambda: 0 if len(calls2) < 2 else 10**12))
+    screen.run_screen(_cfg(), runs2, zp, adapter_for=_adapter(counter=calls2), pull_models=False, deadline=1)
+    monkeypatch.setattr(screen, "time", real_time)
+    assert len(calls2) == 2
+    with zipfile.ZipFile(zp) as z:
+        names = set(z.namelist())
+    assert "qwen3_8b-arm-A.jsonl.partial" in names and "qwen3_8b-arm-A.jsonl" not in names
+    m = json.loads(zipfile.ZipFile(zp).read(screen.MANIFEST))
+    assert m["status"].startswith("stopped")
+
+    # A new session (fresh runs/) seeded from that zip runs only the cases left.
+    runs3 = tmp_path / "runs3"
+    copied = screen.seed_runs(runs3, zp, "test")
+    assert "qwen3_8b-arm-A.jsonl.partial" in copied
+    calls3 = []
+    screen.run_screen(_cfg(), runs3, tmp_path / "z3.zip", adapter_for=_adapter(counter=calls3), pull_models=False)
+    assert len(calls3) == 2 + 4  # the two cases left of arm A, then all of arm B
+    assert json.loads((runs3 / screen.MANIFEST).read_text())["status"] == "complete"
+
+
+def test_seed_runs_skips_another_screen_and_keeps_existing_files(repo, tmp_path):
+    runs, zp = tmp_path / "runs", tmp_path / "z.zip"
+    screen.run_screen(_cfg(), runs, zp, adapter_for=_adapter(), pull_models=False)
+    assert screen.seed_runs(tmp_path / "other", zp, "r1") == []
+    target = tmp_path / "target"
+    target.mkdir()
+    (target / "qwen3_8b-arm-A.jsonl").write_text("mine\n")
+    copied = screen.seed_runs(target, zp, "test")
+    assert "qwen3_8b-arm-A.jsonl" not in copied and "qwen3_8b-arm-B.jsonl" in copied
+    assert "summary.csv" not in copied
+    assert (target / "qwen3_8b-arm-A.jsonl").read_text() == "mine\n"
+    # An unpacked folder works the same way.
+    assert "qwen3_8b-arm-A.jsonl" in screen.seed_runs(tmp_path / "from-dir", runs, "test")

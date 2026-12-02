@@ -40,6 +40,23 @@ Results go to `screen-results/<screen>/` (ignored by git): the zip, `runs/`, `co
 
 **The zip** holds what it held before (one JSONL run file per model and arm, `summary.csv`, and `sandbox-info.json` for J2), plus `screen-manifest.json` with the settings, commit, GPU and times. Scoring tools read only the `.jsonl` files, so older tools still work.
 
+## Kaggle: unattended through Save & Run All
+
+The notebook also runs on Kaggle with nobody watching. An interactive draft session is not needed and is not used: it can wait on a GPU for hours ("Draft Session Starting...") and asks whether you are still there, stopping when nobody answers. A committed version runs in the background instead.
+
+1. Once: open the notebook on Kaggle (File → Import Notebook → GitHub, `joel-waddell/determinagent`, `notebooks/slm-screen.ipynb`), then Settings → Accelerator → **GPU T4 x2** and Settings → **Internet on**.
+2. Set `SCREEN` (and any overrides) in the settings cell.
+3. **Save Version** → **Save & Run All (Commit)** → Save. The browser can be closed.
+4. When the version finishes, download `determinagent-<screen>.zip` from the version's **Output** tab.
+
+What the notebook does differently on Kaggle (it reads `KAGGLE_KERNEL_RUN_TYPE`, which is `Batch` for a commit and `Interactive` in the editor):
+
+- The repository is cloned to `/tmp`, so `/kaggle/working`, which becomes the version's Output, holds only the zip. There is no download dialog; the zip is there whether or not anyone is.
+- A commit run passes `--stop-after-hours 11` (less the setup time), because Kaggle ends a version at 12 hours. No case starts after that; the zip and manifest are written and the manifest's status is `stopped: time limit reached...`, so the version ends with its output saved. `STOP_AFTER_HOURS` in the settings cell changes it.
+- Any `determinagent-<screen>.zip` (or unpacked folder with a `screen-manifest.json`) under `/kaggle/input` is passed as `--resume-from`. To finish a stopped screen, add the earlier version's output with **Add Input** → Your Work → Notebooks (if Kaggle won't offer this notebook's own output, upload the zip as a new dataset through **Add Input** → Upload instead; Kaggle unpacks it, which is also handled), then Save & Run All again: the run starts at the next case. A zip from another screen is ignored. `RESUME_FROM` in the settings cell names a source by hand.
+
+Nothing in the notebook asks for input: no secrets, keys or prompts. The `--resume-from` and `--stop-after-hours` options work the same way from the command line.
+
 ## Scoring
 
 ```sh

@@ -320,6 +320,45 @@ def write_zip(runs: pathlib.Path, zip_path: pathlib.Path) -> pathlib.Path:
     return zip_path
 
 
+RUN_FILE_SUFFIXES = (".jsonl", ".jsonl.partial")
+
+
+def seed_runs(runs: pathlib.Path, source: pathlib.Path, screen: str) -> list[str]:
+    """Copy run files from an earlier session's zip (or unpacked folder) into runs/, to resume from them.
+
+    Files already in runs/ are kept, and a ``.partial`` is skipped when its finished run is there.
+    A source whose manifest names another screen is skipped. Returns the names copied.
+    """
+    runs.mkdir(parents=True, exist_ok=True)
+    if source.is_dir():
+        files = {f.name: f.read_bytes for f in source.iterdir() if f.is_file()}
+    elif zipfile.is_zipfile(source):
+        z = zipfile.ZipFile(source)
+        files = {pathlib.PurePath(n).name: (lambda n=n: z.read(n)) for n in z.namelist() if not n.endswith("/")}
+    else:
+        say(f"resume: {source} is not a zip or a folder; skipped")
+        return []
+    if MANIFEST in files:
+        other = json.loads(files[MANIFEST]()).get("screen")
+        if other and other != screen:
+            say(f"resume: {source} is screen {other}, not {screen}; skipped")
+            return []
+    copied = []
+    for name, read in sorted(files.items()):
+        keep = name == MANIFEST or name.endswith(RUN_FILE_SUFFIXES)
+        if not keep or (runs / name).exists():
+            continue
+        if name.endswith(".jsonl.partial") and (runs / name.removesuffix(".partial")).exists():
+            continue
+        if name.endswith(".jsonl") and (runs / f"{name}.partial").exists():
+            (runs / f"{name}.partial").unlink()  # the finished run replaces a partial one
+        (runs / name).write_bytes(read())
+        copied.append(name)
+    if copied:
+        say(f"resume: {len(copied)} file(s) from {source}: {', '.join(copied)}")
+    return copied
+
+
 def pull(model: str) -> bool:
     say(f"\n=== {model}: pulling")
     t0 = time.time()
@@ -348,8 +387,14 @@ def run_screen(
     remove_after_run: bool = True,
     adapter_for=None,
     pull_models: bool = True,
+    deadline: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Run every model (and arm) not already run, writing as it goes. Returns the summary rows."""
+    """Run every model (and arm) not already run, writing as it goes. Returns the summary rows.
+
+    With ``deadline`` (a ``time.time()`` value), no case starts after it: the run stops cleanly with
+    the zip current and the manifest's status ``stopped``, so a session with a hard limit (a Kaggle
+    commit has 12 hours) ends with its output saved, and the next session resumes from that zip.
+    """
     from . import arms as r1_arms
     from .runner import run_case
 
@@ -390,7 +435,10 @@ def run_screen(
 
     summary: list[dict[str, Any]] = []
     failed: list[str] = []
+    stopped = False
     for model in cfg["models"]:
+        if stopped:
+            break
         pulled = False
         for arm in arms:
             label = model if arm is None else f"{model} arm {arm}"
@@ -400,6 +448,9 @@ def run_screen(
                 say(f"{label}: already run, skipping")
                 summary += summarize(cases, cfg["tasks"], label, _read_jsonl(out), labels)
                 continue
+            if deadline is not None and time.time() >= deadline:
+                stopped = True
+                break
             if not pulled and pull_models:
                 if not pull(model):
                     failed.append(model)
@@ -419,6 +470,9 @@ def run_screen(
                 for i, case in enumerate(cases, 1):
                     if case["id"] in done:
                         continue
+                    if deadline is not None and time.time() >= deadline:
+                        stopped = True
+                        break
                     rec = run_case(case, adapter, retries=cfg["retries"], arm=arm_def, rules=rules)
                     fh.write(json.dumps(rec) + "\n")
                     fh.flush()
@@ -427,6 +481,10 @@ def run_screen(
                     say(f"  [{i}/{len(cases)}] {case['id']} {status} ({rec['latency_ms'] / 1000:.0f}s)")
                     # Keep the zip current, so whatever stops the run, the zip holds every finished case.
                     write_zip(runs, zip_path)
+            if stopped:
+                say(f"{label}: time limit reached after {len(done)} of {len(cases)} cases; stopping")
+                write_zip(runs, zip_path)
+                break
             recs = [done[c["id"]] for c in cases]
             out.write_text("".join(json.dumps(r) + "\n" for r in recs))
             partial.unlink()
@@ -443,10 +501,13 @@ def run_screen(
             manifest_path.write_text(json.dumps(manifest, indent=2))
             write_summary(runs, summary)
             write_zip(runs, zip_path)
-        if remove_after_run and pulled:
+        if remove_after_run and pulled and not stopped:
             subprocess.run(["ollama", "rm", model], capture_output=True)
 
-    manifest["status"] = "failed: " + ", ".join(failed) if failed else "complete"
+    if stopped:
+        manifest["status"] = "stopped: time limit reached; run again with this zip to resume"
+    else:
+        manifest["status"] = "failed: " + ", ".join(failed) if failed else "complete"
     manifest["finished_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
     manifest_path.write_text(json.dumps(manifest, indent=2))
     write_summary(runs, summary)
@@ -462,6 +523,9 @@ def cmd_run(a: argparse.Namespace) -> int:
     runs = pathlib.Path(a.runs_dir) if a.runs_dir else pathlib.Path("runs")
     zip_path = pathlib.Path(a.zip) if a.zip else work / f"determinagent-{cfg['screen']}.zip"
     runs.mkdir(parents=True, exist_ok=True)
+    for src in a.resume_from or []:
+        seed_runs(runs, pathlib.Path(src), cfg["screen"])
+    deadline = time.time() + a.stop_after_hours * 3600 if a.stop_after_hours else None
     say("GPU:", gpu_name())
     if a.dry_run:
         from .runner import prepare
@@ -473,7 +537,7 @@ def cmd_run(a: argparse.Namespace) -> int:
     if "js_generation" in cfg["tasks"]:
         ensure_node(a.setup, runs)
     ensure_ollama(a.setup)
-    summary = run_screen(cfg, runs, zip_path, remove_after_run=not a.keep_models)
+    summary = run_screen(cfg, runs, zip_path, remove_after_run=not a.keep_models, deadline=deadline)
     say("\nSaved", zip_path)
     for r in summary:
         say(f"{r['model']:<28} {r['task']:<22} success {r['task_success']:.0%}  rubric unjudged {r['rubric_unjudged']}")
@@ -687,6 +751,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     r.add_argument("--runs-dir", help="default: runs/ in the repository")
     r.add_argument("--zip", help="zip path (default: <work-dir>/determinagent-<screen>.zip)")
+    r.add_argument(
+        "--resume-from",
+        action="append",
+        help="an earlier session's zip or unpacked folder to resume from (repeatable)",
+    )
+    r.add_argument(
+        "--stop-after-hours",
+        type=float,
+        help="start no case after this many hours, then save and stop cleanly (for a session with a hard limit)",
+    )
     r.add_argument("--dry-run", action="store_true", help="print the settings and the case count; run nothing")
     s = sub.add_parser("score", help="score a screen zip on the deterministic checks and existing rubric labels")
     s.add_argument("zip")
