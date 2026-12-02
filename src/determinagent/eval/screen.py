@@ -79,6 +79,7 @@ PRESETS: dict[str, dict[str, Any]] = {
 
 OLLAMA_URL = "http://localhost:11434"
 MANIFEST = "screen-manifest.json"
+SCREEN_TIMEOUT_S = 600
 SUMMARY_FIELDS = [
     "model",
     "task",
@@ -352,6 +353,10 @@ def run_screen(
     from . import arms as r1_arms
     from .runner import run_case
 
+    # Qwen3 8B's reasoning runs past the adapter's 120 s default on a T4 (7 of the first 11 R1 cases timed out
+    # there on 2026-12-01). A timeout scores as a failure that has nothing to do with the prompt, so screens
+    # allow 600 s unless DETERMINAGENT_TIMEOUT_S says otherwise.
+    os.environ.setdefault("DETERMINAGENT_TIMEOUT_S", str(SCREEN_TIMEOUT_S))
     if adapter_for is None:
         from ..models import from_spec
 
@@ -370,6 +375,7 @@ def run_screen(
         {
             "screen": cfg["screen"],
             "settings": {k: cfg[k] for k in ("golden", "tasks", "models", "arms", "limit", "retries")},
+            "model_timeout_s": float(os.environ.get("DETERMINAGENT_TIMEOUT_S", 120)),
             "cases": len(cases),
             "commit": git_commit(),
             "gpu": gpu_name(),

@@ -1,6 +1,7 @@
 """The headless screen runner (determinagent.eval.screen): resume, zip layout and scoring."""
 
 import json
+import os
 import zipfile
 from pathlib import Path
 
@@ -126,3 +127,16 @@ def test_cut_off_first_line_is_not_appended_to(repo, tmp_path):
     calls2 = []
     screen.run_screen(_cfg(arms=[]), runs, zp, adapter_for=_adapter(counter=calls2), pull_models=False)
     assert len(calls2) == len(cases) - 2
+
+
+def test_screen_allows_600s_per_model_call_and_records_it(repo, tmp_path, monkeypatch):
+    # A T4 needs more than the adapter's 120 s default for Qwen3 8B; a timeout would score as a failure.
+    monkeypatch.delenv("DETERMINAGENT_TIMEOUT_S", raising=False)
+    runs, zp = tmp_path / "runs", tmp_path / "determinagent-test.zip"
+    screen.run_screen(_cfg(arms=[]), runs, zp, adapter_for=_adapter(), pull_models=False)
+    assert os.environ["DETERMINAGENT_TIMEOUT_S"] == "600"
+    assert json.loads((runs / screen.MANIFEST).read_text())["model_timeout_s"] == 600
+    monkeypatch.setenv("DETERMINAGENT_TIMEOUT_S", "900")
+    runs2 = tmp_path / "runs2"
+    screen.run_screen(_cfg(arms=[]), runs2, tmp_path / "z2.zip", adapter_for=_adapter(), pull_models=False)
+    assert json.loads((runs2 / screen.MANIFEST).read_text())["model_timeout_s"] == 900
