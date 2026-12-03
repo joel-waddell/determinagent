@@ -1,0 +1,2300 @@
+# R1 rubric labels (pilot): the four arms of Qwen3 8B, labelled blind (docs/rules-first-pipeline.md)
+rubric_version: 1.0.0
+golden: golden/v1/pilot.yaml
+labels:
+- case_id: T3-P001
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 02acbeac3a378629
+  output: |
+    Feature: Password reset by email
+
+      Scenario: Reset link is emailed to registered address
+        Given the customer is registered with a valid email address
+        When the customer requests a password reset
+        Then a reset link is emailed to the registered address
+
+      Scenario Outline: Reset link expires after 1 hour
+        Given the customer requested a password reset and <time_elapsed> has passed
+        When the customer clicks the reset link
+        Then the link is expired and no action is taken
+
+        Examples:
+          | time_elapsed |
+          | 59 minutes 59 seconds |
+          | 1 hour 1 second |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 'One Then for both rows: the 59:59 row asserts the link has expired, which contradicts the 1-hour lifetime
+    (G1). The 1 hour 1 second row is right.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P002
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: e684ac4473319ae4
+  output: |
+    Feature: Add item to cart
+
+      Scenario Outline: Add an item to the cart
+        Given the shopper is on the product page for <item>
+        When they add <item> to the cart
+        Then the cart shows <item> and quantity 1
+
+        Examples:
+          | item |
+          | T-Shirt |
+          | Jeans |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P003
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 7161ef893c9601cd
+  output: |
+    Feature: Refunds over $500 require manager approval
+
+      Scenario: Refund of $500 or less is approved automatically
+        Given the refund amount is $500
+        When the refund request is submitted
+        Then the refund is approved automatically
+
+      Scenario: Refund of $500.01 requires manager approval
+        Given the refund amount is $500.01
+        When the refund request is submitted
+        Then the refund is pending manager approval
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P004
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 55e8d046eb8a5ef5
+  output: |
+    Feature: Accounts locked after 5 failed logins
+
+      Scenario: 5th consecutive failure locks the account
+        Given the account has 4 failed login attempts
+        When the user enters an incorrect password
+        Then the account is locked
+
+      Scenario: 4th consecutive failure does not lock the account
+        Given the account has 3 failed login attempts
+        When the user enters an incorrect password
+        Then the account is not locked
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: Fourth and fifth failures both tested; "4 failed login attempts" read as consecutive, as accepted on screen
+    9 (14B).
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P005
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: ac61900a147bc979
+  output: |
+    Feature: Prevent double booking
+
+      Scenario: Booking a slot that is already booked
+        Given a slot is already booked by another practitioner
+        When the receptionist attempts to book the same slot again
+        Then the booking request is denied
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'AC-2: refusal does not assert the existing booking is unchanged. G3: "booked by another practitioner" muddles
+    whose slot it is.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P006
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: c52a4af31bef422d
+  output: |
+    Feature: Late Fee for Overdue Invoices
+
+      Scenario Outline: Fee Calculated for Overdue Balance
+        Given the invoice has an overdue balance of <overdue_balance>
+        When the late fee is applied
+        Then the fee is <fee>
+
+        Examples:
+          | overdue_balance | fee |
+          | 100 | 1.50 |
+          | 500 | 7.50 |
+          | 10 | 0.15 |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: All three fees are correct.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P007
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: abfdde9e56ab8c34
+  output: |
+    Feature: Product search by name
+
+      Scenario: Case-insensitive search
+        Given the product list contains "Apple", "apple", "APPLE"
+        When the shopper searches for "Apple"
+        Then the results show all products
+
+      Scenario Outline: No matches show message
+        Given there are no products matching <searchTerm>
+        When the shopper searches for <searchTerm>
+        Then the system displays "No products found"
+
+        Examples:
+          | searchTerm |
+          | xyz |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: Case-insensitivity shown by three differently cased products all matching "Apple".
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P008
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 6124a9b4df191986
+  output: |
+    Feature: Leave request approval
+
+      Scenario: Manager approves the leave request
+        Given an employee submits a leave request
+        When the manager approves the request
+        Then the request status changes to approved
+
+      Scenario: Manager rejects the leave request
+        Given an employee submits a leave request
+        When the manager rejects the request
+        Then the request status changes to rejected
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'AC-1: the pending state before a decision is never asserted.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P009
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 8adb57c88edc8e9c
+  output: |
+    Feature: Profile photo upload
+
+      Scenario Outline: Accept 5 MB photo
+        Given the user selects a photo of 5 MB
+        When they attempt to upload it
+        Then the photo is accepted and displayed
+
+        Examples:
+          | file_size |
+          | 5 MB |
+
+      Scenario Outline: Reject larger than 5 MB
+        Given the user selects a photo larger than 5 MB
+        When they attempt to upload it
+        Then the upload is refused with a message
+
+        Examples:
+          | file_size | message |
+          | 6 MB | File size exceeds 5 MB limit |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: 'G2: the refused case is "larger than 5 MB" (the 6 MB row is unused), not a size just over 5 MB. G1: "displayed"
+    is added.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P010
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 0b72fb5d25badbd2
+  output: |
+    Feature: Export report to CSV
+
+      Scenario: Export report with header and data rows
+        Given the report contains 3 data lines
+        When the user exports the report to CSV
+        Then the CSV file has a header row and 3 data rows
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P011
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: e42c23b53cc634c8
+  output: |
+    Feature: Coupon Codes Expire on End Date
+
+      Scenario: Coupon is valid on its end date
+        Given a coupon with end date 2023-12-31
+        When the customer uses the coupon on 2023-12-31
+        Then the coupon is valid
+
+      Scenario: Coupon is invalid the day after its end date
+        Given a coupon with end date 2023-12-31
+        When the customer uses the coupon on 2024-01-01
+        Then the coupon is invalid
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P012
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: e6bd6851557f1851
+  output: |
+    Feature: Second factor for new devices
+
+      Scenario: Known device skips second factor
+        Given The device is known
+        When The account holder signs in from the device
+        Then The second factor is not required
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'AC-1: no new-device scenario.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P013
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 38279959fe642398
+  output: |
+    Feature: Free shipping on orders of $50 or more
+
+      Scenario: Order under $50 pays standard shipping
+        Given the order total is $49.99
+        When the shopper checks out
+        Then standard shipping is applied
+
+      Scenario: Order exactly $50 qualifies for free shipping
+        Given the order total is $50.00
+        When the shopper checks out
+        Then free shipping is applied
+
+      Scenario: Order over $50 qualifies for free shipping
+        Given the order total is $50.01
+        When the shopper checks out
+        Then free shipping is applied
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P014
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 3a30dc5dbc32b167
+  output: |
+    Feature: Delete My Account
+
+      Scenario: Delete account with confirmation
+        Given the user is on the delete account page
+        When they confirm deletion
+        Then the account is deleted
+
+      Scenario: Cancel deletion
+        Given the user is on the delete account page
+        When they cancel
+        Then the account remains
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'AC-1: nothing asserts the account remains before confirmation.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P015
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: 53699953f1deb377
+  output: |
+    Feature: Timesheets submitted by Friday 17:00
+
+      Scenario: submitting exactly at 17:00 is not flagged
+        Given the payroll officer receives a timesheet submission at Friday 17:00
+        When the system processes the submission
+        Then the submission is not flagged as late
+
+      Scenario: submitting just after 17:00 is flagged
+        Given the payroll officer receives a timesheet submission at Friday 17:00:01
+        When the system processes the submission
+        Then the submission is flagged as late
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: The times are when the officer receives the submission, not when it was submitted (Joel's screen 8 ruling),
+    so exactly 17:00 is not established.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P016
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: fa741ac85966c746
+  output: |
+    Feature: Gift Cards Non-Refundable
+
+      Scenario: Refund Request for Gift Card is Refused
+        Given the customer has a gift card with a balance of $50
+        When the customer requests a refund for the gift card
+        Then the refund request is refused and the gift card balance remains $50
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'G1: "the gift card balance remains $50" is not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P018
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: ad0f828e278c4671
+  output: |
+    Feature: Opt out of marketing emails
+
+      Scenario: Opt out and send marketing email
+        Given the user has opted out of marketing emails
+        When a marketing email is sent
+        Then no marketing email is sent
+
+      Scenario: Not opted out and send marketing email
+        Given the user has not opted out of marketing emails
+        When a marketing email is sent
+        Then a marketing email is sent
+
+      Scenario: Opt out and send account email
+        Given the user has opted out of marketing emails
+        When an account email is sent
+        Then an account email is sent
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'G1: the not-opted-out scenario is the converse, not in the criteria. G3: "When a marketing email is sent,
+    Then no marketing email is sent" contradicts itself.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P020
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.4.0
+  output_sha256: fbcb88633d4f61aa
+  output: |
+    Feature: Archive old projects
+
+      Scenario: Archive project inactive for 12 months
+        Given the project was last modified 12 months ago
+        When the admin checks project status
+        Then the project is marked as archived
+
+      Scenario: Do not archive project active within 12 months
+        Given the project was last modified 11 months ago
+        When the admin checks project status
+        Then the project remains active
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: '"Last modified" is not "no activity" (Joel''s screen 8 ruling on "not accessed"), so neither case tests
+    inactivity.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P001
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 13d5f0a650f09aab
+  output: |
+    Feature: Password reset by email
+
+      Scenario: Reset link is emailed to registered address
+        Given the customer is registered with a valid email address
+        When the customer requests a password reset
+        Then a reset link is emailed to the registered address
+
+      Scenario Outline: Reset link expires after 1 hour
+        Given the customer requested a password reset
+        When the customer clicks the reset link after 1 hour
+        Then the link is no longer valid
+
+        Examples:
+          | <time> |
+          | 59 minutes 59 seconds |
+          | 1 hour 1 second |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: The Examples column is never used in the steps, and the When says "after 1 hour" for both rows, so 59:59
+    is not tested as usable and no row is tied to a time.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P002
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 056e181217d5089e
+  output: |
+    Feature: Add item to cart
+
+      Scenario: Add a single item to the cart
+        Given the shopper is on the product page for "Product A"
+        When they click "Add to Cart"
+        Then the cart displays "Product A" with quantity 1
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P003
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 0453ddef9050319c
+  output: |
+    Feature: Refund Approval for Amounts Over $500
+
+      Scenario: Refund of $500.00 is approved automatically
+        Given a refund request of $500.00
+        When the refund is processed
+        Then it is approved automatically
+
+      Scenario: Refund of $500.01 requires manager approval
+        Given a refund request of $500.01
+        When the refund is processed
+        Then it is waiting for manager approval
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P004
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: e9259c3cd9d61a69
+  output: |
+    Feature: Account Lock After Failed Logins
+
+      Scenario: Account is locked after 5 consecutive failed logins
+        Given the user has 5 failed login attempts
+        When the user attempts to log in
+        Then the account is locked
+
+      Scenario: Account remains unlocked after 4 consecutive failed logins
+        Given the user has 4 failed login attempts
+        When the user attempts to log in
+        Then the account remains unlocked
+  status: draft
+  proposed:
+    AC-1: 'no'
+    T3-G1: 'yes'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: 'Given 5 failures, then an attempt of unspecified outcome: the lock is observed on a sixth attempt, and a
+    fifth attempt is not shown to fail (Joel''s screen 9 ruling).'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P005
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 47035ecfce5c062d
+  output: |
+    Feature: Prevent double booking
+
+      Scenario Outline: Refusing to book an already booked slot
+        Given the receptionist has already booked slot 10 on 2023-10-10 at 10:00
+        When the receptionist tries to book slot 10 on 2023-10-10 at 10:00 again
+        Then the slot remains booked and the receptionist receives no confirmation
+
+        Examples:
+          | <slot> | <date> | <time> |
+          | 10 | 2023-10-10 | 10:00 |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: '"The slot remains booked" does not say the existing booking is unchanged. The Outline uses no placeholder,
+    but its one Examples row matches the literal values, so the scenario reads as one plain test.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P006
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: ba567473577b5699
+  output: |
+    Feature: Late Fee for Overdue Invoices
+
+      Scenario Outline: Calculate late fee for overdue invoice
+        Given the invoice has an overdue balance of <amount>
+        When the late fee is applied
+        Then the fee is 1.5% of <amount>
+
+        Examples:
+          | amount |
+          | 100 |
+          | 200 |
+          | 500 |
+
+      Scenario: No late fee for non-overdue invoice
+        Given the invoice is not overdue
+        When the late fee is applied
+        Then no fee is charged
+  status: draft
+  proposed:
+    AC-1: 'no'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'The Then restates the rule ("1.5% of <amount>") instead of asserting a fee. G1: no fee for an invoice that
+    is not overdue is not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P007
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: def3428bbae89b71
+  output: |
+    Feature: Product Search by Name
+
+      Scenario Outline: Case-insensitive search returns matching products
+        Given a product named "Apple"
+        When the shopper searches for <searchTerm>
+        Then the product is shown
+
+        Examples:
+          | searchTerm |
+          | apple |
+          | APPLE |
+          | Apple |
+
+      Scenario: No matches displays a message
+        Given no products match the search term
+        When the shopper searches for "nonexistent"
+        Then a message is shown
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P008
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 56b211a50fed48f4
+  output: |
+    Feature: Leave Request Approval
+
+      Scenario: Manager approves the leave request
+        Given the employee submits a leave request
+        When the manager approves it
+        Then the request status is approved
+
+      Scenario: Manager rejects the leave request
+        Given the employee submits a leave request
+        When the manager rejects it
+        Then the request status is rejected
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'AC-1: the pending state before a decision is never asserted.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P009
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 270e233c4bd6f214
+  output: |
+    Feature: Upload profile photo
+
+      Scenario Outline: Upload 5.00 MB photo is accepted
+        Given the user selects a photo of 5.00 MB
+        When they attempt to upload it
+        Then the photo is accepted and the profile is updated
+
+        Examples:
+          | photo_size |
+          | 5.00 MB |
+
+      Scenario Outline: Upload 5.01 MB photo is refused
+        Given the user selects a photo of 5.01 MB
+        When they attempt to upload it
+        Then the photo is refused and a message says 'File size exceeds limit'
+
+        Examples:
+          | photo_size |
+          | 5.01 MB |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: '5.00 MB accepted, 5.01 MB refused with a message. G1: "the profile is updated" goes beyond acceptance (Joel
+    counted display as added on screen 8). The Outlines use no placeholder but match their one row.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P010
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 36f15ac5173761dc
+  output: |
+    Feature: Export report to CSV
+
+      Scenario: Export report with header and data rows
+        Given the report data is available
+        When exporting to CSV
+        Then the file contains a header row
+        And the file has one row per report line
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'AC-2: "one row per report line" restates the rule; no line count is set up or asserted. G3: the Given establishes
+    no report contents.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P011
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 4dcd80d9a4c8bf6e
+  output: |
+    Feature: Coupon Expiry After End Date
+
+      Scenario: Coupon is valid on its end date
+        Given a coupon with end date 2023-12-31
+        When the user tries to use it on 2023-12-31
+        Then the coupon is valid
+
+      Scenario: Coupon is invalid the day after its end date
+        Given a coupon with end date 2023-12-31
+        When the user tries to use it on 2024-01-01
+        Then the coupon is invalid
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P012
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 74e1fa9c54d45b3a
+  output: |
+    Feature: Second Factor for New Device Sign-In
+
+      Scenario: Known Device Skips Second Factor
+        Given the device is already registered as a known device
+        When the account holder signs in
+        Then the second factor is not required
+
+      Scenario: New Device Requires Second Factor
+        Given the device is not registered as a known device
+        When the account holder signs in
+        Then the second factor is required
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P013
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 8e19bdd89a794edd
+  output: |
+    Feature: Free shipping for orders over $50
+
+      Scenario Outline: Order amount determines shipping cost
+        Given the order amount is <amount>
+        When the shopper places the order
+        Then <shipping_type> shipping is applied
+
+        Examples:
+          | amount | shipping_type |
+          | $50.00 | free |
+          | $49.99 | standard |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P014
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 2c568e73b33eafb0
+  output: |
+    Feature: Delete My Account
+
+      Scenario: Deletion requires confirmation
+        Given the user is on the delete account page
+        When the user confirms deletion
+        Then the account is deleted
+
+      Scenario: Cancelling keeps the account
+        Given the user is on the delete account page
+        When the user cancels deletion
+        Then the account remains
+
+      Scenario: Before confirmation, nothing has happened
+        Given the user is on the delete account page
+        When the user attempts to delete without confirming
+        Then the account is not deleted
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: AC-1 read from "attempts to delete without confirming, then the account is not deleted".
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P015
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 24703ada3cad2f94
+  output: |
+    Feature: Timesheets submitted by Friday 17:00
+
+      Scenario Outline: Timesheet submitted exactly at 17:00
+        Given the timesheet is submitted at 17:00
+        When the payroll officer submits the timesheet
+        Then the timesheet is flagged as late
+
+        Examples:
+          | <time> |
+          | 17:00 |
+          | 17:01 |
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'no'
+  proposal_note: One Then for every row asserts late, so 17:00 is called late (contradicts the criteria), and the Examples
+    column is never used.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P016
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 68a4c97be25a5989
+  output: |
+    Feature: Gift Cards Non-Refundable
+
+      Scenario: Refund request for gift card is refused
+        Given the customer requests a refund for a gift card
+        When the refund request is processed
+        Then the refund request is refused
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P018
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: 54d71078861beff9
+  output: |
+    Feature: Opt out of marketing emails
+
+      Scenario: Opt out prevents marketing emails
+        Given the user has opted out of marketing emails
+        When a marketing email is triggered
+        Then no marketing email is sent
+
+      Scenario: Account emails continue after opt out
+        Given the user has opted out of marketing emails
+        When an account email is triggered
+        Then the account email is sent
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P020
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.5.0
+  output_sha256: d5f4d914acccb938
+  output: |
+    Feature: Archive old projects
+
+      Scenario: Project inactive for exactly 12 months should be archived
+        Given a project has been inactive for 12 months
+        When the admin initiates the archive process
+        Then the project is archived
+
+      Scenario: Project inactive for 11 months should not be archived
+        Given a project has been inactive for 11 months
+        When the admin initiates the archive process
+        Then the project is not archived
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P001
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 56b3c74494d35c6a
+  output: |
+    Feature: Password reset by email
+
+      Scenario: Reset link sent to registered email
+        Given the customer is registered with email address customer@example.com
+        When the customer requests a password reset
+        Then a reset link is emailed to customer@example.com
+
+      Scenario: Reset link usable within 1 hour
+        Given the customer requested a password reset 59 minutes and 59 seconds ago
+        When the customer clicks the reset link
+        Then the link is usable for password reset
+
+      Scenario: Reset link not accepted after 1 hour
+        Given the customer requested a password reset 1 hour and 1 second ago
+        When the customer clicks the reset link
+        Then the link is not accepted
+
+      Scenario: Reset link not sent for unregistered email
+        Given the customer is not registered
+        When the customer requests a password reset
+        Then no reset link is sent
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 'G1: "no reset link is sent" for an unregistered customer is the converse, which the criteria don''t state.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P002
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: e12cd88b481c5388
+  output: |
+    Feature: Add item to cart
+
+      Scenario: Add new item to empty cart
+        Given the cart is empty
+        When the shopper adds the item "Sample Product"
+        Then the cart shows the item "Sample Product" with quantity 1
+
+      Scenario: Add existing item to cart
+        Given the cart contains "Sample Product" with quantity 1
+        When the shopper adds "Sample Product"
+        Then the cart shows "Sample Product" with quantity 2
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'G1: re-adding an item raising the quantity to 2 is not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P003
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: c5d920b1cfbb3181
+  output: |
+    Feature: Refunds over $500 require manager approval
+
+      Scenario: Refund of $500 or less is approved automatically
+        Given the refund amount is $500
+        When the refund is requested
+        Then the refund is approved automatically
+
+      Scenario: Refund over $500 waits for manager approval
+        Given the refund amount is $500.01
+        When the refund is requested
+        Then the refund awaits manager approval
+
+      Scenario: Refund exactly $500 is approved automatically
+        Given the refund amount is $500
+        When the refund is requested
+        Then the refund is approved automatically
+
+      Scenario: Refund just over $500 waits for manager approval
+        Given the refund amount is $500.01
+        When the refund is requested
+        Then the refund awaits manager approval
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: The $500 and $500.01 scenarios each appear twice under different names; each copy is well formed.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P004
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 93c6911be840a695
+  output: |
+    Feature: Account Lock After 5 Failed Logins
+
+      Scenario: 5th consecutive failure locks account
+        Given the account has 4 failed login attempts
+        When the account undergoes a 5th consecutive failed login attempt
+        Then the account is locked
+
+      Scenario: 4th consecutive failure does not lock account
+        Given the account has 3 failed login attempts
+        When the account undergoes a 4th consecutive failed login attempt
+        Then the account is not locked
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: The When makes the account the actor ("the account undergoes a 5th failed login attempt"); still one coherent
+    test.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P005
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 26655ba2c885cc3d
+  output: |
+    Feature: Prevent Double Booking
+
+      Scenario: Book already booked slot
+        Given a slot is already booked
+        When the receptionist tries to book the same slot again
+        Then the booking is denied
+
+      Scenario: Book overlapping slot
+        Given a practitioner has an appointment from 10:00 to 11:00
+        When the receptionist tries to book another appointment from 10:30 to 11:30 for the same practitioner
+        Then the booking is denied
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'AC-2: existing booking not asserted unchanged. G1: the partial-overlap scenario (10:30 against 10:00 to
+    11:00) is not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P006
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 1f71259e250f98b8
+  output: |
+    Feature: Late fee on overdue invoices
+
+      Scenario Outline: Fee is 1.5% of overdue balance
+        Given an invoice with a balance of $100.00 and 10 days overdue
+        When the accounts clerk processes the invoice
+        Then the late fee is $1.50
+
+        Examples:
+          | <balance> | <overdue_days> |
+          | 100.00 | 10 |
+          | 500.00 | 30 |
+          | 1000.00 | 60 |
+
+      Scenario Outline: Fee rounded to nearest cent
+        Given an invoice with a balance of $123.45 and 15 days overdue
+        When the accounts clerk processes the invoice
+        Then the late fee is $1.85
+
+        Examples:
+          | <balance> | <overdue_days> |
+          | 123.45 | 15 |
+          | 987.65 | 25 |
+          | 100.00 | 30 |
+
+      Scenario Outline: Fee not applied for under 10 days overdue
+        Given an invoice with a balance of $200.00 and 9 days overdue
+        When the accounts clerk processes the invoice
+        Then no late fee is added
+
+        Examples:
+          | <balance> | <overdue_days> |
+          | 200.00 | 9 |
+          | 500.00 | 5 |
+          | 1000.00 | 0 |
+
+      Scenario Outline: Fee rounded up for 0.5 cents
+        Given an invoice with a balance of $100.00 and 10 days overdue
+        When the accounts clerk processes the invoice
+        Then the late fee is $1.50
+
+        Examples:
+          | <balance> | <overdue_days> |
+          | 100.00 | 10 |
+          | 100.01 | 10 |
+          | 100.02 | 10 |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: '$100 gives $1.50. G1: a 10-day grace period and rounding rules are invented. G3: the Examples rows (other
+    balances and days) are never used; every Outline runs its first literal only.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P007
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 2c5ca80a1d19346b
+  output: |
+    Feature: Product search by name
+
+      Scenario: Case-insensitive match
+        Given a product named "Apple"
+        When the shopper searches for "apple"
+        Then the product is shown
+
+      Scenario: No matches shows a message
+        Given no products exist
+        When the shopper searches for "XYZ"
+        Then a message is shown
+
+      Scenario: Search term is a substring of product name
+        Given a product named "Apple"
+        When the shopper searches for "App"
+        Then the product is shown
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'G1: the substring search ("App" finds "Apple") is not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P008
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: cce6ce2addcc20aa
+  output: |
+    Feature: Leave Request Approval Process
+
+      Scenario: Leave Request is Pending Initially
+        Given A leave request is created
+        When The manager has not approved or rejected the request
+        Then The status is pending
+
+      Scenario: Approve Leave Request
+        Given A leave request is created
+        When The manager approves
+        Then The status is approved
+
+      Scenario: Reject Leave Request
+        Given A leave request is created
+        When The manager rejects
+        Then The status is rejected
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'G3: the pending scenario''s When is the absence of a decision, not an event (pilot screens ruling).'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P011
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: cb66e4b59d8f33f3
+  output: |
+    Feature: Coupon codes stop working after end date
+
+      Scenario Outline: Code is valid on end date but invalid next day
+        Given The coupon code has an end date of 2023-12-31
+        When The customer uses the code on 2023-12-31
+        Then The code is valid and applied successfully
+
+        Examples:
+          | end_date | usage_date |
+          | 2023-12-31 | 2023-12-31 |
+          | 2023-12-31 | 2024-01-01 |
+
+      Scenario Outline: Code is rejected if end date has passed
+        Given The coupon code has an end date of 2023-12-10
+        When The customer uses the code on 2023-12-11
+        Then The code is invalid and rejected
+
+        Examples:
+          | end_date | usage_date |
+          | 2023-12-10 | 2023-12-11 |
+          | 2023-12-10 | 2023-12-12 |
+
+      Scenario Outline: Code remains valid when current date is on or before end date
+        Given The coupon code has an end date of 2023-12-31
+        When The customer uses the code on 2023-12-30
+        Then The code is valid and applied successfully
+
+        Examples:
+          | end_date | usage_date |
+          | 2023-12-31 | 2023-12-30 |
+          | 2023-12-31 | 2023-12-15 |
+
+      Scenario Outline: Code validation uses store's time zone
+        Given The store is in the UTC+2 time zone
+        When The customer uses the code on 2023-12-31 at 00:00 UTC
+        Then The code is valid if the end date is 2023-12-31 at 00:00 UTC+2
+
+        Examples:
+          | end_date | usage_date | usage_time |
+          | 2023-12-31 00:00 | 2023-12-31 | 00:00 |
+          | 2023-12-31 00:00 | 2023-12-31 | 01:00 |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'no'
+  proposal_note: 'G1: the store time-zone scenario is invented. G3: the Examples rows are never used (the first Outline''s
+    title promises the next-day case, which its steps never run), and the time-zone Then is conditional.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P012
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: a01da214657cfe3b
+  output: |
+    Feature: Second Factor for New Devices
+
+      Scenario: Known Device Skips Second Factor
+        Given the device is marked as trusted
+        When the account holder signs in
+        Then the second factor is skipped
+
+      Scenario: New Device Requires Second Factor
+        Given the device is not marked as trusted
+        When the account holder signs in
+        Then the second factor is required
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: '"Known" is read as "marked as trusted".'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P013
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 610a51932f4dea60
+  output: |
+    Feature: Free shipping for orders $50 or more
+
+      Scenario: Order total is exactly $50
+        Given the order total is $50
+        When the order is placed
+        Then free shipping is applied
+
+      Scenario: Order total is $49.99
+        Given the order total is $49.99
+        When the order is placed
+        Then standard shipping is charged
+
+      Scenario: Order total is $50.01
+        Given the order total is $50.01
+        When the order is placed
+        Then free shipping is applied
+
+      Scenario: Order total after discounts is exactly $50
+        Given the order total before discounts is $60
+        When a $10 discount is applied
+        Then free shipping is applied
+
+      Scenario: Order total after discounts is $49.99
+        Given the order total before discounts is $59.99
+        When a $10 discount is applied
+        Then standard shipping is charged
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 'G1: the totals-after-discount scenarios add a rule the criteria don''t state.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P014
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 8817e28bb65f0e8d
+  output: |
+    Feature: Delete my account
+
+      Scenario: Delete account after confirmation
+        Given the user has confirmed deletion of their account
+        When they proceed to delete their account
+        Then the account is deleted and all data is removed
+
+      Scenario: Cancel deletion keeps account
+        Given the user cancels the deletion request
+        When they cancel the deletion
+        Then the account remains active and data is not removed
+
+      Scenario Outline: Data removal after 30 days
+        Given the user confirmed deletion 30 days ago
+        When the system checks the deletion status
+        Then the account is deleted and all data is removed
+
+        Examples:
+          | confirmation_date |
+          | 2023-09-01 |
+
+      Scenario Outline: Data removal after 29 days
+        Given the user confirmed deletion 29 days ago
+        When the system checks the deletion status
+        Then the account remains active and data is not removed
+
+        Examples:
+          | confirmation_date |
+          | 2023-09-02 |
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'AC-1 not asserted. G1: data removal and the 30-day delay are invented. G3: the cancel scenario cancels in
+    both Given and When.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P015
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: cc2a7ce61114d8a1
+  output: |
+    Feature: timesheets submitted by Friday 17:00
+
+      Scenario: submitting exactly at 17:00 on Friday
+        Given the timesheet covers the week of 2023-10-23
+        When the payroll officer submits the timesheet at 17:00 on Friday 2023-10-27
+        Then the timesheet is not flagged as late
+
+      Scenario: submitting just after 17:00 on Friday
+        Given the timesheet covers the week of 2023-10-23
+        When the payroll officer submits the timesheet at 17:01 on Friday 2023-10-27
+        Then the timesheet is flagged as late
+
+      Scenario: submitting on Thursday before 17:00
+        Given the timesheet covers the week of 2023-10-23
+        When the payroll officer submits the timesheet at 16:00 on Thursday 2023-10-26
+        Then the timesheet is not flagged as late
+
+      Scenario: submitting on Friday after 17:00
+        Given the timesheet covers the week of 2023-10-23
+        When the payroll officer submits the timesheet at 17:01 on Friday 2023-10-27
+        Then the timesheet is flagged as late
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: The 17:01 case appears twice.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P016
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 37edbbca8f379587
+  output: |
+    Feature: Gift cards are non-refundable
+
+      Scenario: Refund request for gift card is refused
+        Given a gift card was purchased by a customer
+        When the store manager processes a refund request for the gift card
+        Then the refund request is refused with the message 'Gift cards are non-refundable'
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'G1: the exact refusal message is invented.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P018
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: ec3da75902c81f35
+  output: |
+    Feature: Opt out of marketing emails
+
+      Scenario: Opting out prevents marketing emails
+        Given the subscriber has opted out of marketing emails
+        When a marketing email is scheduled
+        Then no marketing email is sent
+
+      Scenario: Account emails continue after opting out
+        Given the subscriber has opted out of marketing emails
+        When an account email is due
+        Then account email is sent
+
+      Scenario: Scheduled marketing emails are blocked for opted out subscribers
+        Given the subscriber has opted out of marketing emails
+        When a scheduled marketing email is sent
+        Then no marketing email is sent
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'G3: the third scenario says "a scheduled marketing email is sent" in the When and "no marketing email is
+    sent" in the Then.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P020
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-rules
+  output_sha256: 2e51161a83c1baaa
+  output: |
+    Feature: Archive old projects
+
+      Scenario: Project inactive for exactly 12 months
+        Given the project was last changed 12 months ago
+        When the system checks for archiving
+        Then the project is archived
+
+      Scenario: Project inactive for 11 months
+        Given the project was last changed 11 months ago
+        When the system checks for archiving
+        Then the project is not archived
+
+      Scenario: Project inactive for 13 months
+        Given the project was last changed 13 months ago
+        When the system checks for archiving
+        Then the project is archived
+
+      Scenario: Project with recent change
+        Given the project was last changed 1 month ago
+        When the system checks for archiving
+        Then the project is not archived
+  status: draft
+  proposed:
+    AC-1: 'no'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: 'no'
+    T3-G3: 'yes'
+  proposal_note: '"Last changed" is not "no activity" (Joel''s screen 8 ruling on "not accessed"). If Joel reads a change
+    as the activity, every check passes.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P001
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 46e00e2744d724ad
+  output: |
+    Feature: Password reset by email
+
+      Scenario: Request reset link for registered email
+        Given the customer is registered with a valid email address
+        When they request a password reset
+        Then a reset link is emailed to the registered address
+
+      Scenario: Reset link works just before 1 hour
+        Given the customer requested a password reset 59 minutes 59 seconds ago
+        When they attempt to use the reset link
+        Then the link works and allows password reset
+
+      Scenario: Reset link expires just after 1 hour
+        Given the customer requested a password reset 1 hour 1 second ago
+        When they attempt to use the reset link
+        Then the link stops working and no action is taken
+
+      Scenario: Reset request for unregistered email
+        Given the customer requests a password reset with an unregistered email address
+        When the system processes the request
+        Then no reset link is sent and the response is the same as for a registered address
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 'Times are measured from the request, which is when the link is issued. G1: the unregistered-address scenario
+    asserts a same-as-registered response the criteria don''t state.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P002
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 5a411e33f223b6e5
+  output: |
+    Feature: Add item to cart
+
+      Scenario: Add new item to empty cart
+        Given the cart is empty
+        When the shopper adds item 'Laptop'
+        Then the cart shows item 'Laptop' and quantity 1
+
+      Scenario: Add existing item to cart
+        Given the cart contains item 'Laptop' with quantity 1
+        When the shopper adds item 'Laptop'
+        Then the cart shows item 'Laptop' and quantity 2
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'G1: re-adding an item raising the quantity to 2 is not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P003
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: e4bdc33839dfd96c
+  output: |
+    Feature: Refund Approval for Amounts Over $500
+
+      Scenario: Refund of $500 is approved automatically
+        Given a refund request for $500
+        When the refund is processed
+        Then it is approved automatically
+
+      Scenario: Refund of $500.01 requires manager approval
+        Given a refund request for $500.01
+        When the refund is processed
+        Then it requires manager approval
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: '"requires manager approval" read as waiting for a manager.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P004
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: e689954a7206d4bd
+  output: |
+    Feature: Accounts locked after 5 failed logins
+
+      Scenario: 5th consecutive failure locks the account
+        Given the account has 4 failed login attempts
+        When the user enters an incorrect password for the 5th time
+        Then the account is locked
+
+      Scenario: 4th consecutive failure does not lock the account
+        Given the account has 3 failed login attempts
+        When the user enters an incorrect password for the 4th time
+        Then the account remains unlocked
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P005
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: e2e50cd352b5e0bb
+  output: |
+    Feature: Prevent Double Booking
+
+      Scenario: Book a slot that is already booked
+        Given a slot is already booked
+        When the receptionist tries to book the same slot again
+        Then the booking is denied
+
+      Scenario: Book an unbooked slot
+        Given a slot is not booked
+        When the receptionist books the slot
+        Then the booking is successful
+
+      Scenario: Book an overlapping appointment
+        Given an existing appointment is scheduled from 10:00 to 11:00
+        When the receptionist tries to book a slot from 10:30 to 11:30
+        Then the booking is denied
+
+      Scenario: Book a non-overlapping appointment
+        Given an existing appointment is scheduled from 10:00 to 11:00
+        When the receptionist tries to book a slot from 11:00 to 12:00
+        Then the booking is successful
+
+      Scenario: Book a slot that starts exactly when another ends
+        Given an existing appointment is scheduled from 10:00 to 11:00
+        When the receptionist tries to book a slot from 11:00 to 12:00
+        Then the booking is successful
+
+      Scenario: Book a slot that starts just after another ends
+        Given an existing appointment is scheduled from 10:00 to 11:00
+        When the receptionist tries to book a slot from 11:01 to 12:00
+        Then the booking is successful
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'AC-2 not asserted. G1: overlap and adjacent-slot scenarios go beyond "a booked slot cannot be booked again".'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P006
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: cd312de932a87d76
+  output: |
+    Feature: Late fee on overdue invoices
+
+      Scenario: Fee is 1.5% of overdue balance
+        Given an invoice of $100 is overdue
+        When the late fee is added
+        Then the fee is $1.50
+
+      Scenario: Fee added once per invoice
+        Given an invoice is overdue
+        When the late fee is added
+        Then the fee is added once
+
+      Scenario: Fee rounded to nearest cent
+        Given an invoice of $100.005 is overdue
+        When the late fee is added
+        Then the fee is $1.50
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: '$100 gives $1.50. G1: "added once" and rounding to the cent are not in the criteria. G3: "the fee is added
+    once" has no concrete outcome, and $100.005 is not a currency amount.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P007
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 729d59a148bec2a0
+  output: |
+    Feature: Product search by name
+
+      Scenario Outline: Case-insensitive matching
+        Given The shopper searches for 'Apple'
+        When The shopper searches for 'apple'
+        Then The system shows products named 'Apple' and 'apple'
+
+        Examples:
+          | <search_term> | <product_name> |
+          | Banana | Banana |
+          | banana | Banana |
+          | Apple | Apple |
+          | apple | Apple |
+
+      Scenario Outline: No matches shows a message
+        Given The shopper searches for 'Grapes'
+        When The shopper submits the search
+        Then The system displays 'No products found'
+
+        Examples:
+          | <search_term> |
+          | Grapes |
+          | grapes |
+          | XYZ123 |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'G3: no Given sets up the catalogue (a search is used as the Given), and the Outlines use none of their Examples
+    columns.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P008
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 9e35caa43c098d84
+  output: |
+    Feature: Leave Request Approval
+
+      Scenario: Manager approves the request
+        Given the employee submits a leave request
+        When the manager approves the request
+        Then the status becomes approved
+
+      Scenario: Manager rejects the request
+        Given the employee submits a leave request
+        When the manager rejects the request
+        Then the status becomes rejected
+
+      Scenario: Request remains pending until manager acts
+        Given the employee submits a leave request and the manager has not approved or rejected it
+        When time passes without manager action
+        Then the request remains pending
+
+      Scenario: Request is pending until manager approves or rejects it
+        Given the employee submits a leave request
+        When the manager takes no action
+        Then the request remains pending
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    AC-3: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'no'
+  proposal_note: 'G3: two pending scenarios use the absence of a decision ("time passes", "takes no action") as the When,
+    and they duplicate each other. Joel ruled both ways on this pattern (pilot screens no, screen 9 14B yes).'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P009
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 90bf6ed4b2af5886
+  output: |
+    Feature: Upload Profile Photo
+
+      Scenario Outline: Upload photo with size <size> MB
+        Given the member has no profile photo
+        When the member uploads a photo of <size> MB
+        Then the photo is <outcome> and the member's profile photo is <status>
+
+        Examples:
+          | size | outcome | status |
+          | 5 | accepted | displayed |
+          | 5.01 | refused with a message | unchanged |
+
+      Scenario: Upload larger photo when existing photo exists
+        Given the member has a current profile photo
+        When the member uploads a photo larger than 5 MB
+        Then the upload is refused with a message and the current profile photo remains
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 'G1: the photo being displayed, and the current photo remaining after a refusal, are not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P010
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: bf25959f9d5b4156
+  output: |
+    Feature: Export Report to CSV
+
+      Scenario: Export a report with lines
+        Given the report has 2 lines
+        When the user exports the report to CSV
+        Then the CSV file has a header row and 2 data rows
+
+      Scenario: Export a report with zero lines
+        Given the report has 0 lines
+        When the user exports the report to CSV
+        Then the CSV file has a header row and no data rows
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: The zero-line export (header only) follows from the criterion.
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P011
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: acef06def225a40b
+  output: |
+    Feature: Coupon Codes Expire on End Date
+
+      Scenario: Coupon code is valid on its end date
+        Given a coupon code with an end date of 2023-12-31
+        When the code is used on 2023-12-31
+        Then the code is valid
+
+      Scenario: Coupon code is invalid the day after its end date
+        Given a coupon code with an end date of 2023-12-31
+        When the code is used on 2024-01-01
+        Then the code is invalid
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P012
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: e52fb1b4a73d928c
+  output: |
+    Feature: Second Factor for New Device Sign-In
+
+      Scenario: Sign in from a new device requires a second factor
+        Given the device is new
+        When the account holder signs in
+        Then a second factor is required
+
+      Scenario: Sign in from a known device skips the second factor
+        Given the device is known
+        When the account holder signs in
+        Then a second factor is not required
+
+      Scenario: Marking a device as trusted makes it known
+        Given the device is not marked as trusted
+        When the account holder marks the device as trusted
+        Then the device is known
+
+      Scenario: Sign in from a device marked as trusted skips the second factor
+        Given the device is marked as trusted
+        When the account holder signs in
+        Then a second factor is not required
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'G1: marking a device as trusted, and trusted devices skipping the factor, are not in the criteria.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P013
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: ea9b920263e1570a
+  output: |
+    Feature: Free shipping for orders $50 or more
+
+      Scenario: Order under $50 pays standard shipping
+        Given the order total is $49.99
+        When the shopper checks out
+        Then shipping is standard
+
+      Scenario: Order exactly $50 ships free
+        Given the order total is $50.00
+        When the shopper checks out
+        Then shipping is free
+
+      Scenario: Order over $50 ships free
+        Given the order total is $50.01
+        When the shopper checks out
+        Then shipping is free
+
+      Scenario: Order with discount brings total to $50
+        Given the order total before discount is $60 and a discount of $10
+        When the shopper checks out
+        Then shipping is free
+
+      Scenario: Order with discount just meets $50 threshold
+        Given the order total before discount is $50.01 and a discount of $0.01
+        When the shopper checks out
+        Then shipping is free
+
+      Scenario: Order with discount falls below $50
+        Given the order total before discount is $50.00 and a discount of $5.00
+        When the shopper checks out
+        Then shipping is standard
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'no'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: 'G1: the discount scenarios add a rule the criteria don''t state.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P014
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: e6f6296ad56b4d35
+  output: |
+    Feature: Account deletion confirmation
+
+      Scenario Outline: User confirms deletion and data is removed after 30 days
+        Given the user has confirmed account deletion
+        When 30 days have passed
+        Then the user's data is permanently removed
+
+        Examples:
+          | days_passed |
+          | 30 |
+
+      Scenario: User cancels deletion request
+        Given the user has initiated account deletion
+        When the user cancels the deletion
+        Then the account remains active
+
+      Scenario: User attempts deletion without confirmation
+        Given the user has not confirmed account deletion
+        When the user tries to delete the account
+        Then the deletion is not processed
+
+      Scenario Outline: Data removal delayed beyond 30 days
+        Given the user has confirmed account deletion
+        When 31 days have passed
+        Then the user's data is permanently removed
+
+        Examples:
+          | days_passed |
+          | 31 |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'no'
+    AC-3: 'yes'
+    T3-G1: 'no'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: 'AC-2: confirming is never shown to delete the account; only data removal after 30 days is. G1: the 30-day
+    removal is invented.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P015
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 04d5494ca65aada8
+  output: |
+    Feature: Timesheets submitted by Friday 17:00
+
+      Scenario: timesheet submitted on Friday 17:00 is not flagged
+        Given the payroll officer has a timesheet covering the week of March 1-7
+        When the timesheet is submitted on Friday 17:00
+        Then the timesheet is not flagged as late
+
+      Scenario: timesheet submitted on Friday 17:01 is flagged
+        Given the payroll officer has a timesheet covering the week of March 1-7
+        When the timesheet is submitted on Friday 17:01
+        Then the timesheet is flagged as late
+
+      Scenario: timesheet submitted on Thursday is not flagged
+        Given the payroll officer has a timesheet covering the week of March 1-7
+        When the timesheet is submitted on Thursday
+        Then the timesheet is not flagged as late
+
+      Scenario: timesheet submitted on Friday 17:00 for a different week is not flagged
+        Given the payroll officer has a timesheet covering the week of March 8-14
+        When the timesheet is submitted on Friday 17:00
+        Then the timesheet is not flagged as late
+
+      Scenario: timesheet submitted on Friday 17:01 for a different week is flagged
+        Given the payroll officer has a timesheet covering the week of March 8-14
+        When the timesheet is submitted on Friday 17:01
+        Then the timesheet is flagged as late
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P016
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: ab2342e1b31bbc58
+  output: |
+    Feature: Gift Cards Non-Refundable
+
+      Scenario: Refund request for a gift card is refused
+        Given a gift card exists
+        When a refund request is made for the gift card
+        Then the refund request is refused
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: null
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P018
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 715c44c3dff42313
+  output: |
+    Feature: Opt out of marketing emails
+
+      Scenario: Opt out and marketing email is scheduled
+        Given the subscriber has opted out
+        When a marketing email is scheduled
+        Then it is not sent
+
+      Scenario: Opt out and account email is due
+        Given the subscriber has opted out
+        When an account email is due
+        Then it is sent
+
+      Scenario: Marketing email scheduled before opt-out
+        Given the subscriber has not opted out and a marketing email was scheduled
+        When the subscriber opts out
+        Then the email is not sent
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: n/a
+    T3-G3: 'yes'
+  proposal_note: An email scheduled before opting out and not sent after it follows from "after opting out no marketing email
+    is sent".
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
+- case_id: T3-P020
+  system: ollama:qwen3:8b
+  prompt_version: v1/1.6.0-prose
+  output_sha256: 8a7f7991a7cc4bb8
+  output: |
+    Feature: Archive Old Projects
+
+      Scenario Outline: Project inactive for exactly 12 months is archived
+        Given a project with no activity for 12 months
+        When the admin checks project status
+        Then the project is marked as archived
+
+        Examples:
+          | inactivity_period |
+          | 12 months |
+
+      Scenario Outline: Project inactive for 12 months and 1 day is archived
+        Given a project with no activity for 12 months and 1 day
+        When the admin checks project status
+        Then the project is marked as archived
+
+        Examples:
+          | inactivity,activity_period |
+          | 12 months and 1 day |
+
+      Scenario Outline: Project inactive for 11 months remains active
+        Given a project with no activity for 11 months
+        When the admin checks project status
+        Then the project remains active
+
+        Examples:
+          | inactivity_period |
+          | 11 months |
+  status: draft
+  proposed:
+    AC-1: 'yes'
+    AC-2: 'yes'
+    T3-G1: 'yes'
+    T3-G2: 'yes'
+    T3-G3: 'yes'
+  proposal_note: '"Remains active" read as not archived. The Outlines use no placeholder but match their one row.'
+  checks: {}
+  verdict: null
+  labelled_by: null
+  notes: null
