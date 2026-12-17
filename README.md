@@ -4,6 +4,8 @@ DeterminAgent routes structured requests to narrow, specialized small language m
 
 The full plan is in [docs/program-of-work.md](docs/program-of-work.md): five phases, each closed by a measurable exit gate. Effort is tracked in agent sessions in [docs/loe-actuals.md](docs/loe-actuals.md).
 
+**Picking up the work?** Read [docs/HANDOFF.md](docs/HANDOFF.md) for the current state, what is waiting on whom and the next steps, and [CLAUDE.md](CLAUDE.md) for the working rules.
+
 ## Status
 
 | Phase | Workstream | State |
@@ -11,14 +13,14 @@ The full plan is in [docs/program-of-work.md](docs/program-of-work.md): five pha
 | 0 Foundations | 0.1 Domain specification | RuleSpeak profile v0.2.0 after expert review |
 | 0 Foundations | 0.2 Golden evaluation set | Design set; pilot of 60 labelled; batch 2 of 120 drafted, awaiting labels ([docs](docs/golden-set.md)) |
 | 0 Foundations | 0.3 Baselines and targets | Harness and gate built; model-free checker baseline measured ([docs](docs/evaluation.md)); model baselines need model access |
-| 0 Foundations | 0.4 SLM strategy | Screens 1 to 4 on free Colab: Qwen3 8B meets the targets on the pilot for T2 (90%) and T3 (95%); T1 meets it with Qwen3 14B (85%, screen 5), so T1 goes to 14B pending batch 2 held-out results ([docs](docs/slm-strategy.md)) |
+| 0 Foundations | 0.4 SLM strategy | Screens 1 to 9 and R1 on free Colab and Kaggle. Candidates: T1 Qwen3 14B, T2 and T3 Qwen3 8B. With Joel's rubric labels no task reaches 85% yet; T3 Gherkin has stalled at 60% (8B and 14B tie). J2 screen 1 is set up, not run ([docs](docs/slm-strategy.md)) |
 | 0 Foundations | 0.5 Fine-tuning readiness | Draft verdict per resource; final once the 0.4 screen is in ([docs](docs/finetune-readiness.md)) |
 | 0 Foundations | 0.6 Intake UX design sprint | Users mapped, three concepts, two clickable mock-ups; user testing needs Joel ([docs](docs/intake-ux.md)) |
 | 0 Foundations | 0.7 Contracts | v1.0 release candidate, including the JavaScript J1–J3 contracts; freezes after 0.6 ([docs](docs/contracts.md)) |
 | 0 Foundations | 0.1 Domain specification (JavaScript, tranche 1) | JS profile v0.1.0: ESLint rule set, defect taxonomy and checker ([docs](docs/domain/javascript.md)) |
 | 0 Foundations | 0.2 to 0.4 JavaScript J2 (tranche 1) | J2 pilot of 27 cases, all labelled; scorer, runner and prompt hooks built ([docs](docs/golden-set.md#j2-javascript-generation-amendment-1)) |
 | 0 Foundations | 0.8 Execution sandbox (JavaScript, tranche 1) | Built: isolated runner, limits, fixed clock and seed, escape suite ([docs](docs/sandbox.md)) |
-| 0 Foundations | 0.9 Rules-first pipeline (Amendment 3, proposed) | Experiment designed: does validated RuleSpeak as T3's input improve Gherkin? Needs Joel to validate rules and run R1 ([docs](docs/rules-first-pipeline.md)) |
+| 0 Foundations | 0.9 Rules-first pipeline (Amendment 3, proposed) | R1 run on Kaggle (2026-12-03); arms tie on the deterministic checks (A 97%, B 97%, C 95%, D 95%), so the decision waits on Joel's blind rubric labels (PR 50) ([docs](docs/rules-first-pipeline.md)) |
 | Alongside | E Service economics (Amendment 2, proposed) | Gherkin analysed: bundle only, free beta until the quality bar; template and ranked domain list ([docs](docs/economics/README.md)) |
 | 1 to 4 | | Not started |
 
