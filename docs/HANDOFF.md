@@ -72,6 +72,10 @@ Full write-ups are in [slm-strategy.md](slm-strategy.md). The short version, on 
 
 Screen 10 (the expectation rules, prompt 1.5.0) was never run on its own. R1's arm B is the same configuration in the same session, so R1 arm B's labels serve as screen 10's result.
 
+## Local verification on Windows
+
+Use Python 3.13 in a virtual environment with UTF-8 mode enabled and Node 22. Set `DETERMINAGENT_PYTHON=python` with the environment active so parity runs. Git must check out the frozen rules with LF endings. If an older checkout fails the digest check, compare the bytes with the tracked file before restoring it. Never regenerate the digest to accommodate line endings.
+
 ## Where things live
 
 | What | Where |
