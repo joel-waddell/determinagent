@@ -49,6 +49,19 @@ import yaml
 # in one session. A = prompt 1.4.0, B = 1.5.0 with the expectation rules, C = 1.6.0-rules with
 # the frozen RuleSpeak rules, D = 1.6.0-prose with the same rules as plain sentences.
 PRESETS: dict[str, dict[str, Any]] = {
+    # Dev only. Keep the two candidates separate to avoid a model/task cross product.
+    **{
+        f"screen-11-{tag}": {
+            "golden": ["golden/v1/pilot.yaml", "golden/v1/batch2.yaml"],
+            "tasks": [task],
+            "models": [model],
+            "splits": ["dev"],
+        }
+        for tag, task, model in (
+            ("t1", "rulespeak_generation", "qwen3:14b"),
+            ("t2", "rulespeak_validation", "qwen3:8b"),
+        )
+    },
     "r1": {
         "golden": ["golden/v1/pilot.yaml", "golden/v1/batch2.yaml"],
         "tasks": ["gherkin_requirements"],
@@ -233,6 +246,8 @@ def git_commit() -> str | None:
 def load_cases(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     cases_all = [c for g in cfg["golden"] for c in yaml.safe_load(open(g, encoding="utf-8"))["cases"]]
     cases = [c for c in cases_all if c["task"] in cfg["tasks"]]
+    if cfg.get("splits"):
+        cases = [c for c in cases if c["split"] in cfg["splits"]]
     if cfg.get("limit"):
         cases = [c for t in cfg["tasks"] for c in [x for x in cases if x["task"] == t][: cfg["limit"]]]
     return cases
@@ -410,6 +425,22 @@ def run_screen(
 
     runs.mkdir(parents=True, exist_ok=True)
     cases = load_cases(cfg)
+    if cfg.get("splits"):
+        # A shared runs directory may still contain another screen's outputs.
+        from .. import prompts
+
+        versions = {c["id"]: prompts.load(c["task"]).version for c in cases}
+        stems = {stem_for(model, None) for model in cfg["models"]}
+        for path in runs.glob("*.jsonl*"):
+            records = _read_jsonl(path)
+            if (
+                path.name not in {stem + suffix for stem in stems for suffix in RUN_FILE_SUFFIXES}
+                or any(
+                    r["case_id"] not in versions or r.get("prompt_version") != versions[r["case_id"]] for r in records
+                )
+                or (path.suffix == ".jsonl" and {r["case_id"] for r in records} != versions.keys())
+            ):
+                raise ValueError(f"{path} does not match this development screen. Use a separate runs directory.")
     labels = load_labels()
     arms = cfg["arms"] or [None]
     # The frozen R1 rules (arms C and D). load_rules refuses a file that is not frozen or has changed.
@@ -419,7 +450,9 @@ def run_screen(
     manifest.update(
         {
             "screen": cfg["screen"],
-            "settings": {k: cfg[k] for k in ("golden", "tasks", "models", "arms", "limit", "retries")},
+            "settings": {
+                k: cfg[k] for k in ("golden", "tasks", "models", "arms", "limit", "retries", "splits") if k in cfg
+            },
             "model_timeout_s": float(os.environ.get("DETERMINAGENT_TIMEOUT_S", 120)),
             "cases": len(cases),
             "commit": git_commit(),
@@ -580,7 +613,7 @@ def score_zip(zip_path: pathlib.Path, screen: str | None = None) -> dict[str, An
         if name not in PRESETS:
             raise SystemExit(f"{zip_path} has no {MANIFEST}; pass --screen with one of {', '.join(PRESETS)}")
         settings = {**PRESETS[name], "limit": None}
-    cfg = {"tasks": settings["tasks"], "golden": settings["golden"], "limit": settings.get("limit")}
+    cfg = settings
     cases = load_cases(cfg)
     labels = load_labels()
     out: dict[str, Any] = {
