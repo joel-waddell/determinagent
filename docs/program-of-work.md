@@ -125,13 +125,17 @@ Phase 0 produces the yardstick and the contracts everything else is built agains
 - **0.11 Domain onboarding method (Amendment 5, proposed).** Writes down what Phase 0 has done for RuleSpeak, Gherkin and JavaScript as a repeatable method with a kit, so any further domain goes through the same steps (Workstream D):
   1. **Specify.** A YAML profile and a deterministic checker in both cores, with fixtures and parity tests. Decide which parts of the task the checker settles with no model.
   2. **Build the golden set.** Typed input, expected route, expected output or rubric, a held-out split, at least 300 cases, labelled by the domain expert.
-  3. **Screen for aptitude.** Run the off-the-shelf candidates through a screen preset, scored on the expert's labels, to find which small models have aptitude for the domain at all.
-  4. **Tune.** Prompt work on dev cases only: worked examples, checklists, expectation rules, checker-driven retries, and inputs made more predictable (as in Amendment 3).
+  3. **Screen for aptitude.** Run the off-the-shelf candidates through a screen preset, scored on the expert's labels. The screen ranks the candidates; it does not drop them against the parity bar or the task target. An untuned score says little about what a model reaches after tuning, so the top two or three candidates per task go on to step 4 whatever their absolute score. A candidate is dropped at this step only if it fails the output contract outright or is clearly beaten by a similar-sized candidate on the same cases.
+  4. **Tune, in two stages.** Both stages use dev cases only.
+     - **Prompt tuning:** worked examples, checklists, expectation rules, checker-driven retries, and inputs made more predictable (as in Amendment 3).
+     - **Fine-tuning:** parameter-efficient fine-tuning (LoRA or QLoRA) of the best one or two candidates once prompt work plateaus below parity, which means two prompt versions in a row add less than 3 points. Training data comes from the dev split, expert-corrected outputs and validated synthetic data, and never from held-out cases. Each fine-tuned model is scored as a new candidate on the same cases.
+
+     Fine-tuning is a standard step of onboarding, not an exception reserved for a task that fails Phase 0.
   5. **Compare.** Run the powerful model over the same cases with the same contract.
-  6. **Verdict.** Admitted (parity met), Candidate (below parity; keep tuning, or flag for fine-tuning if 0.5 says ready), or Not viable (leave the domain to the powerful model, and keep only its deterministic checker as a tool for the harness).
+  6. **Verdict.** Admitted (parity met), Candidate (below parity after both tuning stages, or fine-tuning not yet tried; keep working), or Not viable (below parity after fine-tuning with no sign of closing the gap, so the powerful model keeps the domain and the deterministic checker stays as a tool for the harness). No task is judged Not viable before it has been fine-tuned.
 
   The kit is a domain template (profile skeleton, golden-set scaffold, screen preset, prompt skeleton, workbook builders) and a checklist with per-step exit criteria.
-- **0.12 Parity verdicts and scope registry v1 (Amendment 5, proposed).** Apply step 6 to T1, T2, T3 and J2 once the 0.3 baseline is measured, and record each verdict in a versioned scope registry (`config/scope/`), read by both cores. On today's numbers no task is likely to be admitted: T1 is at 70% rubric on the pilot, T2 at 90% on the pilot and 72.5% on batch 2 draft labels, T3 at 60%, and J2 is unrun. A task that isn't admitted is not a Phase 0 failure. It means the powerful model serves it until it reaches parity.
+- **0.12 Parity verdicts and scope registry v1 (Amendment 5, proposed).** Apply step 6 to T1, T2, T3 and J2 once the 0.3 baseline is measured, and record each verdict in a versioned scope registry (`config/scope/`), read by both cores. On today's numbers no task is likely to be admitted: T1 is at 70% rubric on the pilot, T2 at 90% on the pilot and 72.5% on batch 2 draft labels, T3 at 60%, and J2 is unrun. None of them has been fine-tuned yet, so each is a Candidate, not Not viable. T3 meets the plateau rule now (screens 7 to 9 tie at 60% on 8B and 14B), which makes it the first task for step 4's fine-tuning stage. A task that isn't admitted is not a Phase 0 failure. It means the powerful model serves it until it reaches parity.
 - **0.13 Routing and delegation contract fields (Amendment 5, proposed; before the v1 freeze).** Additive and optional: on the request, `origin` (`direct` or `delegated`), `parent_request_id` and `delegation_depth`; on the response and the receipt, `route` (`determinagent` or `powerful_model`) and `scope_registry_version`; a new reason code, `OUT_OF_SCOPE`, for a known task that isn't admitted (distinct from `NO_ROUTE`, which means no task matched). In both cores, with examples and parity tests.
 
 **Exit gate:** golden set v1 exists for the POC domains (with J2 under Amendment 1), the 0.8 sandbox runs J2 cases deterministically, baselines are measured and targets set, an off-the-shelf model is selected per task (or flagged for fine-tuning), the fine-tuning readiness verdict is in, the intake pattern is chosen, and the input and output schemas are frozen at v1. With Amendment 5: the powerful-model baseline is measured, each task has a parity verdict in scope registry v1, and the onboarding method and kit are written. Phase 1 can open with zero admitted tasks, but Phase 1's exit gate needs at least one.
@@ -305,7 +309,7 @@ The learning loop (Phase 3) is highlighted because it is the program's defining 
 | Decision | Resolution |
 | --- | --- |
 | POC domains | RuleSpeak business rules (generation and validation) and Gherkin user requirements |
-| SLM sourcing | Off-the-shelf first; fine-tune a task only if it misses targets after prompt work. Readiness assessed in Phase 0 (0.5) |
+| SLM sourcing | Off-the-shelf first; fine-tune a task only if it misses targets after prompt work. Readiness assessed in Phase 0 (0.5). With Amendment 5 (proposed), fine-tuning becomes a standard onboarding step once prompt work plateaus, and the aptitude screen ranks candidates rather than dropping them before tuning |
 | Orchestration | Synchronous behind an interface; durable engine added later, off the critical path. With Amendment 5, two levels: the powerful-model harness delegates to DeterminAgent's orchestrator, never the reverse |
 | Production scope (Amendment 5, proposed) | DeterminAgent serves only tasks admitted at parity; everything else goes to one powerful model |
 | Powerful model (Amendment 5, open) | The 0.3 LLM baseline model; Claude Sonnet 5.5 is recommended in [slm-strategy.md](slm-strategy.md#llm-baseline). Needs an API key and a spending cap |
@@ -425,7 +429,7 @@ It also needs Joel's time: labelling the multi-round cases (1 to 2 hours) and th
 
 ### Scope, routing and inference replacement (Amendment 5)
 
-Amendment 5 is estimated at 48 to 81 sessions across the phases, plus 12 to 25 sessions for each further domain in Workstream D. The per-domain figure comes from Phase 0 so far: about 25 sessions have gone into RuleSpeak, Gherkin and J2, and a new domain reuses the cores, contracts, runner, notebook and workbook tooling.
+Amendment 5 is estimated at 48 to 81 sessions across the phases, 7 to 11 to set up fine-tuning the first time, plus 16 to 33 sessions for each further domain in Workstream D. The per-domain figure comes from Phase 0 so far: about 25 sessions have gone into RuleSpeak, Gherkin and J2, and a new domain reuses the cores, contracts, runner, notebook and workbook tooling. It includes 4 to 8 sessions for the fine-tuning stage, from the 0.5 readiness estimate of 7 to 11 sessions to set up fine-tuning once; after the first domain, that set-up is reused.
 
 | Workstream | Estimated LOE (agent sessions) | What it covers |
 | --- | --- | --- |
@@ -444,8 +448,9 @@ Amendment 5 is estimated at 48 to 81 sessions across the phases, plus 12 to 25 s
 | 3.7 Parity monitoring and demotion | 5–8 | Shadow sampling, deterministic comparison, expert sample workbook, automatic demotion |
 | 3.8 Scope expansion signals | 3–5 | Clustering of out-of-scope and delegated traffic, joint ranking with E.3 |
 | **Phase 4** | **2–3** | Cross-level nested traces and the two-level routing inspector |
-| **Workstream D, per domain** | **12–25** | Steps 1 to 6 of 0.11 for one domain; outside the phase totals |
+| 0.11 Fine-tuning stage, first run | 7–11 | Training pipeline on Joel's Kaggle or Colab GPU, adapter export, scoring as a screen candidate (the 0.5 estimate); first applied to T3 |
+| **Workstream D, per domain** | **16–33** | Steps 1 to 6 of 0.11 for one domain, including 4 to 8 for fine-tuning; outside the phase totals |
 
 It also needs Joel's time: labelling each new domain's golden set (about 300 cases; the J2 figure was 20 to 40 hours, or 11 to 22 with sampling), a small expert sample for parity monitoring each cycle, and approving each admission. The powerful-model baseline needs an API key and a spending cap, the decision already open under 0.3.
 
-Not included: fine-tuning itself, if Phase 0 finds it is needed (scoped from the readiness assessment), and the later move to a durable workflow engine.
+Not included: the later move to a durable workflow engine. Fine-tuning, excluded in v1.0, is now estimated in the Amendment 5 table.
