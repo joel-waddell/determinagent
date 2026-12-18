@@ -1,6 +1,6 @@
 # Handoff: where the program stands and what to do next
 
-Last updated 2026-12-17, at `main` b888f4b (PR 49 merged), with PR 50 open.
+Last updated 2026-12-18: Amendment 5 drafted (program of work v1.1). Before that, 2026-12-17 at `main` b888f4b (PR 49 merged), with PR 50 open.
 
 Read this first if you are picking up the work. It says what is done, what is waiting and on whom, which decisions are open, and where everything lives. Update it at the end of any session that changes the state below, in the same PR as the change.
 
@@ -39,6 +39,8 @@ How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)
 3. **Agent work that needs nobody, and should land before the v1 contract freeze:**
    - Amendment 4's contract fields: optional `id` on each returned question, optional `clarifications` and `prior_request_id` on the request, and reason code `CLARIFICATION_LIMIT`. Additive and optional, in both cores, with examples and parity tests. See 0.10 in [program-of-work.md](program-of-work.md#phase-0-foundations). Amendment 4 is still *proposed*; Joel asked for it to be written up and said yes to it, but has not formally adopted it, so say so in the PR.
    - If R1 supports the pipeline: T3's optional `governing_rules` input (rules-first-pipeline.md, "Relation to other work").
+   - Amendment 5's contract fields (0.13): optional `origin`, `parent_request_id` and `delegation_depth` on the request, `route` and `scope_registry_version` on the response, and reason code `OUT_OF_SCOPE`. Same rules as Amendment 4's: additive, optional, both cores, and say in the PR that the amendment is proposed.
+   - 0.11, the domain onboarding method and kit, written from what Phase 0 has done so far.
 4. **Prompt work on dev cases only** (never tune on held-out): T2 worked examples of `undetermined` (both models miss all of them), T1 period and `except` ambiguity items, and the T1 subject conventions from the spaCy thread (a restricted permission governs the thing, not the actor; a limit is placed on the measured quantity; name the act when the intent has no noun for it). The subject-convention change was offered to Joel on 2026-12-02 and not yet answered; it is low risk to draft as a PR and test on the next T1 screen.
 5. **Phase 0 close-out.** The exit gate is in program-of-work.md. A task may close as "model picked, below target, flagged for fine-tuning" (that is how Gherkin would close at 60%). Finalise the 0.5 readiness verdict once the 0.4 choices are recorded.
 
@@ -49,8 +51,9 @@ None of these blocks the next agent steps above. Ask once, with a recommendation
 | Decision | Context | Where |
 | --- | --- | --- |
 | Adopt Amendments 2, 3 and 4 (all marked *proposed*) | Amendment 3 waits on R1 by design | [program-of-work.md](program-of-work.md) |
+| Adopt Amendment 5 (scope by parity, two-level routing and orchestration, shrinking inference) and its parity definition | Joel set the direction on 2026-12-18; the targets (5-point non-inferiority margin, 99.5% primary routing precision) and the estimate (48 to 81 sessions, plus 7 to 11 for the first fine-tuning set-up and 16 to 33 per new domain; fine-tuning is now a standard onboarding step and the aptitude screen no longer drops untuned models) are proposals. It makes the LLM baseline below critical path, because no task can be admitted without it | [program-of-work.md](program-of-work.md), v1.1 draft |
 | How to close the Gherkin gap: larger hosted model for T3 only, narrower scope or a lower bar with human review, or close Phase 0 with T3 flagged | 8B and 14B tie at 60% after screens 7 to 9; depends on R1 | [slm-strategy.md](slm-strategy.md), README status |
-| LLM baseline (0.3): an Anthropic API key as an environment secret, and a spending cap | Claude Sonnet 5.5 recommended, under $3 for the pilot, $15 to $30 for 900 cases | [slm-strategy.md](slm-strategy.md#llm-baseline) |
+| LLM baseline (0.3): an Anthropic API key as an environment secret, and a spending cap. Under Amendment 5 this model is also the production powerful model and the parity reference | Claude Sonnet 5.5 recommended, under $3 for the pilot, $15 to $30 for 900 cases | [slm-strategy.md](slm-strategy.md#llm-baseline) |
 | Where production SLM serving runs | Needed for the final 0.5 verdict | [finetune-readiness.md](finetune-readiness.md) |
 | Build requirements quality (EARS) as a domain (10 to 16 sessions) | Offered 2026-11-30, unanswered | [economics/requirements-quality.md](economics/requirements-quality.md) |
 | Add DMN as the last step of the rules-and-tests plan (6 to 10 sessions) | Offered 2026-11-30, unanswered | [economics/dmn-rego.md](economics/dmn-rego.md) |
