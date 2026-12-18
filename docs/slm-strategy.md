@@ -516,3 +516,7 @@ Run `screen-11-t2` for validation on Qwen3 8B (prompt 1.1.0), then `screen-11-t1
 - T1 asks what anchors a period and which clause an exception affects. It tries the proposed subject conventions for restricted permissions, quantities and unnamed acts. Compare unnecessary questions, missed questions and subject errors with the previous prompt on the same cases. New rubric verdicts require Joel.
 
 Dry runs verify selection and rendering only. No new model quality result or change to the 85% target follows from them.
+
+## Screen 10 and R1 pilot update
+
+The [Labelling Agent pilot analysis](rules-first-pipeline.md#r1-pilot-with-labelling-agent-judgments) gives prompt 1.5.0 (B) 11 of 20 cases, compared with 10 for A, 5 for C and 9 for D. Screens 7, 8, 9 (8B) and 9 (14B) reproduce 33, 34, 36 and 36 successes out of 60 with existing human labels. None of the new pilot output IDs overlapped those earlier judgments. Keep the agent and human series separate. Screen 6 still needs review and the batch 2 golden labels remain drafts.

@@ -32,3 +32,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | Phase 0 Windows verification | (not estimated) | 1 | Preserve frozen R1 bytes on checkout and close the test archive before a resume replaces it. Update cross-spawn to 7.1.2 within the existing range. |
 | 0.10 Clarification rounds (proposed Amendment 4) | 7–12 | 1 | Optional contract fields, reason code, shared examples, request builder parity and two-round intake script. |
 | 0.4 RuleSpeak screen 11 | (not estimated) | 1 | Versioned T2 examples and T1 timing, scope and subject proposals. Dev presets, resume checks, dry runs and provisional readiness update. |
+| 0.9 R1 pilot review | 11–18 | 1 | Verified the 70-row agent return, isolated its labels, rescored R1 and earlier archives, checked sensitivity and matched outstanding packet IDs. |

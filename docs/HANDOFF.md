@@ -1,6 +1,6 @@
 # Handoff: where the program stands and what to do next
 
-Updated 2026-12-17 on the Phase 0 branches based on main 0951d08. PR 50 remains open. Merge the Windows fixes (#52), clarification contracts (#53), then the RuleSpeak screen changes in order.
+Updated 2026-12-17 on the Phase 0 branches based on main 0951d08. PR 50 remains open. Merge the Windows fixes (#52), clarification contracts (#53), then the RuleSpeak screen changes (#54) and the pilot analysis in order.
 
 Read this first if you are picking up the work. It says what is done, what is waiting and on whom, which decisions are open, and where everything lives. Update it at the end of any session that changes the state below, in the same PR as the change.
 
@@ -8,15 +8,17 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## The current trajectory in one paragraph
 
-The program is in **Phase 0 (Foundations)**. Phases 1 to 4 have not started. The infrastructure for Phase 0 is built: both conformance cores, the golden set format and tooling, the v1.0 contract release candidate, the eval harness and gate, the screen runner, the J2 sandbox, and the economics calculator. Model screening has picked candidates (T1 on Qwen3 14B, T2 and T3 on Qwen3 8B), but measured with Joel's rubric labels no task reaches the 85% target, and Gherkin (T3) has stalled at about 60% after prompt work. The live thread of work is **experiment R1** (Amendment 3, the rules-first pipeline): does feeding validated RuleSpeak rules into T3 lift Gherkin quality? The R1 run is done and the four arms tie on the deterministic checks (A 97%, B 97%, C 95%, D 95%), so the answer rests on Joel's blind rubric labels, which are the next thing to arrive.
+The program is in **Phase 0 (Foundations)**. Phases 1 to 4 have not started. The infrastructure for Phase 0 is built: both conformance cores, the golden set format and tooling, the v1.0 contract release candidate, the eval harness and gate, the screen runner, the J2 sandbox, and the economics calculator. Model screening has picked candidates (T1 on Qwen3 14B, T2 and T3 on Qwen3 8B), but measured with Joel's rubric labels no task reaches the 85% target, and Gherkin (T3) has stalled at about 60% after prompt work. The live thread of work is **experiment R1** (Amendment 3, the rules-first pipeline): does feeding validated RuleSpeak rules into T3 lift Gherkin quality? The R1 run is done and the four arms tie on the deterministic checks (A 97%, B 97%, C 95%, D 95%), so the answer depends on rubric review. The [provisional agent pilot](rules-first-pipeline.md#r1-pilot-with-labelling-agent-judgments) is complete. Batch 2 remains open.
 
-## Waiting on Joel (nothing an agent can do to unblock these)
+## External inputs and decisions
 
-Joel is the only domain expert. Labels are the reference the models are judged against, so a model must never produce them. Claude drafts a proposal per row, Joel marks Agree, Correct or Drop.
+Joel delegated the workbook assessments to the Labelling Agent. Preserve that provenance. Stage returns outside `golden/v1/rubric` and pass the agent label set explicitly to the scorer for provisional analyses. The default human benchmark remains unchanged. The first return matched 70 of 70 pilot output IDs with no unresolved rows. All 142 batch 2 IDs match the R1 archive. All 85 screen 6 IDs match the recovered batch 2 run. The local analysis is under `screen-results/Labelling-Agent/Returns/01-R1-Pilot/` (ignored by Git).
+
+Only human review supplies human benchmark labels. The import commands below default to domain expert attribution. For agent returns use a separate copy and explicitly supply the labeller to the Python import function.
 
 | # | Item | File (project shared folder, `golden-set/`) | What happens when it comes back |
 | --- | --- | --- | --- |
-| J1 | **R1 blind rubric labels**, 70 pilot rows and 142 batch 2 rows | `r1-pilot-blind-labelling.xlsx`, `r1-batch2-blind-labelling.xlsx` | See "Next agent steps", step 1. This is the critical path. |
+| J1 | **R1 blind rubric labels**, 70 pilot agent reviews complete, 142 batch 2 reviews pending | `r1-pilot-blind-labelling.xlsx`, `r1-batch2-blind-labelling.xlsx` | See "Next agent steps", step 1. This is the critical path. |
 | J2 | **Merge PR 50** (R1 rubric drafts: `golden/v1/rubric/pilot-r1.yaml`, `batch2-r1.yaml`) | | The import in step 1 writes into these files, so do the import on PR 50's branch `claude/project-thread-wcvrbo` if it has not merged, or on a new branch from `main` if it has. |
 | J3 | **Golden set batch 2 labels**, 120 cases (40 per task), all still `status: draft` | `golden-set-v1-batch2-labelling.xlsx` | Import with `tools/golden/workbook.py`, then re-score screens 6 to 9 and R1 on batch 2. Every batch 2 number in [slm-strategy.md](slm-strategy.md) is provisional until then, the T2 `undetermined` cases most of all. |
 | J4 | **Screen 6 rubric labels**, 85 rows (30 T1 on 14B, 19 T1 on 8B, 36 T3 on 8B), all unlabelled in `golden/v1/rubric/batch2-screen6.yaml` | `rubric-v1-batch2-screen6-labelling.xlsx` | `tools/golden/rubric.py import`, then re-score screen 6. Gives the first labelled batch 2 T1 numbers. |
@@ -27,7 +29,7 @@ How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)
 
 ## Next agent steps, in order
 
-1. **When the R1 workbooks come back (J1):**
+1. **When the remaining R1 reviews arrive (J1), keep each reviewer series separate. The commands below are for human labels only.**
    - Import each workbook, the same flow as screens 7 to 9:
      `python tools/golden/rubric.py import golden/v1/rubric/pilot-r1.yaml golden/v1/pilot.yaml <labelled-pilot.xlsx>` and
      `python tools/golden/rubric.py import golden/v1/rubric/batch2-r1.yaml golden/v1/batch2.yaml <labelled-batch2.xlsx>`.
@@ -74,7 +76,7 @@ Screen 10 (the expectation rules, prompt 1.5.0) was never run on its own. R1's a
 
 ## R1 archive verified
 
-On 2026-12-17 the local Kaggle CLI retrieved `determinagent-r1.zip` from the December 2 notebook. SHA-256 is `2247a439d31cfd94fcb64648c6412e4a48c33f22b77dce735b42d9ecc9c49e16`. The manifest says complete. All four arms cover the same 60 distinct case IDs. Scoring reproduced A 97%, B 97%, C 95%, D 95% on deterministic checks. The partial rubric scores are unusable for the decision. Import both completed blind workbooks before interpreting them. Keep the archive outside version control.
+On 2026-12-17 the local Kaggle CLI retrieved `determinagent-r1.zip` from the December 2 notebook. SHA-256 is `2247a439d31cfd94fcb64648c6412e4a48c33f22b77dce735b42d9ecc9c49e16`. The manifest says complete. All four arms cover the same 60 distinct case IDs. Scoring reproduced A 97%, B 97%, C 95%, D 95% on deterministic checks. The pilot has been scored separately. The full decision awaits the second blind return. Keep the archive outside version control.
 
 ## Local verification on Windows
 

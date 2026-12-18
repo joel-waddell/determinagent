@@ -173,3 +173,32 @@ R1 should follow screen 10, not replace it. Screen 10 is arm B, so its labels ar
 - **Workstream E (PR 37).** The product notes above are inputs for E, not edits to it.
 - **Contracts (0.7).** If adopted, T3's input gains an optional `governing_rules` list (each statement with its checker result and approval). That is an additive optional field, which is allowed until the 0.6 intake choice freezes v1, so the decision should land before then.
 - **Orchestrator (1.4).** Chaining T1, T2 and T3 with ask propagation and a receipt per link is Phase 1 work, needed only if the pipeline is adopted.
+
+## R1 pilot with Labelling Agent judgments
+
+**Provisional result.** The rules input (C) passed 5 of 20 pilot cases. The expectation baseline (B) passed 11. All 20 cases are development cases. The pilot alone cannot decide R1. The remaining 40 cases include all 13 held-out cases. Keep these scores separate from the human benchmark.
+
+| Cases | A original | B expectations | C rules | D prose |
+| --- | ---: | ---: | ---: | ---: |
+| Deterministic successes out of 20 | 19 | 19 | 17 | 19 |
+| Success including rubric out of 20 | 10 | 11 | 5 | 9 |
+| Adds information (15) | 7 | 8 | 2 | 5 |
+| Makes a condition precise (1) | 1 | 0 | 1 | 1 |
+| Restates the criteria (3) | 1 | 2 | 1 | 2 |
+| Untagged clarification case (1) | 1 | 1 | 1 | 1 |
+
+T3-P017 passes as a clarification in every arm. T3-P019 fails the deterministic checks in all arms. C also fails those checks on T3-P009 and T3-P010. That leaves 70 outputs to review across 18 case IDs. The Labelling Agent (self-reported Claude Opus 5.5) agreed with 67 proposals and corrected three. Of 70 outputs, 31 pass the rubric and 39 fail. Proposals were visible, so agreement is not an independent validation of the labels.
+
+**Paired comparisons.** B alone passed eight cases and C alone passed two (C minus B is −30 percentage points, two-sided exact McNemar p = 0.109375). C alone passed one case against D and D alone passed five (C minus D is −20 points, p = 0.21875). Neither comparison establishes a difference at the 0.05 threshold. The baseline here also supplies the pilot portion of screen 10.
+
+**Added behavior.** G1 failed on 10 of 16 judged outputs for C, 8 of 18 for D, 5 of 18 for A and 3 of 18 for B. For example, C on T3-P002 assumed that adding an existing cart item increments the quantity. This suggests checking whether additions in the supplied rules exceed the original criteria. The pilot does not isolate the cause.
+
+**Reconciliation.** The corrections turn T3-P002 C into a fail and T3-P015 A into a pass. T3-P006 B still fails after AC-1 changed to yes. Ten decisions were flagged as low confidence. Allowing each of those ten outputs to pass or fail independently gives 1,024 combinations. C trails B by 4 to 11 cases in every combination. This is a sensitivity check, not a confidence interval.
+
+One wording issue remains. T3-P012 C treats a trusted device as known. T3-P020 A and C reject last modification as a substitute for activity. For future review, accept a substitution only when both terms select the same cases under the stated requirement. A known device could be untrusted, and activity can include reads. Keep the returned decisions intact pending adjudication. Reversing only the P012 decision would put C at 4 of 20.
+
+**What batch 2 would need to show.** With the current pilot decisions, C needs 40 of 40 to reach 45 of 60 (75%). It must also gain at least 12 cases over B and seven over D in batch 2 to meet the overall margins. The paired test and held-out direction still apply.
+
+**Next evidence.** Score the 142 blind batch 2 rows against the original check IDs before reconciling changes to the golden references. Report the known T3-B2-027 blinding risk (a scenario title mentions business rule 2). Apply the full decision rule only after both cohorts are available. No R2 run is triggered by this pilot.
+
+The source run is the December 2 R1 archive at b888f4b299. The draft identifiers come from PR 50 at 19723e2. The returned workbook, imported agent labels and per-case scores stay outside the default rubric directory. They do not enter the human gate.
