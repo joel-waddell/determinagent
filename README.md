@@ -22,6 +22,7 @@ The full plan is in [docs/program-of-work.md](docs/program-of-work.md): five pha
 | 0 Foundations | 0.8 Execution sandbox (JavaScript, tranche 1) | Built: isolated runner, limits, fixed clock and seed, escape suite ([docs](docs/sandbox.md)) |
 | 0 Foundations | 0.9 Rules-first pipeline (Amendment 3, proposed) | R1 run on Kaggle (2026-12-03); arms tie on the deterministic checks (A 97%, B 97%, C 95%, D 95%), so the decision waits on Joel's blind rubric labels (PR 50) ([docs](docs/rules-first-pipeline.md)) |
 | Alongside | E Service economics (Amendment 2, proposed) | Gherkin analysed: bundle only, free beta until the quality bar; template and ranked domain list ([docs](docs/economics/README.md)) |
+| Program | Amendment 5 (proposed): scope by parity, two-level routing and orchestration, inference replacement | Drafted as program of work v1.1; waits on Joel to adopt ([docs](docs/program-of-work.md#architecture-two-levels-of-routing-and-orchestration-amendment-5)) |
 | 1 to 4 | | Not started |
 
 ## The POC domains
