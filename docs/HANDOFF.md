@@ -57,7 +57,7 @@ None of these blocks the next agent steps above. Ask once, with a recommendation
 | The quality bar for charging for Gherkin (85% rubric and ≥ 10 points over Haiku 5.5 DIY, on held-out) | Proposed, not adopted | [economics/gherkin.md](economics/gherkin.md) |
 | Screen Qwen3 30B-A3B on Cloudflare Workers AI (the free host's model) | Needs Joel's Cloudflare token | [economics/gherkin.md](economics/gherkin.md) |
 | spaCy follow-up: a plural table in the RuleSpeak profile (both cores), or a one-session test of spaCy prefilling the intake form | spaCy stays out of the runtime because it is Python-only and the cores must agree; offline use is fine | Thread "Evaluate spaCy tradeoffs"; scripts in the shared folder `spacy-eval/` |
-| Kaggle CLI automation (agent pushes kernels and fetches output) | Needs a Kaggle API token as an environment secret and kaggle.com allowed in the environment's network settings | [colab-runs.md](colab-runs.md) |
+| Kaggle CLI automation (agent pushes kernels and fetches output) | Local Kaggle CLI read access verified on 2026-12-17. Joel still decides whether to delegate private GPU submissions. | [colab-runs.md](colab-runs.md) |
 
 ## Model screening results so far
 
@@ -71,6 +71,10 @@ Full write-ups are in [slm-strategy.md](slm-strategy.md). The short version, on 
 | J2 JavaScript generation | none yet | not run | J5 above |
 
 Screen 10 (the expectation rules, prompt 1.5.0) was never run on its own. R1's arm B is the same configuration in the same session, so R1 arm B's labels serve as screen 10's result.
+
+## R1 archive verified
+
+On 2026-12-17 the local Kaggle CLI retrieved `determinagent-r1.zip` from the December 2 notebook. SHA-256 is `2247a439d31cfd94fcb64648c6412e4a48c33f22b77dce735b42d9ecc9c49e16`. The manifest says complete. All four arms cover the same 60 distinct case IDs. Scoring reproduced A 97%, B 97%, C 95%, D 95% on deterministic checks. The partial rubric scores are unusable for the decision. Import both completed blind workbooks before interpreting them. Keep the archive outside version control.
 
 ## Local verification on Windows
 
