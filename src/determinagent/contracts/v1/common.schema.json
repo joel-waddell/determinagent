@@ -158,12 +158,39 @@
         "application": { "type": "string", "minLength": 1 }
       }
     },
+    "clarification": {
+      "description": "An answered question from a previous round. Alternatives are quoted verbatim.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["round", "question"],
+      "properties": {
+        "round": { "type": "integer", "minimum": 1 },
+        "question": { "$ref": "#/$defs/question" },
+        "answer": { "$ref": "#/$defs/long_text" },
+        "chosen_alternative": { "$ref": "#/$defs/short_text" }
+      },
+      "oneOf": [
+        { "required": ["answer"], "not": { "required": ["chosen_alternative"] } },
+        {
+          "required": ["chosen_alternative"],
+          "not": { "required": ["answer"] },
+          "properties": {
+            "question": {
+              "type": "object",
+              "required": ["alternatives"],
+              "properties": { "alternatives": { "type": "array", "minItems": 1 } }
+            }
+          }
+        }
+      ]
+    },
     "question": {
       "description": "A clarifying question, returned instead of guessing a missing business decision.",
       "type": "object",
       "additionalProperties": false,
       "required": ["text"],
       "properties": {
+        "id": { "$ref": "#/$defs/id" },
         "text": { "$ref": "#/$defs/short_text" },
         "alternatives": { "type": "array", "items": { "$ref": "#/$defs/short_text" }, "maxItems": 5 },
         "rs_refs": { "$ref": "#/$defs/rs_refs" }
@@ -801,6 +828,7 @@
         "PAYLOAD_TASK_MISMATCH",
         "UNSUPPORTED_SCHEMA_VERSION",
         "NO_ROUTE",
+        "CLARIFICATION_LIMIT",
         "INPUT_TOO_LARGE",
         "OUTPUT_SCHEMA_INVALID",
         "OUTPUT_NONCONFORMANT",

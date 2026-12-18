@@ -28,4 +28,5 @@ def to_request(case: dict[str, Any]) -> dict[str, Any]:
         "task": task,
         "submitted_at": FIXED_TIME,
         "payload": payload,
+        **{key: inp[key] for key in ("prior_request_id", "clarifications") if key in inp},
     }

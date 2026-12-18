@@ -30,3 +30,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | 0.4 SLM strategy, screen automation | (not estimated) | 1 | Notebook steps moved into `determinagent.eval.screen` (run with case-level resume, deterministic zip scoring with paired McNemar for R1 arms); Colab CLI driver and remote script, T4 default. |
 | Handoff docs | (not estimated) | 1 | `docs/HANDOFF.md` (state, queue, decisions, locations), `CLAUDE.md` and `AGENTS.md` working rules, README status refresh. |
 | Phase 0 Windows verification | (not estimated) | 1 | Preserve frozen R1 bytes on checkout and close the test archive before a resume replaces it. Update cross-spawn to 7.1.2 within the existing range. |
+| 0.10 Clarification rounds (proposed Amendment 4) | 7–12 | 1 | Optional contract fields, reason code, shared examples, request builder parity and two-round intake script. |

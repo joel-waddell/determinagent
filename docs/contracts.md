@@ -67,3 +67,19 @@ Each node gets the state and returns a new state. A node never calls another nod
 
 - `schema_version` is `"1.0"` in every document. Additive optional fields are allowed within 1.x, as long as consumers validate with the same schema version or a newer one.
 - Removing a field, renaming one, or narrowing a type means a v2 directory. A request with an unknown `schema_version` is rejected with `UNSUPPORTED_SCHEMA_VERSION`.
+
+## Clarification history (Amendment 4, proposed)
+
+A caller may give a returned question a stable `id` and carry it across rounds. Both request fields are optional and sit beside `payload`. Use a new request ID on each submission. For example, the next request can include these fields:
+
+```json
+{
+  "prior_request_id": "req-102",
+  "clarifications": [
+    {"round": 1, "question": {"id": "size", "text": "What counts as large?"}, "answer": "Over USD 500"},
+    {"round": 2, "question": {"id": "deadline", "text": "How soon?", "alternatives": ["Today", "Tomorrow"]}, "chosen_alternative": "Today"}
+  ]
+}
+```
+
+Count rounds from one. Each entry carries the original question and exactly one answer. Quote a chosen alternative verbatim. A caller must check membership and the prior request link against the actual conversation. JSON Schema checks the shape only. A request still asking at the round limit can end with `status: rejected` and `reason_code: CLARIFICATION_LIMIT`. This proposal does not set a limit or implement the Phase 1 loop. Existing one-shot requests remain valid.

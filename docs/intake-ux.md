@@ -83,6 +83,12 @@ Both mock-ups use the same refund example: "Refunds over $500 need a manager to 
 | Schema rejection rate | Share of submit attempts the v1 request schema rejected | Under 5% |
 | Meaning kept | An expert compares the request with the task's intent (threshold, direction, guidance type) | Any change of meaning is a severity-1 finding |
 
+### Follow-up task (proposed Amendment 4)
+
+Run this extra task on both concepts, separately from the four original measures. Start with “Review large orders promptly.” Show “What counts as large?” and a free-text answer field. The participant enters “Over USD 500”. On the next screen retain that answer and offer “When must review finish?” with “Today”, “Tomorrow” and a write-in option. The participant chooses “Today”. Show both answers alongside the final intent for confirmation.
+
+Time each round from the question appearing to successful submission. Record whether the first answer survived, whether the same question was asked again and whether the participant confirms the strict threshold and deadline. Validate each submission against the [request contract](contracts.md). Report results separately until adoption.
+
 ## 5. Decision rule
 
 Pick B if it is at least as good as A on completion and meaning kept, and better on time or free-text leakage. Otherwise pick A. A is cheaper and maps directly onto the schema, so it wins ties. Then choose the UI stack. The JavaScript core already runs the checker in the browser, which favors a plain web front end on the existing `js/` core.
