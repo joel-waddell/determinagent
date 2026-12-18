@@ -33,3 +33,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | 0.10 Clarification rounds (proposed Amendment 4) | 7–12 | 1 | Optional contract fields, reason code, shared examples, request builder parity and two-round intake script. |
 | 0.4 RuleSpeak screen 11 | (not estimated) | 1 | Versioned T2 examples and T1 timing, scope and subject proposals. Dev presets, resume checks, dry runs and provisional readiness update. |
 | 0.9 R1 pilot review | 11–18 | 1 | Verified the 70-row agent return, isolated its labels, rescored R1 and earlier archives, checked sensitivity and matched outstanding packet IDs. |
+| 0.9 Combined R1 and batch 2 | 11–18 | 1 | Reconciled 347 more agent rows, rescored R1 and screens 6–9, and checked sensitivity to disputed judgments. |

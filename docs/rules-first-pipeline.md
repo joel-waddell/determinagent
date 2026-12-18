@@ -174,7 +174,40 @@ R1 should follow screen 10, not replace it. Screen 10 is arm B, so its labels ar
 - **Contracts (0.7).** If adopted, T3's input gains an optional `governing_rules` list (each statement with its checker result and approval). That is an additive optional field, which is allowed until the 0.6 intake choice freezes v1, so the decision should land before then.
 - **Orchestrator (1.4).** Chaining T1, T2 and T3 with ask propagation and a receipt per link is Phase 1 work, needed only if the pipeline is adopted.
 
+## Combined R1 results from the Labelling Agent
+
+**Not supported under the predeclared rule.** C passed 25/60 against B's 32/60. A gain of at least five percentage points was needed to clear the first condition. The observed difference was −11.7 points. Stop this experiment without R2 or a confirmation batch. Keep the human benchmark unchanged. This finding applies to the tested prompts, model and agent judgments.
+
+| Cases | A original | B expectations | C rules | D prose |
+| --- | ---: | ---: | ---: | ---: |
+| Deterministic only, 60 | 58 | 58 | 57 | 57 |
+| Including rubric, 60 | 34 (56.7%) | 32 (53.3%) | 25 (41.7%) | 27 (45.0%) |
+| Pilot, 20 | 10 | 11 | 5 | 9 |
+| Batch 2, 40 | 24 | 21 | 20 | 18 |
+| Development, 47 | 25 | 26 | 20 | 21 |
+| Held out, 13 | 9 | 6 | 5 | 6 |
+| Drafts, 55 | 29 | 28 | 20 | 23 |
+| Clarifications, 5 | 5 | 4 | 5 | 4 |
+
+The following groups use only draft cases and the frozen tags. Four clarification cases have no tag and T3-B2-037 is tagged as a restatement. The earlier screen 9 analysis reports 23 and 32 cases but gives no membership list in the repository or PR 36. Those groups cannot be reconstructed reliably from their totals.
+
+| Draft cases by tag | A | B | C | D |
+| --- | ---: | ---: | ---: | ---: |
+| Adds information, 33 | 15 | 16 | 5 | 8 |
+| Makes a limit or condition precise, 3 | 2 | 1 | 2 | 2 |
+| Restates the criteria, 19 | 12 | 11 | 13 | 13 |
+
+**Paired results.** B alone passed 14 cases and C alone passed seven (two-sided exact McNemar p = 0.1892). C alone passed six against D and D alone passed eight (p = 0.7905). The experiment did not demonstrate the required improvement. The comparisons do not establish that rules generally harm performance.
+
+**Why C lost cases.** G1 rejects unsupported additions. It failed on 27/52 judged outputs for C, 23/53 for D, 12/54 for B and 11/53 for A. The rubric compares against the original criteria even when the extra input adds information. As a diagnostic, ignoring G1 entirely would give C 37/60 and B 38/60. That still misses the threshold. This diagnostic does not change the rubric.
+
+**Robustness.** Excluding T3-B2-027, where a title mentioning “business rule 2” could reveal C or D, gives C 24/59 versus B 32/59. Reverting all corrections to the proposals gives 26 versus 32. Accepting all nine disputed G1 converses gives 26 versus 34. Even assigning all 31 individually flagged pilot and batch 2 outputs in the direction most favorable to C against B gives 29 versus 31. These are separate sensitivity checks.
+
+**Provenance.** The Labelling Agent identified itself as Claude Opus 5.5. It reviewed 70 pilot and 142 batch 2 outputs against PR 50 drafts at 19723e2. Proposals were visible. Of 212 judgments, 194 agreed with the proposal and 18 corrected it. Exactly 100 passed the rubric. The other 28 of 240 records comprise 18 successful clarifications and ten deterministic failures. The four missing batch 2 IDs 035–038 are clarification cases. The scorer matched all case IDs and output digests against the December 2 archive from b888f4b299 with zero unjudged outputs. The subsequent golden corrections left all acceptance checks and behavior labels unchanged. No scores were copied into the human series.
+
 ## R1 pilot with Labelling Agent judgments
+
+Historical interim analysis. The combined decision above supersedes the pilot forecast.
 
 **Provisional result.** The rules input (C) passed 5 of 20 pilot cases. The expectation baseline (B) passed 11. All 20 cases are development cases. The pilot alone cannot decide R1. The remaining 40 cases include all 13 held-out cases. Keep these scores separate from the human benchmark.
 
