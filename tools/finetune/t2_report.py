@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -50,7 +51,13 @@ def score(path: str, golden: dict[str, dict[str, Any]]) -> dict[str, dict[str, A
             continue
         s = score_case(c, rec)
         res = (rec.get("response", {}).get("output") or {}).get("results") or [{}]
-        out[c["id"]] = {"ok": s.success, "form": res[0].get("form"), "expected": c["expected"]["form"]}
+        out[c["id"]] = {
+            "ok": s.success,
+            "form": res[0].get("form"),
+            "expected": c["expected"]["form"],
+            "first_pass": bool(rec.get("first_pass_wellformed")),
+            "latency_ms": rec.get("latency_ms") or 0.0,
+        }
     return out
 
 
@@ -78,6 +85,19 @@ def main(argv: list[str] | None = None) -> int:
             ids = [i for i in s if s[i]["expected"] == f]
             cells.append(_pct(sum(s[i]["ok"] for i in ids), len(ids)))
         print(f"| {name} | " + " | ".join(cells) + " |")
+    print("\n| Run | Precision | Recall | First pass well-formed | p95 latency |")
+    print("| --- | --- | --- | --- | --- |")
+    defective = {"needs_revision", "undetermined"}
+    for name, s in scored.items():
+        tp = sum(s[i]["form"] in defective and s[i]["expected"] in defective for i in s)
+        fp = sum(s[i]["form"] in defective and s[i]["expected"] not in defective for i in s)
+        fn = sum(s[i]["form"] not in defective and s[i]["expected"] in defective for i in s)
+        lat = sorted(s[i]["latency_ms"] for i in s)
+        p95 = lat[min(len(lat) - 1, math.ceil(0.95 * len(lat)) - 1)] / 1000 if lat else 0.0
+        print(
+            f"| {name} | {_pct(tp, tp + fp)} | {_pct(tp, tp + fn)} | "
+            f"{_pct(sum(s[i]['first_pass'] for i in s), len(s))} | {p95:.1f} s |"
+        )
     for pair in a.pairs:
         b, t = pair.split(":")
         for label, keep in (("held-out", lambda i: golden[i]["split"] == "heldout"), ("all", lambda i: True)):
