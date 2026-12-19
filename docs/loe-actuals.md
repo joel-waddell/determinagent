@@ -41,3 +41,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | Phase 0 paired comparison | (not estimated) | 1 | Added three arms, frozen visible decisions, offline replay, case ledger, paired scores and nine modeled scenarios. Live comparison pending. |
 | Phase 0 J2 archive verification | (not estimated) | 1 | Added a pre-scoring check for the transfer revision, settings, models and all 162 record identities. Tested with fixtures only. |
 | Phase 0 local demo | (not estimated) | 1 | Added typed intake, JS routing, two-round clarification, bounded repair, delegation and RuleSpeak review export. Replayed 51 decisions and exercised fresh workers separately from the benchmark. |
+| Phase 0 evidence recovery | (not estimated) | 1 | Searched for the original reserve, recorded its unavailability, proposed a blinded replacement and tested archive integrity and restoration. |

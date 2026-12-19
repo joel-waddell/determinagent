@@ -4,13 +4,15 @@ Start from `codex/cloud-handoff` at `d75c06ec6c7aafbe34ec233ca15dae2519241d3d` (
 
 ## Reserve
 
+**Unavailable in the current workspace.** This section describes the original verification only. See the [recovery record and proposed blinded replacement](private-evidence.md). The pinned digest is unchanged.
+
 Before opening results, Codex checked one additional edge input per implementation against the existing contract, examples, hidden inputs and reference solution. The nine original clarification controls retain their labels. These are stronger checks on the same 27 tasks. Keep the inputs private and out of development, routing and repair. The [verifier](../src/determinagent/eval/challenge.py) pins both SHA-256 digests with LF endings. Run from the repository root.
 
 ```sh
 python -m determinagent.eval.challenge screen-results/feasibility/reserve-v1.yaml
 ```
 
-The expected count is 18 edges and 9 controls. Preserve the ignored file with the cloud workspace. If absent, recover that exact file before claiming a challenge result. Do not regenerate it after seeing errors. No candidate has been scored on the reserve.
+The expected count is 18 edges and 9 controls. Keep a verified private backup outside the workspace. If absent, recover that exact file before claiming a challenge result. Do not regenerate it after seeing errors. No candidate has been scored on the reserve.
 
 ## Direct simulation
 
@@ -27,4 +29,4 @@ T2 used only the labelled human development pilot. T2-P007 and P015 returned und
 
 Each directory holds the command and revision in `origin.txt`, ordered hashes in `manifest.json`, requests, replies, receipts, records and summary. Replay the recorded command on the original revision. Keep these pilot results separate from any fresh paired trial.
 
-The private Kaggle job's current status is unknown. The runtime lacked authentication and the proxy denied the API host. Follow the [runbook](cloud-handoff.md) before submitting anything. No retry or Colab switch was made.
+At the original pilot handoff, the private Kaggle job status was unknown. See [current status](HANDOFF.md) before acting. Follow the [runbook](cloud-handoff.md) before submitting anything. No retry or Colab switch was made.

@@ -8,11 +8,11 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## Cloud progress, December 19
 
-[Direct development runs and private reserve](phase0-reference.md) are on `codex/phase0-reference` after #61. Keep the reserve sealed for the frozen trial. Recover J5 with runtime Kaggle access first. No new GPU submission. The [three-way command](comparison.md) on `codex/phase0-comparison` follows #62. Fixtures pass. Live small-model and paired results remain pending. Preserve the ignored reserve and pilot receipts.
+The [direct pilot report](phase0-reference.md) is on #62 after #61. **Reserve v1 is unavailable** in this workspace. The original pin remains unchanged. Do not regenerate it. The [recovery record](private-evidence.md) includes the proposed independent v2 protocol and required private backup checks. Without a verified challenge, report pilot results only.
 
-On `codex/phase0-validation` after #63 the [transfer check](cloud-handoff.md) is ready. The new workspace lacks the ignored reserve and pilot receipts. Recover the exact original reserve from the prior workspace before the frozen trial. Do not recreate it after exposure. Kaggle CLI 2.2.5 reported missing authentication and the proxy denied api.kaggle.com. Job status unknown. No submission or Colab fallback.
+The [three-way comparison](comparison.md) on #63, [archive check](cloud-handoff.md) on #64 and [terminal demo](trial-demo.md) on #65 passed offline checks. On `codex/private-evidence` after #65, the authenticated Kaggle CLI confirmed the existing J2 job was running on December 19 at 09:06 UTC. No duplicate submission or Colab fallback. Recheck status before acting. Recover the archive once complete, validate it and secure a private backup before scoring. Keep the December 31 demo and January 16 decision dates.
 
-After #64, `codex/phase0-demo` adds the [terminal review demo](trial-demo.md). The scripted paths and fresh worker exchange are exercised. Next check private Kaggle access, recover the archive and reserve, then validate the selected local candidates. Keep the December 31 demonstration and January 16 decision dates.
+Private backup status on December 19 — local restore verified for the demo and smoke receipts (99 files). Independent storage pending. The GitHub integration could not provision a separate private repository. The signed Kaggle upload host was blocked. No private evidence went to the public repository. Resolve storage before creating new indispensable evidence.
 
 ## Active plan
 
