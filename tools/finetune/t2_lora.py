@@ -13,8 +13,8 @@ exactly what vLLM sends at evaluation time.
 
 ``eval`` starts a vLLM OpenAI-compatible server for the base model (with the adapter loaded as a
 LoRA module when given), then runs every T2 golden case through the normal runner,
-``python -m determinagent.eval run``, with constrained JSON decoding, temperature 0, thinking off
-and two checker-feedback retries, the same as a screen. The run file scores with
+``python -m determinagent.eval run``, with constrained JSON decoding, temperature 0, thinking off,
+a 1,024-token reply cap and two checker-feedback retries, as in a screen. The run file scores with
 ``python -m determinagent.eval score`` like any other.
 """
 
@@ -144,7 +144,9 @@ def evaluate(a: argparse.Namespace) -> int:
     try:
         _wait(url, proc)
         env = os.environ | {
-            "DETERMINAGENT_EXTRA_BODY": json.dumps({"chat_template_kwargs": {"enable_thinking": False}}),
+            "DETERMINAGENT_EXTRA_BODY": json.dumps(
+                {"chat_template_kwargs": {"enable_thinking": False}, "max_tokens": a.max_tokens}
+            ),
             "DETERMINAGENT_TIMEOUT_S": "300",
         }
         parts = []
@@ -209,6 +211,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--adapter")
     e.add_argument("--out", required=True)
     e.add_argument("--name", help="the run's system name in the records")
+    e.add_argument(
+        "--max-tokens", type=int, default=1024, help="reply cap; a T2 reply is under 300 tokens, a runaway is not"
+    )
     e.add_argument(
         "--vllm-python", default=sys.executable, help="the Python that has vLLM, when it lives in its own venv"
     )
