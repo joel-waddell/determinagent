@@ -7,7 +7,7 @@
 1. Read `AGENTS.md`, `CLAUDE.md`, [HANDOFF](HANDOFF.md), the [30-day plan](feasibility-30-days.md), [scorecard](feasibility-scorecard.md) and [delegation protocol](subagent-runs.md). Inspect the selected environment, Git remotes, current branch, working tree and open PRs. Confirm `src/determinagent/eval/delegate.py` exists. Avoid overwriting any edits.
 2. If the session started on main, fetch `git fetch origin codex/cloud-handoff` and use `git switch -c codex/cloud-execution FETCH_HEAD` in a clean checkout. If already on the handoff branch, create a new feature branch from that tip. If the stack has merged, verify the files on current main and branch there instead. With no remote, use the GitHub connector to locate the branch or the transfer bundle described below.
 3. **Check the existing J2 experiment before submitting anything.** Do not duplicate a queued or running version. If access is missing, continue offline work immediately and report the precise missing connection once.
-4. Verify the development environment and reserve the independent J2 challenge before studying model failures. Next deliverable is a repeatable comparison command and case ledger with three paths, including an offline fixture test. See the plan for acceptance criteria. Use the cloud workspace for development, not Joel's PC.
+4. Verify the development environment and reserve the independent J2 challenge before studying model failures. See the [reserved challenge and pilots](phase0-reference.md) and [three-way comparison](comparison.md) on the follow-up branches before starting a new trial. See the plan for acceptance criteria. Use the cloud workspace for development, not Joel's PC.
 
 ## Existing GPU job
 

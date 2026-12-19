@@ -8,7 +8,7 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## Cloud progress, December 19
 
-[Direct development runs and private reserve](phase0-reference.md) are on `codex/phase0-reference` after #61. Keep the reserve sealed for the frozen trial. Recover J5 with runtime Kaggle access first. No new GPU submission. Build the three-way ledger while access is pending.
+[Direct development runs and private reserve](phase0-reference.md) are on `codex/phase0-reference` after #61. Keep the reserve sealed for the frozen trial. Recover J5 with runtime Kaggle access first. No new GPU submission. The [three-way command](comparison.md) on `codex/phase0-comparison` follows #62. Fixtures pass. Live small-model and paired results remain pending. Preserve the ignored reserve and pilot receipts.
 
 ## Active plan
 

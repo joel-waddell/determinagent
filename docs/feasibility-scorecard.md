@@ -12,7 +12,7 @@
 | Dec 24 | Baseline comparison | [Direct pilots](phase0-reference.md) scored 21/27 J2 and 16/20 T2 including prior smoke tasks. Recover J5 before selecting a small model. |
 | Dec 31 | Local demo | Link the launch command, demonstration receipts and tests. |
 | Jan 7 | Three verified improvements | Fill the change log below. |
-| Jan 14 | Frozen comparison | Record commit, policy hash, input manifest and all three run IDs. |
+| Jan 14 | Frozen comparison | [Three-way command](comparison.md) tested offline. Record the frozen revision, policy hash, input manifest and all three live run IDs. |
 | Jan 16 | Investment decision | Record outcome, dissenting evidence, budget and owner of any approved next step. |
 
 ## Gates
