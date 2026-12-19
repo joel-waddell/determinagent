@@ -17,7 +17,7 @@ The five returns cover 452 assessments, including reference reviews and repeated
 
 1. **Codex, day 1.** Record the starting commit and PR dependencies. Use the tested branch while merges are pending. Check Node 22, Python 3.13, the J2 sandbox and verifier, both cores and parity. Keep runs in separate ignored directories below `screen-results/feasibility/`. Record commit, case hashes, prompts, model IDs, sampling settings, pricing basis and run IDs. Fail a resume if any of these differ.
 2. **Codex, day 1.** Use [fresh subagents](subagent-runs.md) for every direct reference and escalation call. No strong-model API account, key, paid calls or spending approval are needed. Track Codex usage constraints and simulated cost separately. The controller owns dispatch and replay. Joel has no prompt or file handling step.
-3. **Codex, day 2.** Freeze the proxy protocol and cost scenarios. Verify free GPU access for the small models separately. Use local Ollama where feasible. Private Kaggle submissions still require authority.
+3. **Codex, day 2.** Freeze the proxy protocol and cost scenarios. Verify free GPU access for the small models separately. Use local Ollama where feasible. Private free-quota Kaggle runs are authorized. Check the [cloud handoff](cloud-handoff.md) first.
 4. **If access slips**, keep building with recorded responses clearly identified as replays. Queue new subagent calls when the host is available. Missing real small-model evidence by day 7 triggers a blocker report. No automatic paid fallback. The decision date stays fixed.
 
 ### First engineering increment

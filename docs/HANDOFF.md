@@ -1,6 +1,6 @@
 # Handoff: where the program stands and what to do next
 
-Phase 0 branches based on main 0951d08. Merge #52, #53, #54, #55 and the combined analysis in order. PR 50 remains a separate draft-label PR.
+**Cloud sessions start with [the transfer runbook](cloud-handoff.md).** Use `codex/cloud-handoff` until the stack lands. Check the existing private Kaggle run before launching any work.
 
 Read this first if you are picking up the work. It says what is done, what is waiting and on whom, which decisions are open, and where everything lives. Update it at the end of any session that changes the state below, in the same PR as the change.
 
@@ -22,16 +22,16 @@ The 120 golden reviews changed four T2 form verdicts. Preserve both reference ve
 
 | # | Item | File | Next action |
 | --- | --- | --- | --- |
-| J5 | **Run J2 screen 1** (JavaScript generation, six code models, 27 pilot cases). Set up in PR 41, never run. | Notebook `SCREEN = "screen-j2-1"` | Scored deterministically with `python -m determinagent.eval.screen score <zip>`; no labelling. Write it up under "J2 screen 1" in [slm-strategy.md](slm-strategy.md). |
+| J5 | **Recover J2 screen 1**, six code models and 27 pilot cases. | Private Kaggle version 2, last seen running | Check live status, validate and score the ZIP per [cloud handoff](cloud-handoff.md). No labelling needed. |
 | J6 | **0.6 intake user tests** (step 4 of the sprint, needs real users) | [intake-ux.md](intake-ux.md#4-test-plan-needs-joel) | Picks the intake pattern, which unblocks the 0.7 contract freeze. |
 
-How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)** on a GPU T4 x2 with Internet on, then download `determinagent-<screen>.zip` from the version's Output tab and upload it to the project. See [colab-runs.md](colab-runs.md#kaggle-unattended-through-save--run-all) and `notebooks/kaggle-run-handoff.md` in the shared folder. The notebook clones `main`, so anything a run depends on must be merged first, and Joel must re-import the notebook on Kaggle when its cells change. The cloud agent environment cannot download model weights or reach Kaggle, and Colab refused GPUs on Joel's account when driven through the Colab connector (2026-12-01), so screens are run by Joel.
+Joel authorized autonomous monitoring, private free GPU runs, retrieval and retries. Prefer Kaggle. Use Colab only if Kaggle capacity is insufficient and Colab is reasonably available. No paid compute, public notebooks, credential exposure or removal of existing user assets. Access must be verified in each environment.
 
 ## Next agent steps, in order
 
 The [30-day feasibility plan](feasibility-30-days.md) controls near-term work. Update the [scorecard](feasibility-scorecard.md) at each milestone. The decision date is January 16, 2027. Routine labelling is closed. No R2, additional Gherkin tuning, domain expansion or fine-tuning during this trial.
 
-1. Check the run manifest, GPU authority and [Codex delegation protocol](subagent-runs.md). No strong-model API access is required. Run J2 first. If access is missing, proceed with local integration and simulation while preserving the measured small-model comparison as a dependency.
+1. Check the run manifest, GPU authority and [Codex delegation protocol](subagent-runs.md). No strong-model API access is required. Check J2 version 2 first. Do not duplicate it. If access is missing, proceed with local integration and simulation while preserving the measured small-model comparison as a dependency.
 2. Deliver the local J2 and RuleSpeak demo by December 31. Keep the candidate allowlist experimental. The final intake choice and contract freeze remain open.
 3. Verify three improvements, freeze the candidate and run the paired comparison. The 30-day investment decision is separate from the original phase gates.
 
@@ -50,7 +50,7 @@ None of these blocks the next agent steps above. Ask once, with a recommendation
 | The quality bar for charging for Gherkin (85% rubric and ≥ 10 points over Haiku 5.5 DIY, on held-out) | Proposed, not adopted | [economics/gherkin.md](economics/gherkin.md) |
 | Screen Qwen3 30B-A3B on Cloudflare Workers AI (the free host's model) | Needs Joel's Cloudflare token | [economics/gherkin.md](economics/gherkin.md) |
 | spaCy follow-up: a plural table in the RuleSpeak profile (both cores), or a one-session test of spaCy prefilling the intake form | spaCy stays out of the runtime because it is Python-only and the cores must agree; offline use is fine | Thread "Evaluate spaCy tradeoffs"; scripts in the shared folder `spacy-eval/` |
-| Kaggle CLI automation (agent pushes kernels and fetches output) | Local Kaggle CLI read access verified on 2026-12-17. Joel still decides whether to delegate private GPU submissions. | [colab-runs.md](colab-runs.md) |
+| Kaggle CLI | Authorized. Local access verified. Check private access again in Cloud. | [Transfer runbook](cloud-handoff.md) |
 
 ## Model screening results so far
 
@@ -61,7 +61,7 @@ Full write-ups are in [slm-strategy.md](slm-strategy.md). The short version, on 
 | T1 RuleSpeak generation | Qwen3 14B, prompt 1.4.0 (ambiguity checklist) | 85% deterministic on the pilot (screen 5); 70% with the rubric | Misses are scope, timing and completeness; subject errors about 9% |
 | T2 RuleSpeak validation | Qwen3 8B | 90% on the pilot; 75% on batch 2 (agent labels) | Screen 6 needs review of the system-wording convention |
 | T3 Gherkin | Qwen3 8B, prompt 1.5.0 with expectation rules (arm B) | 60% human rubric (36 of 60), screen 9; 14B ties | Prompt work has plateaued; R1 agent review did not support the rules-first input |
-| J2 JavaScript generation | none yet | not run | J5 above |
+| J2 JavaScript generation | none yet | awaiting J2 results | J5 above |
 
 Screen 10 (the expectation rules, prompt 1.5.0) was never run on its own. R1's arm B is the same configuration in the same session, so R1 arm B supplies the provisional screen 10 result (32/60, agent labels).
 

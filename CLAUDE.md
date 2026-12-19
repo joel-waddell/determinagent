@@ -7,7 +7,7 @@ Start with [docs/HANDOFF.md](docs/HANDOFF.md). It has the current state, what is
 - **Work autonomously through the plan.** Joel asked (2026-11-24) for agents to keep moving without check-ins. Contact him only for labelling batches, real decisions, model runs he has to start, and milestone results. When a choice is his, ask once with a recommendation and keep working on the recommended option.
 - **Joel merges PRs.** Agent sessions have not had merge permission. Open a PR per increment, say the merge order when PRs depend on each other, and keep each one green.
 - **Joel is the only domain expert and labeller.** Never fill in a label, a rubric verdict or a golden expected output as if it were his. Claude drafts *proposals* (the `proposed` and `proposal_note` fields, the draft columns of a workbook); only an import from his workbook sets `status: labelled`.
-- **Model runs happen on Joel's Kaggle (or Colab) account.** The cloud agent environment cannot download model weights. Give him one screen preset to run and the exact steps; he uploads the zip to the project.
+- **GPU runs.** Joel authorized private, free-quota screening for this feasibility program. Use Kaggle first, Colab only by exception. Check the [cloud handoff](docs/cloud-handoff.md) for limits and the current job before submitting. No paid compute or public notebooks.
 - **Program targets change only by Joel's decision.** Amendments are written as *proposed* until he adopts them.
 
 ## Evaluation honesty
