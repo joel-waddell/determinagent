@@ -2,6 +2,8 @@
 
 The question this answers is whether we could fine-tune a small model for a task if prompt work leaves it short of its targets (0.4). It needs answering before fine-tuning is needed. It covers RuleSpeak generation (T1), RuleSpeak validation (T2) and Gherkin requirements (T3). The JavaScript J2 task has its own thread and reuses the compute and serving findings here.
 
+**First run (2026-12-19).** A LoRA on T2 has now been trained and measured; see [finetune-t2.md](finetune-t2.md). Data turned out to be cheaper than this page assumed for T2: 487 template-built synthetic statements were enough to take Qwen3 1.7B from 72% to 93% over the 60 T2 cases. Compute was a Colab L4 through the Colab connector, at 15 to 35 minutes per run. The verdict table below is unchanged until Joel decides how to use the result.
+
 The verdict below is a draft. Two inputs are still open: where Joel wants production serving, and what the 0.4 screen shows about which tasks, if any, miss their targets.
 
 ## Verdict

@@ -1,6 +1,6 @@
 # Handoff: where the program stands and what to do next
 
-Last updated 2026-12-17, at `main` b888f4b (PR 49 merged), with PR 50 open.
+Last updated 2026-12-19: first LoRA fine-tune (T2) added on branch `claude/project-thread-wmoprv`. Before that, 2026-12-17, at `main` b888f4b (PR 49 merged), with PR 50 open.
 
 Read this first if you are picking up the work. It says what is done, what is waiting and on whom, which decisions are open, and where everything lives. Update it at the end of any session that changes the state below, in the same PR as the change.
 
@@ -8,7 +8,7 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## The current trajectory in one paragraph
 
-The program is in **Phase 0 (Foundations)**. Phases 1 to 4 have not started. The infrastructure for Phase 0 is built: both conformance cores, the golden set format and tooling, the v1.0 contract release candidate, the eval harness and gate, the screen runner, the J2 sandbox, and the economics calculator. Model screening has picked candidates (T1 on Qwen3 14B, T2 and T3 on Qwen3 8B), but measured with Joel's rubric labels no task reaches the 85% target, and Gherkin (T3) has stalled at about 60% after prompt work. The live thread of work is **experiment R1** (Amendment 3, the rules-first pipeline): does feeding validated RuleSpeak rules into T3 lift Gherkin quality? The R1 run is done and the four arms tie on the deterministic checks (A 97%, B 97%, C 95%, D 95%), so the answer rests on Joel's blind rubric labels, which are the next thing to arrive.
+The program is in **Phase 0 (Foundations)**. Phases 1 to 4 have not started. The infrastructure for Phase 0 is built: both conformance cores, the golden set format and tooling, the v1.0 contract release candidate, the eval harness and gate, the screen runner, the J2 sandbox, and the economics calculator. Model screening has picked candidates (T1 on Qwen3 14B, T2 and T3 on Qwen3 8B), but measured with Joel's rubric labels no task reaches the 85% target, and Gherkin (T3) has stalled at about 60% after prompt work. The live thread of work is **experiment R1** (Amendment 3, the rules-first pipeline): does feeding validated RuleSpeak rules into T3 lift Gherkin quality? The R1 run is done and the four arms tie on the deterministic checks (A 97%, B 97%, C 95%, D 95%), so the answer rests on Joel's blind rubric labels, which are the next thing to arrive. Alongside R1, the **first fine-tune** (2026-12-19, [finetune-t2.md](finetune-t2.md)) took T2 from 70% to 93% over the 60 T2 cases with a LoRA on Qwen3 4B or 1.7B. Held-out went from 9 to 11 of 13, on draft labels. It returns `undetermined` correctly for the first time.
 
 ## Waiting on Joel (nothing an agent can do to unblock these)
 
@@ -21,9 +21,10 @@ Joel is the only domain expert. Labels are the reference the models are judged a
 | J3 | **Golden set batch 2 labels**, 120 cases (40 per task), all still `status: draft` | `golden-set-v1-batch2-labelling.xlsx` | Import with `tools/golden/workbook.py`, then re-score screens 6 to 9 and R1 on batch 2. Every batch 2 number in [slm-strategy.md](slm-strategy.md) is provisional until then, the T2 `undetermined` cases most of all. |
 | J4 | **Screen 6 rubric labels**, 85 rows (30 T1 on 14B, 19 T1 on 8B, 36 T3 on 8B), all unlabelled in `golden/v1/rubric/batch2-screen6.yaml` | `rubric-v1-batch2-screen6-labelling.xlsx` | `tools/golden/rubric.py import`, then re-score screen 6. Gives the first labelled batch 2 T1 numbers. |
 | J5 | **Run J2 screen 1** (JavaScript generation, six code models, 27 pilot cases). Set up in PR 41, never run. | Notebook `SCREEN = "screen-j2-1"` | Scored deterministically with `python -m determinagent.eval.screen score <zip>`; no labelling. Write it up under "J2 screen 1" in [slm-strategy.md](slm-strategy.md). |
+| J7 | **Spot-check the T2 synthetic training data**: about 50 lines of `data/finetune/t2-synth-v1.jsonl` (Claude-written statements and verdicts following his pilot conventions) | repo | Confirms the conventions the tuned T2 model learned; any template he rejects gets fixed before the data is reused |
 | J6 | **0.6 intake user tests** (step 4 of the sprint, needs real users) | [intake-ux.md](intake-ux.md#4-test-plan-needs-joel) | Picks the intake pattern, which unblocks the 0.7 contract freeze. |
 
-How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)** on a GPU T4 x2 with Internet on, then download `determinagent-<screen>.zip` from the version's Output tab and upload it to the project. See [colab-runs.md](colab-runs.md#kaggle-unattended-through-save--run-all) and `notebooks/kaggle-run-handoff.md` in the shared folder. The notebook clones `main`, so anything a run depends on must be merged first, and Joel must re-import the notebook on Kaggle when its cells change. The cloud agent environment cannot download model weights or reach Kaggle, and Colab refused GPUs on Joel's account when driven through the Colab connector (2026-12-01), so screens are run by Joel.
+How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)** on a GPU T4 x2 with Internet on, then download `determinagent-<screen>.zip` from the version's Output tab and upload it to the project. See [colab-runs.md](colab-runs.md#kaggle-unattended-through-save--run-all) and `notebooks/kaggle-run-handoff.md` in the shared folder. The notebook clones `main`, so anything a run depends on must be merged first, and Joel must re-import the notebook on Kaggle when its cells change. The cloud agent environment cannot download model weights or reach Kaggle, and Colab refused GPUs on Joel's account when driven through the Colab connector (2026-12-01), so screens are run by Joel. Since then the account is on Colab Pro, and on 2026-12-19 the connector gave an L4: the T2 fine-tune ran entirely from an agent session (about 3 L4 hours). The connector allows only a few code calls a minute, so long jobs run in the background and are checked every few minutes.
 
 ## Next agent steps, in order
 
@@ -40,7 +41,8 @@ How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)
    - Amendment 4's contract fields: optional `id` on each returned question, optional `clarifications` and `prior_request_id` on the request, and reason code `CLARIFICATION_LIMIT`. Additive and optional, in both cores, with examples and parity tests. See 0.10 in [program-of-work.md](program-of-work.md#phase-0-foundations). Amendment 4 is still *proposed*; Joel asked for it to be written up and said yes to it, but has not formally adopted it, so say so in the PR.
    - If R1 supports the pipeline: T3's optional `governing_rules` input (rules-first-pipeline.md, "Relation to other work").
 4. **Prompt work on dev cases only** (never tune on held-out): T2 worked examples of `undetermined` (both models miss all of them), T1 period and `except` ambiguity items, and the T1 subject conventions from the spaCy thread (a restricted permission governs the thing, not the actor; a limit is placed on the measured quantity; name the act when the intent has no noun for it). The subject-convention change was offered to Joel on 2026-12-02 and not yet answered; it is low risk to draft as a PR and test on the next T1 screen.
-5. **Phase 0 close-out.** The exit gate is in program-of-work.md. A task may close as "model picked, below target, flagged for fine-tuning" (that is how Gherkin would close at 60%). Finalise the 0.5 readiness verdict once the 0.4 choices are recorded.
+5. **Fine-tuning follow-ups** ([finetune-t2.md](finetune-t2.md)): when batch 2 labels arrive (J3), re-score the five T2 runs in `docs/finetune/t2-lora-v1-records.jsonl` against them. The tuned models miss held-out B2-036 and B2-039 (`undetermined` patterns that no template covers), and dev B2-016 and B2-040. Extending the templates must use dev cases only. Next candidates are T1 (generation, with checker-filtered synthetic data as in [finetune-readiness.md](finetune-readiness.md)), and T3 after R1, both scored with Joel's rubric.
+6. **Phase 0 close-out.** The exit gate is in program-of-work.md. A task may close as "model picked, below target, flagged for fine-tuning" (that is how Gherkin would close at 60%). Finalise the 0.5 readiness verdict once the 0.4 choices are recorded.
 
 ## Open decisions for Joel
 
@@ -66,7 +68,7 @@ Full write-ups are in [slm-strategy.md](slm-strategy.md). The short version, on 
 | Task | Current choice | Best measured | Notes |
 | --- | --- | --- | --- |
 | T1 RuleSpeak generation | Qwen3 14B, prompt 1.4.0 (ambiguity checklist) | 85% deterministic on the pilot (screen 5); 70% with the rubric | Misses are scope, timing and completeness; subject errors about 9% |
-| T2 RuleSpeak validation | Qwen3 8B | 90% on the pilot; 72.5% on batch 2 (draft labels) | Misses every `undetermined` case (0 of 7 on batch 2) |
+| T2 RuleSpeak validation | Qwen3 8B prompted; LoRA-tuned Qwen3 1.7B is the candidate ([finetune-t2.md](finetune-t2.md)) | Prompted 8B: 90% pilot, 72.5% batch 2. Tuned 1.7B or 4B: 20/20 pilot, 25/27 batch 2 dev, 11/13 held-out (draft labels) | Prompted models get 0 of 9 `undetermined`; tuned models get 6 of 9 |
 | T3 Gherkin | Qwen3 8B, prompt 1.5.0 with expectation rules (arm B) | 60% rubric (36 of 60), screens 7 to 9; 14B ties | Prompt work has plateaued; R1 tests the rules-first input |
 | J2 JavaScript generation | none yet | not run | J5 above |
 
