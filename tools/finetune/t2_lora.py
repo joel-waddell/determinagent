@@ -119,7 +119,7 @@ def evaluate(a: argparse.Namespace) -> int:
     port = 8000
     served = "t2-lora" if a.adapter else "base"
     cmd = [
-        sys.executable,
+        a.vllm_python,
         "-m",
         "vllm.entrypoints.openai.api_server",
         "--model",
@@ -203,6 +203,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--adapter")
     e.add_argument("--out", required=True)
     e.add_argument("--name", help="the run's system name in the records")
+    e.add_argument(
+        "--vllm-python", default=sys.executable, help="the Python that has vLLM, when it lives in its own venv"
+    )
     e.set_defaults(func=evaluate)
     a = ap.parse_args(argv)
     return a.func(a)
