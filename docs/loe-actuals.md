@@ -38,3 +38,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | Feasibility subagent simulation | (not estimated) | 1 | File exchange, replay checks and fresh direct J2 and escalated T2 smoke runs. Provider spend and latency remain unknown. |
 | Cloud handoff and J2 recovery | (not estimated) | 1 | Record GPU authority, recover the private run after missing zstd, and prepare cloud startup and verification. |
 | Phase 0 direct pilots and reserve | (not estimated) | 1 | Verified 18 private edges and nine controls, ran 47 independent worker calls and reconciled both pilot scores. |
+| Phase 0 paired comparison | (not estimated) | 1 | Added three arms, frozen visible decisions, offline replay, case ledger, paired scores and nine modeled scenarios. Live comparison pending. |
