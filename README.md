@@ -6,14 +6,18 @@ The full plan is in [docs/program-of-work.md](docs/program-of-work.md): five pha
 
 **Picking up the work?** Read [docs/HANDOFF.md](docs/HANDOFF.md) for the current state, what is waiting on whom and the next steps, and [CLAUDE.md](CLAUDE.md) for the working rules.
 
+## Current priority
+
+Follow the [30-day feasibility plan](docs/feasibility-30-days.md) and [decision scorecard](docs/feasibility-scorecard.md). Routine labelling is closed. A working J2 and RuleSpeak demo is due December 31, 2026. Decide whether to continue, pivot or stop on January 16, 2027.
+
 ## Status
 
 | Phase | Workstream | State |
 | --- | --- | --- |
 | 0 Foundations | 0.1 Domain specification | RuleSpeak profile v0.2.0 after expert review |
-| 0 Foundations | 0.2 Golden evaluation set | Design set; pilot of 60 labelled; batch 2 of 120 drafted, awaiting labels ([docs](docs/golden-set.md)) |
+| 0 Foundations | 0.2 Golden evaluation set | Design set; pilot of 60 labelled; 120 batch 2 agent assessments kept separately from the human benchmark ([docs](docs/golden-set.md)) |
 | 0 Foundations | 0.3 Baselines and targets | Harness and gate built; model-free checker baseline measured ([docs](docs/evaluation.md)); model baselines need model access |
-| 0 Foundations | 0.4 SLM strategy | Screens 1 to 9 and R1 on free Colab and Kaggle. Screen 11 dev presets ready for T1 and T2. [Agent review](docs/slm-strategy.md#agent-review-of-screens-6-through-10) complete for the four assigned packets. Candidates: T1 Qwen3 14B, T2 and T3 Qwen3 8B. With Joel's rubric labels no task reaches 85% yet; T3 Gherkin has stalled at 60% (8B and 14B tie). J2 screen 1 is set up, not run ([docs](docs/slm-strategy.md)) |
+| 0 Foundations | 0.4 SLM strategy | Screens 1 to 9 and R1 on free Colab and Kaggle. Screen 11 dev presets ready for T1 and T2. [Agent review](docs/slm-strategy.md#agent-review-of-screens-6-through-10) complete for the five packets. Candidates: T1 Qwen3 14B, T2 and T3 Qwen3 8B. With Joel's rubric labels no task reaches 85% yet; T3 Gherkin has stalled at 60% (8B and 14B tie). J2 screen 1 is set up, not run ([docs](docs/slm-strategy.md)) |
 | 0 Foundations | 0.5 Fine-tuning readiness | Draft verdict per resource; final once the 0.4 screen is in ([docs](docs/finetune-readiness.md)) |
 | 0 Foundations | 0.6 Intake UX design sprint | Users mapped, three concepts, two clickable mock-ups; user testing needs Joel ([docs](docs/intake-ux.md)) |
 | 0 Foundations | 0.7 Contracts | v1.0 release candidate, including JavaScript J1–J3 and optional clarification history (proposed Amendment 4); freezes after 0.6 ([docs](docs/contracts.md)) |

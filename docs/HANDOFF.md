@@ -6,13 +6,17 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Active plan
+
+Start with the [feasibility plan](feasibility-30-days.md). Use the historical program below for context. Resolve any overlap with draft PR #57 before merging. Keep the time limit and evidence requirements intact.
+
 ## The current trajectory in one paragraph
 
 The program is in **Phase 0 (Foundations)**. Phases 1 to 4 have not started. The infrastructure for Phase 0 is built: both conformance cores, the golden set format and tooling, the v1.0 contract release candidate, the eval harness and gate, the screen runner, the J2 sandbox, and the economics calculator. Model screening has picked candidates (T1 on Qwen3 14B, T2 and T3 on Qwen3 8B), but measured with Joel's rubric labels no task reaches the 85% target, and Gherkin (T3) has stalled at about 60% after prompt work. [Combined R1](rules-first-pipeline.md#combined-r1-results-from-the-labelling-agent) is complete for the agent series. C passed 25/60 versus B at 32/60. The decision is Not supported. Stop before R2.
 
 ## External inputs and decisions
 
-Joel delegated the workbook assessments to the Labelling Agent. Preserve that provenance. Stage returns outside `golden/v1/rubric` and pass the agent label set explicitly to the scorer for provisional analyses. The default human benchmark remains unchanged. All 417 requested reviews are complete across four packets. The [screen results](slm-strategy.md#agent-review-of-screens-6-through-10) use isolated agent labels under `screen-results/Labelling-Agent/Returns/` (ignored by Git). No human labels were replaced.
+Joel delegated the workbook assessments to the Labelling Agent. Preserve that provenance. Stage returns outside `golden/v1/rubric` and pass the agent label set explicitly to the scorer for provisional analyses. The default human benchmark remains unchanged. All 452 agent assessments are complete across five packets. Packet 05 covered 35 additional screen 6 outputs. The [screen results](slm-strategy.md#agent-review-of-screens-6-through-10) use isolated agent labels under `screen-results/Labelling-Agent/Returns/` (ignored by Git). No human labels were replaced.
 
 The 120 golden reviews changed four T2 form verdicts. Preserve both reference versions and the original R1 check IDs. If promoting any agent decisions, resolve the stated convention and reference concerns first. PR 50 contains the original R1 proposals only.
 
@@ -25,11 +29,11 @@ How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)
 
 ## Next agent steps, in order
 
-1. **Close the R1 experiment for the agent series.** No R2, confirmation batch or governing rules contract field. The original human benchmark remains separate.
-2. **Complete model screening.** J2 screen 1 is still pending. An optional additional review can cover the 35 screen 6 T3 14B outputs outside the original assignment.
-3. **Contracts.** Amendment 4 remains proposed. Clarification fields and the intake task are prepared. Intake testing and formal adoption remain open.
-4. **Screen 11 prepared.** Run `screen-11-t2` then `screen-11-t1` after the presets land on main. Each covers 47 dev cases only. Compare the new prompts with prior versions as described in [slm-strategy.md](slm-strategy.md#screen-11-prepared-development-only). No measured improvement yet. Keep the T1 subject conventions experimental.
-5. **Phase 0 close-out.** The exit gate is in program-of-work.md. A task may close as "model picked, below target, flagged for fine-tuning" (that is how Gherkin would close at 60%). Finalise the 0.5 readiness verdict once the 0.4 choices are recorded.
+The [30-day feasibility plan](feasibility-30-days.md) controls near-term work. Update the [scorecard](feasibility-scorecard.md) at each milestone. The decision date is January 16, 2027. Routine labelling is closed. No R2, additional Gherkin tuning, domain expansion or fine-tuning during this trial.
+
+1. Check the run manifest, GPU authority, strong-model credentials and cap. Run J2 first. If access is missing, proceed with local integration and simulation while preserving the live comparison as a dependency.
+2. Deliver the local J2 and RuleSpeak demo by December 31. Keep the candidate allowlist experimental. The final intake choice and contract freeze remain open.
+3. Verify three improvements, freeze the candidate and run the paired comparison. The 30-day investment decision is separate from the original phase gates.
 
 ## Open decisions for Joel
 

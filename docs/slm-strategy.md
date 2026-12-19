@@ -531,9 +531,9 @@ Use this section for the completed Labelling Agent review. Prior proposed scores
 | --- | ---: | ---: | ---: | ---: |
 | T1 generation | 30/40 | 29/40 | 8/13 | 8/13 |
 | T2 validation | 30/40 | 30/40 | 9/13 | 9/13 |
-| T3 Gherkin | 23/40 | Pending | 7/13 | Pending |
+| T3 Gherkin | 23/40 | 20/40 | 7/13 | 6/13 |
 
-All 85 requested outputs were judged. The reviewers accepted 72 proposals and corrected 13. T1 has 40 passes among 49 distinct outputs and T3 has 21 among 36. Exact repeats reuse a judgment. Successful clarification cases count separately. Screen 6's 35 eligible 14B T3 drafts were outside that packet. Report their aggregate rubric rate only after review. T1's one-case difference is insufficient to switch the candidate.
+All 85 requested outputs were judged. The reviewers accepted 72 proposals and corrected 13. T1 has 40 passes among 49 distinct outputs and T3 has 21 among 36. Exact repeats reuse a judgment. Successful clarification cases count separately. Packet 05 covered the remaining 35 eligible 14B T3 outputs. All IDs and checks matched. The Labelling Agent passed 20, failed 15 and flagged eight low-confidence judgments. Five other cases failed deterministic checks, giving 20/40 overall. The optional packet had no proposed judgments. Keep these scores separate from the human benchmark. T1's one-case difference is insufficient to switch the candidate.
 
 The 120 golden cases yielded 94 agreements and 26 corrections. No drops, behavior changes or acceptance check changes occurred. T2-B2-034, 036, 037 and 039 moved from undetermined to needs_revision. This raised 8B from 29 to 30 correct (034) and 14B from 28 to 30 (034 and 037). The handling of system wording remains a convention to adjudicate before promotion. Preserve the earlier human pilot judgments.
 
