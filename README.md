@@ -8,7 +8,7 @@ The full plan is in [docs/program-of-work.md](docs/program-of-work.md): five pha
 
 ## Current priority
 
-Follow the [30-day feasibility plan](docs/feasibility-30-days.md) and [decision scorecard](docs/feasibility-scorecard.md). Routine labelling is closed. A working J2 and RuleSpeak demo is due December 31, 2026. Decide whether to continue, pivot or stop on January 16, 2027.
+Follow the [30-day feasibility plan](docs/feasibility-30-days.md) and [decision scorecard](docs/feasibility-scorecard.md). Codex uses [subagent simulation](docs/subagent-runs.md) for the strong reference and escalation. No strong-model API key is required. Routine labelling is closed. A working J2 and RuleSpeak demo is due December 31, 2026. Decide whether to continue, pivot or stop on January 16, 2027.
 
 ## Status
 
