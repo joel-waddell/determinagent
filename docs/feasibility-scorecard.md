@@ -1,6 +1,6 @@
 # Decision record for 16 January 2027
 
-**Status — direct development pilots complete, full comparison pending.** Codex maintains this file for the [30-day plan](feasibility-30-days.md). Joel owns the final decision. A blank measurement means unknown. Attach a run ID or evidence link to every result.
+**Status — direct pilots reported, [J2 challenge unavailable](private-evidence.md), full comparison pending.** Codex maintains this file for the [30-day plan](feasibility-30-days.md). Joel owns the final decision. A blank measurement means unknown. Attach a run ID or evidence link to every result.
 
 ## Execution record
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Dec 18 | Close routine labelling | Five packets reconciled, 452 assessments. [Screen results](slm-strategy.md#screen-6-after-reference-review) |
 | Dec 18 | [Subagent integration](subagent-runs.md) | First attempts passed for J2-P001 direct and T2-P001 escalation. No provider calls. |
-| Dec 19 | Lock inputs, proxy protocol and model versions | GPU authority granted. [J2 v2](cloud-handoff.md) observed running after the zstd fix. [Reserve and direct manifests](phase0-reference.md) locked. Freeze r = 0.02/0.05/0.10 and h = 0/0.02/0.05. Small model pending access. |
+| Dec 19 | Lock inputs, proxy protocol and model versions | GPU authority granted. [J2 v2](cloud-handoff.md) observed running after the zstd fix. [Original lock](phase0-reference.md) recorded. No recoverable private copy here. Keep the challenge gate open. Freeze r = 0.02/0.05/0.10 and h = 0/0.02/0.05. Private job running at last check. Small model selection pending. |
 | Dec 24 | Baseline comparison | [Direct pilots](phase0-reference.md) scored 21/27 J2 and 16/20 T2 including prior smoke tasks. Use the [archive check](cloud-handoff.md) on J5 before selecting a small model. |
 | Dec 31 | Local demo | [Terminal demo and receipts](trial-demo.md) on `codex/phase0-demo`. 51/51 routing decisions reproduced twice. Scripted local responses and a fresh escalation passed the demo checks. Live candidate validation pending. |
 | Jan 7 | Three verified improvements | Fill the change log below. |

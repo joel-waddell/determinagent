@@ -19,7 +19,7 @@ python -m determinagent.eval.comparison js_generation j2-trial-01 --ollama "$TAG
 python -m determinagent.eval.comparison rulespeak_validation t2-trial-01 --ollama "$TAG"
 ```
 
-For the frozen J2 comparison only, include `--reserve screen-results/feasibility/reserve-v1.yaml` from the start. The [reserve](phase0-reference.md) runs against the same final outputs and adds no independent cases. Keep the smoke exposures J2-P001 and T2-P001 visible. T2 covers the 20 human pilot development cases only. Do not combine this series with draft or agent references.
+The [original reserve is unavailable](private-evidence.md). Run pilot comparisons without it and leave the challenge result unknown. Only after verified recovery, for the frozen J2 comparison, include `--reserve screen-results/feasibility/reserve-v1.yaml` from the start. The [reserve](phase0-reference.md) runs against the same final outputs and adds no independent cases. Keep the smoke exposures J2-P001 and T2-P001 visible. T2 covers the 20 human pilot development cases only. Do not combine this series with draft or agent references.
 
 1. The controller creates `screen-results/feasibility/<run_id>/`. The manifest binds the revision, ordered case and rendered prompt hashes, reply schema, local model and sampling settings, worker protocol, policy, reserve and price grid. A changed manifest requires a new ID.
 2. Small-only and hybrid make separate local calls. Each gets at most one repair from visible feedback. The hybrid escalates only if the response remains unresolved, including a model error. The controller freezes these decisions in `routes.json` before scoring. A wrong but valid answer stays on its original route.
