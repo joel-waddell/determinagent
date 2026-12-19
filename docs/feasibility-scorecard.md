@@ -9,7 +9,7 @@
 | Dec 18 | Close routine labelling | Five packets reconciled, 452 assessments. [Screen results](slm-strategy.md#screen-6-after-reference-review) |
 | Dec 18 | [Subagent integration](subagent-runs.md) | First attempts passed for J2-P001 direct and T2-P001 escalation. No provider calls. |
 | Dec 19 | Lock inputs, proxy protocol and model versions | GPU authority granted. [J2 v2](cloud-handoff.md) observed running after the zstd fix. [Reserve and direct manifests](phase0-reference.md) locked. Freeze r = 0.02/0.05/0.10 and h = 0/0.02/0.05. Small model pending access. |
-| Dec 24 | Baseline comparison | [Direct pilots](phase0-reference.md) scored 21/27 J2 and 16/20 T2 including prior smoke tasks. Recover J5 before selecting a small model. |
+| Dec 24 | Baseline comparison | [Direct pilots](phase0-reference.md) scored 21/27 J2 and 16/20 T2 including prior smoke tasks. Use the [archive check](cloud-handoff.md) on J5 before selecting a small model. |
 | Dec 31 | Local demo | Link the launch command, demonstration receipts and tests. |
 | Jan 7 | Three verified improvements | Fill the change log below. |
 | Jan 14 | Frozen comparison | [Three-way command](comparison.md) tested offline. Record the frozen revision, policy hash, input manifest and all three live run IDs. |
