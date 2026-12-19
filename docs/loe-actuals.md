@@ -40,3 +40,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | Phase 0 direct pilots and reserve | (not estimated) | 1 | Verified 18 private edges and nine controls, ran 47 independent worker calls and reconciled both pilot scores. |
 | Phase 0 paired comparison | (not estimated) | 1 | Added three arms, frozen visible decisions, offline replay, case ledger, paired scores and nine modeled scenarios. Live comparison pending. |
 | Phase 0 J2 archive verification | (not estimated) | 1 | Added a pre-scoring check for the transfer revision, settings, models and all 162 record identities. Tested with fixtures only. |
+| Phase 0 local demo | (not estimated) | 1 | Added typed intake, JS routing, two-round clarification, bounded repair, delegation and RuleSpeak review export. Replayed 51 decisions and exercised fresh workers separately from the benchmark. |

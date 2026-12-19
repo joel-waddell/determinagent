@@ -12,6 +12,8 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 On `codex/phase0-validation` after #63 the [transfer check](cloud-handoff.md) is ready. The new workspace lacks the ignored reserve and pilot receipts. Recover the exact original reserve from the prior workspace before the frozen trial. Do not recreate it after exposure. Kaggle CLI 2.2.5 reported missing authentication and the proxy denied api.kaggle.com. Job status unknown. No submission or Colab fallback.
 
+After #64, `codex/phase0-demo` adds the [terminal review demo](trial-demo.md). The scripted paths and fresh worker exchange are exercised. Next check private Kaggle access, recover the archive and reserve, then validate the selected local candidates. Keep the December 31 demonstration and January 16 decision dates.
+
 ## Active plan
 
 Start with the [feasibility plan](feasibility-30-days.md). Use the historical program below for context. Resolve any overlap with draft PR #57 before merging. Keep the time limit and evidence requirements intact.
