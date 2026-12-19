@@ -138,6 +138,7 @@ def evaluate(a: argparse.Namespace) -> int:
     ]
     if a.adapter:
         cmd += ["--enable-lora", "--max-lora-rank", "64", "--lora-modules", f"t2-lora={a.adapter}"]
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     log = open(Path(a.out).with_suffix(".vllm.log"), "w")
     proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     url = f"http://localhost:{port}/v1"

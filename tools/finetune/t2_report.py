@@ -1,6 +1,7 @@
 """Score T2 fine-tune run files side by side: success per split, per expected form, and paired tests.
 
     python tools/finetune/t2_report.py BASE.jsonl TUNED.jsonl [MORE.jsonl ...] [--pairs BASE:TUNED ...]
+    python tools/finetune/t2_report.py docs/finetune/t2-lora-v1-records.jsonl --pairs qwen3-4b-base:qwen3-4b-lora-s
 
 Every run file is scored with the normal scorer against the pilot and batch 2 golden cases.
 Rows are split into the pilot (dev, Joel's labels), batch 2 dev and batch 2 held-out (both still
@@ -42,9 +43,34 @@ def group(c: dict[str, Any]) -> str:
     return f"batch 2 {c['split']}"
 
 
-def score(path: str, golden: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def compact(rec: dict[str, Any], c: dict[str, Any]) -> dict[str, Any]:
+    """A row of docs/finetune/*-records.jsonl: the verdict, not the whole runner record."""
+    return {
+        "ok": rec["status"] == "resolved" and rec.get("form") == c["expected"]["form"],
+        "form": rec.get("form"),
+        "expected": c["expected"]["form"],
+        "first_pass": bool(rec.get("first_pass_wellformed")),
+        "latency_ms": rec.get("latency_ms") or 0.0,
+    }
+
+
+def load(path: str, golden: dict[str, dict[str, Any]]) -> dict[str, dict[str, dict[str, Any]]]:
+    """Runs in a file, by name. A runner run file is one run named after the file; a compact
+    records file (rows with a ``run`` field) holds several runs."""
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    if lines and "run" in json.loads(lines[0]):
+        runs: dict[str, dict[str, dict[str, Any]]] = {}
+        for line in lines:
+            rec = json.loads(line)
+            if rec["case_id"] in golden:
+                runs.setdefault(rec["run"], {})[rec["case_id"]] = compact(rec, golden[rec["case_id"]])
+        return runs
+    return {Path(path).stem: score(lines, golden)}
+
+
+def score(lines: list[str], golden: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
     out = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in lines:
         rec = json.loads(line)
         c = golden.get(rec["case_id"])
         if c is None:
@@ -71,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pairs", nargs="*", default=[])
     a = ap.parse_args(argv)
     golden = cases()
-    scored = {Path(r).stem: score(r, golden) for r in a.runs}
+    scored = {name: s for r in a.runs for name, s in load(r, golden).items()}
     groups = ["pilot dev", "batch 2 dev", "batch 2 heldout"]
     forms = ["conforms", "needs_revision", "undetermined"]
     print("| Run | " + " | ".join(groups) + " | All | " + " | ".join(f"{f} (all)" for f in forms) + " |")

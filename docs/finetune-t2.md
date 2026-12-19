@@ -77,7 +77,7 @@ The untuned 4B often ran on to the reply cap under JSON decoding, then answered 
 On a GPU VM with the repository cloned:
 
 ```sh
-pip install -e . && uv venv /content/vv --python 3.12 && uv pip install --python /content/vv/bin/python vllm
+pip install -e . torch transformers peft && uv venv /content/vv --python 3.12 && uv pip install --python /content/vv/bin/python vllm
 python tools/finetune/build_sft.py sft-sd.jsonl --with-dev
 python tools/finetune/t2_lora.py train --base Qwen/Qwen3-4B --data sft-sd.jsonl --out adapters/qwen3-4b-sd
 python tools/finetune/t2_lora.py eval --vllm-python /content/vv/bin/python --base Qwen/Qwen3-4B \
