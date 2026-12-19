@@ -42,6 +42,13 @@ test('Python and JavaScript cores agree on every fixture', { skip: !hasPython &&
     contracts: fixture('contracts').cases.map((c) => [c.contract, c.doc]),
     golden: parseYaml(readFileSync(new URL('../../golden/v1/pilot.yaml', import.meta.url), 'utf8')).cases,
   }
+  const { prior_request_id, clarifications } = fixture('contracts').cases.find(
+    (c) => c.name === 'follow-up with two rounds',
+  ).doc
+  const followUp = structuredClone(req.golden[0])
+  Object.assign(followUp.input, { prior_request_id, clarifications })
+  req.golden.push(followUp)
+  assert.deepEqual(toRequest(followUp), { ...toRequest(req.golden[0]), prior_request_id, clarifications })
   const res = spawnSync(PY, ['-c', PY_SCRIPT], { cwd: ROOT, input: JSON.stringify(req), encoding: 'utf8' })
   assert.equal(res.status, 0, res.stderr)
   const py = JSON.parse(res.stdout)

@@ -55,16 +55,17 @@ def test_run_resumes_mid_arm_and_zips_runs(repo, tmp_path):
     # Arm A (4 cases) finished and was zipped; arm B stopped after 2 cases.
     assert (runs / "qwen3_8b-arm-A.jsonl").exists()
     assert len((runs / "qwen3_8b-arm-B.jsonl.partial").read_text().splitlines()) == 2
-    z = zipfile.ZipFile(zp)
-    assert "qwen3_8b-arm-A.jsonl" in z.namelist()
-    # The zip is current to the last finished case, so the stopped arm's cases are in it too.
-    assert len(z.read("qwen3_8b-arm-B.jsonl.partial").decode().splitlines()) == 2
+    with zipfile.ZipFile(zp) as z:
+        assert "qwen3_8b-arm-A.jsonl" in z.namelist()
+        # The zip is current to the last finished case, so the stopped arm's cases are in it too.
+        assert len(z.read("qwen3_8b-arm-B.jsonl.partial").decode().splitlines()) == 2
 
     calls2 = []
     rows = screen.run_screen(_cfg(), runs, zp, adapter_for=_adapter(counter=calls2), pull_models=False)
     assert len(calls2) == 2  # only the two cases arm B had not run
     assert not list(runs.glob("*.partial"))
-    names = set(zipfile.ZipFile(zp).namelist())
+    with zipfile.ZipFile(zp) as z:
+        names = set(z.namelist())
     assert names == {"qwen3_8b-arm-A.jsonl", "qwen3_8b-arm-B.jsonl", "summary.csv", screen.MANIFEST}
     recs = [json.loads(x) for x in (runs / "qwen3_8b-arm-B.jsonl").read_text().splitlines()]
     assert [r["case_id"] for r in recs] == [c["id"] for c in screen.load_cases(_cfg())]

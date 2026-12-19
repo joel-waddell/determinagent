@@ -18,5 +18,9 @@ export function toRequest(c) {
   } else {
     throw new Error(`Unknown task "${c.task}"`)
   }
-  return { schema_version: '1.0', request_id: c.id, task: c.task, submitted_at: FIXED_TIME, payload }
+  const request = { schema_version: '1.0', request_id: c.id, task: c.task, submitted_at: FIXED_TIME, payload }
+  for (const key of ['prior_request_id', 'clarifications']) {
+    if (Object.hasOwn(inp, key)) request[key] = inp[key]
+  }
+  return request
 }

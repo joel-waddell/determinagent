@@ -1,0 +1,2 @@
+# The frozen R1 digest covers the exact bytes in Git.
+golden/v1/rules-first/rules.yaml text eol=lf

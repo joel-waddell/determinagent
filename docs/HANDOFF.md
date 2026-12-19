@@ -37,7 +37,7 @@ How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)
    - One known blinding leak: an output on T3-B2-027 titles a scenario "(business rule 2)", which hints at arm C or D. Mention it in the write-up.
 2. **If R1 is Supported:** set up R2 (arm E, T1 14B → T2 8B → T3 8B, no human review) as a screen preset, for Joel to run. Design in rules-first-pipeline.md, "R2".
 3. **Agent work that needs nobody, and should land before the v1 contract freeze:**
-   - Amendment 4's contract fields: optional `id` on each returned question, optional `clarifications` and `prior_request_id` on the request, and reason code `CLARIFICATION_LIMIT`. Additive and optional, in both cores, with examples and parity tests. See 0.10 in [program-of-work.md](program-of-work.md#phase-0-foundations). Amendment 4 is still *proposed*; Joel asked for it to be written up and said yes to it, but has not formally adopted it, so say so in the PR.
+   - Amendment 4 remains proposed. Optional question IDs, request history, prior request links and CLARIFICATION_LIMIT are implemented in the shared contracts. The two-round intake task is in intake-ux.md. Adoption, live user tests and the Phase 1 orchestrator remain open.
    - If R1 supports the pipeline: T3's optional `governing_rules` input (rules-first-pipeline.md, "Relation to other work").
 4. **Prompt work on dev cases only** (never tune on held-out): T2 worked examples of `undetermined` (both models miss all of them), T1 period and `except` ambiguity items, and the T1 subject conventions from the spaCy thread (a restricted permission governs the thing, not the actor; a limit is placed on the measured quantity; name the act when the intent has no noun for it). The subject-convention change was offered to Joel on 2026-12-02 and not yet answered; it is low risk to draft as a PR and test on the next T1 screen.
 5. **Phase 0 close-out.** The exit gate is in program-of-work.md. A task may close as "model picked, below target, flagged for fine-tuning" (that is how Gherkin would close at 60%). Finalise the 0.5 readiness verdict once the 0.4 choices are recorded.
@@ -71,6 +71,10 @@ Full write-ups are in [slm-strategy.md](slm-strategy.md). The short version, on 
 | J2 JavaScript generation | none yet | not run | J5 above |
 
 Screen 10 (the expectation rules, prompt 1.5.0) was never run on its own. R1's arm B is the same configuration in the same session, so R1 arm B's labels serve as screen 10's result.
+
+## Local verification on Windows
+
+Use Python 3.13 in a virtual environment with UTF-8 mode enabled and Node 22. Set `DETERMINAGENT_PYTHON=python` with the environment active so parity runs. Git must check out the frozen rules with LF endings. If an older checkout fails the digest check, compare the bytes with the tracked file before restoring it. Never regenerate the digest to accommodate line endings.
 
 ## Where things live
 
