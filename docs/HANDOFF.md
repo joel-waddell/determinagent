@@ -6,6 +6,10 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Cloud progress, December 19
+
+[Direct development runs and private reserve](phase0-reference.md) are on `codex/phase0-reference` after #61. Keep the reserve sealed for the frozen trial. Recover J5 with runtime Kaggle access first. No new GPU submission. Build the three-way ledger while access is pending.
+
 ## Active plan
 
 Start with the [feasibility plan](feasibility-30-days.md). Use the historical program below for context. Resolve any overlap with draft PR #57 before merging. Keep the time limit and evidence requirements intact.
