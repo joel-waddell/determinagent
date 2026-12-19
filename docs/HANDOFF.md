@@ -31,7 +31,7 @@ How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)
 
 The [30-day feasibility plan](feasibility-30-days.md) controls near-term work. Update the [scorecard](feasibility-scorecard.md) at each milestone. The decision date is January 16, 2027. Routine labelling is closed. No R2, additional Gherkin tuning, domain expansion or fine-tuning during this trial.
 
-1. Check the run manifest, GPU authority, strong-model credentials and cap. Run J2 first. If access is missing, proceed with local integration and simulation while preserving the live comparison as a dependency.
+1. Check the run manifest, GPU authority and [Codex delegation protocol](subagent-runs.md). No strong-model API access is required. Run J2 first. If access is missing, proceed with local integration and simulation while preserving the measured small-model comparison as a dependency.
 2. Deliver the local J2 and RuleSpeak demo by December 31. Keep the candidate allowlist experimental. The final intake choice and contract freeze remain open.
 3. Verify three improvements, freeze the candidate and run the paired comparison. The 30-day investment decision is separate from the original phase gates.
 
@@ -43,7 +43,7 @@ None of these blocks the next agent steps above. Ask once, with a recommendation
 | --- | --- | --- |
 | Adopt Amendments 2, 3 and 4 (all marked *proposed*) | R1 did not support Amendment 3 for T3 quality | [program-of-work.md](program-of-work.md) |
 | How to close the Gherkin gap: larger hosted model for T3 only, narrower scope or a lower bar with human review, or close Phase 0 with T3 flagged | 8B and 14B tie at 60% after screens 7 to 9; R1 did not close the gap | [slm-strategy.md](slm-strategy.md), README status |
-| LLM baseline (0.3): an Anthropic API key as an environment secret, and a spending cap | Claude Sonnet 5.5 recommended, under $3 for the pilot, $15 to $30 for 900 cases | [slm-strategy.md](slm-strategy.md#llm-baseline) |
+| Strong reference (0.3) | Codex delegates fresh simulation calls. No API key or budget needed. | [Proxy protocol](subagent-runs.md) |
 | Where production SLM serving runs | Needed for the final 0.5 verdict | [finetune-readiness.md](finetune-readiness.md) |
 | Build requirements quality (EARS) as a domain (10 to 16 sessions) | Offered 2026-11-30, unanswered | [economics/requirements-quality.md](economics/requirements-quality.md) |
 | Add DMN as the last step of the rules-and-tests plan (6 to 10 sessions) | Offered 2026-11-30, unanswered | [economics/dmn-rego.md](economics/dmn-rego.md) |
