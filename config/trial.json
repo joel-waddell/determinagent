@@ -1,0 +1,7 @@
+{
+  "version": "0.1.0",
+  "tasks": ["js_generation", "rulespeak_validation"],
+  "clarification_rounds": 2,
+  "repairs": 1,
+  "escalations": 1
+}
