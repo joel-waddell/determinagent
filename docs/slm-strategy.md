@@ -520,3 +520,21 @@ Dry runs verify selection and rendering only. No new model quality result or cha
 ## Screen 10 and R1 pilot update
 
 The [Labelling Agent pilot analysis](rules-first-pipeline.md#r1-pilot-with-labelling-agent-judgments) gives prompt 1.5.0 (B) 11 of 20 cases, compared with 10 for A, 5 for C and 9 for D. Screens 7, 8, 9 (8B) and 9 (14B) reproduce 33, 34, 36 and 36 successes out of 60 with existing human labels. None of the new pilot output IDs overlapped those earlier judgments. Keep the agent and human series separate. Screen 6 still needs review and the batch 2 golden labels remain drafts.
+
+## Agent review of screens 6 through 10
+
+Use this section for the completed Labelling Agent review. Prior proposed scores remain in the run history. These are model assessments, separate from the expert benchmark. [Combined R1 results](rules-first-pipeline.md#combined-r1-results-from-the-labelling-agent) put screen 10 (B) at 32/60 including rubric. The original prompt A passed 34/60. No R1 variant reached 85%.
+
+### Screen 6 after reference review
+
+| Task, batch 2 | 8B overall | 14B overall | 8B held out | 14B held out |
+| --- | ---: | ---: | ---: | ---: |
+| T1 generation | 30/40 | 29/40 | 8/13 | 8/13 |
+| T2 validation | 30/40 | 30/40 | 9/13 | 9/13 |
+| T3 Gherkin | 23/40 | Pending | 7/13 | Pending |
+
+All 85 requested outputs were judged. The reviewers accepted 72 proposals and corrected 13. T1 has 40 passes among 49 distinct outputs and T3 has 21 among 36. Exact repeats reuse a judgment. Successful clarification cases count separately. Screen 6's 35 eligible 14B T3 drafts were outside that packet. Report their aggregate rubric rate only after review. T1's one-case difference is insufficient to switch the candidate.
+
+The 120 golden cases yielded 94 agreements and 26 corrections. No drops, behavior changes or acceptance check changes occurred. T2-B2-034, 036, 037 and 039 moved from undetermined to needs_revision. This raised 8B from 29 to 30 correct (034) and 14B from 28 to 30 (034 and 037). The handling of system wording remains a convention to adjudicate before promotion. Preserve the earlier human pilot judgments.
+
+T3-B2-016 changed the reference trigger from submission to creation. T3-B2-021 also has a revised reference. Use the original acceptance checks for continuity and flag both cases for review if the reference becomes binding. R1 and screens 7–9 reproduced the same scores with both versions. The earlier human-label totals remain 33/60, 34/60 and 36/60 for 8B, and 36/60 for 14B on screen 9. This comparison does not equate the reviewers.

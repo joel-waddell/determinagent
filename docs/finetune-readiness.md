@@ -6,7 +6,7 @@ The verdict below is a draft. Two inputs are still open: where Joel wants produc
 
 ## Current evidence
 
-The [screening results](HANDOFF.md#model-screening-results-so-far) leave T1 (14B) and T3 (8B) below 85% on rubric scoring. T2 (8B) reaches 90% on the pilot but only 72.5% on provisional batch 2 labels. Revisit after R1, batch 2 labelling and screen 11. There is no demonstrated 14B training path in this assessment. Successful inference on a T4 does not establish training capacity.
+The [screening results](HANDOFF.md#model-screening-results-so-far) leave T1 (14B) and T3 (8B) below 85% on rubric scoring. T2 (8B) reaches 90% on the pilot but only 75% on the separate agent-reviewed batch 2 references. R1 did not support advancing to R2. Keep T3 flagged below target. Revisit after screen 11 and the serving decision. There is no demonstrated 14B training path in this assessment. Successful inference on a T4 does not establish training capacity.
 
 The separate J2 pilot has 27 labelled development cases. Its sandbox verification tests reference implementations and mutants. Model selection still requires a generation screen.
 
