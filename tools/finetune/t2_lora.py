@@ -25,6 +25,7 @@ import json
 import math
 import os
 import random
+import signal
 import subprocess
 import sys
 import time
@@ -138,7 +139,7 @@ def evaluate(a: argparse.Namespace) -> int:
     if a.adapter:
         cmd += ["--enable-lora", "--max-lora-rank", "64", "--lora-modules", f"t2-lora={a.adapter}"]
     log = open(Path(a.out).with_suffix(".vllm.log"), "w")
-    proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+    proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     url = f"http://localhost:{port}/v1"
     try:
         _wait(url, proc)
@@ -177,11 +178,16 @@ def evaluate(a: argparse.Namespace) -> int:
         Path(a.out).write_text("".join(json.dumps(r) + "\n" for r in recs), encoding="utf-8")
         print(f"{len(recs)} records written to {a.out}", flush=True)
     finally:
-        proc.terminate()
+        # vLLM runs its engine in a child process; stop the whole group so the GPU is freed.
         try:
+            os.killpg(proc.pid, signal.SIGTERM)
             proc.wait(60)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        except (ProcessLookupError, subprocess.TimeoutExpired):
+            pass
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
     return 0
 
 
