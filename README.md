@@ -16,7 +16,7 @@ The full plan is in [docs/program-of-work.md](docs/program-of-work.md): five pha
 | 0 Foundations | 0.4 SLM strategy | Screens 1 to 9 and R1 on free Colab and Kaggle. Candidates: T1 Qwen3 14B, T2 and T3 Qwen3 8B. With Joel's rubric labels no task reaches 85% yet; T3 Gherkin has stalled at 60% (8B and 14B tie). J2 screen 1 is set up, not run ([docs](docs/slm-strategy.md)) |
 | 0 Foundations | 0.5 Fine-tuning readiness | Draft verdict per resource; final once the 0.4 screen is in ([docs](docs/finetune-readiness.md)) |
 | 0 Foundations | 0.6 Intake UX design sprint | Users mapped, three concepts, two clickable mock-ups; user testing needs Joel ([docs](docs/intake-ux.md)) |
-| 0 Foundations | 0.7 Contracts | v1.0 release candidate, including the JavaScript J1–J3 contracts; freezes after 0.6 ([docs](docs/contracts.md)) |
+| 0 Foundations | 0.7 Contracts | v1.0 release candidate, including JavaScript J1–J3 and optional clarification history (proposed Amendment 4); freezes after 0.6 ([docs](docs/contracts.md)) |
 | 0 Foundations | 0.1 Domain specification (JavaScript, tranche 1) | JS profile v0.1.0: ESLint rule set, defect taxonomy and checker ([docs](docs/domain/javascript.md)) |
 | 0 Foundations | 0.2 to 0.4 JavaScript J2 (tranche 1) | J2 pilot of 27 cases, all labelled; scorer, runner and prompt hooks built ([docs](docs/golden-set.md#j2-javascript-generation-amendment-1)) |
 | 0 Foundations | 0.8 Execution sandbox (JavaScript, tranche 1) | Built: isolated runner, limits, fixed clock and seed, escape suite ([docs](docs/sandbox.md)) |

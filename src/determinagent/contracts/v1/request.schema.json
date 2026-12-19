@@ -9,6 +9,11 @@
   "properties": {
     "schema_version": { "const": "1.0" },
     "request_id": { "$ref": "urn:determinagent:contracts:v1:common#/$defs/id" },
+    "prior_request_id": { "$ref": "urn:determinagent:contracts:v1:common#/$defs/id" },
+    "clarifications": {
+      "type": "array",
+      "items": { "$ref": "urn:determinagent:contracts:v1:common#/$defs/clarification" }
+    },
     "task": { "$ref": "urn:determinagent:contracts:v1:common#/$defs/task" },
     "submitted_at": { "$ref": "urn:determinagent:contracts:v1:common#/$defs/timestamp" },
     "domain": { "$ref": "urn:determinagent:contracts:v1:common#/$defs/term" },
