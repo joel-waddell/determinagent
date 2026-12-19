@@ -30,13 +30,17 @@ kaggle kernels status "$job"
 - **Error or stopped** — retrieve the log and any partial output in a new ignored folder. Pull that private version using `kaggle kernels pull "$job" -p "$dir/source" -m`. Inspect the cause and verify private settings before a bounded retry. For time limits, attach the previous output as input and use the notebook's built-in resume. Never start over on an unknown status. Keep logs and raw results out of Git.
 
 ```bash
+set -euo pipefail
 dir="screen-results/feasibility/j2-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$dir"
 kaggle kernels output "$job" -p "$dir"
 archive="$dir/determinagent-screen-j2-1.zip"
 python -m zipfile -t "$archive"
+python -m determinagent.eval.j2_archive "$archive" | tee "$dir/verified.json"
 python -m determinagent.eval.screen score "$archive" | tee "$dir/score.md"
 ```
+
+The archive check on `codex/phase0-validation` expects the original commit, exact preset, six model identities and the 27 pilot IDs in each run. Keep the SHA-256 receipt with the ZIP. Rejected answers count as records. A stopped run or mismatched archive needs investigation before scoring. This validates internal consistency, not the identity of the uploader.
 
 ## Fallback if GitHub is unavailable
 
