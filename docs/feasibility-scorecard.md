@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Dec 18 | Close routine labelling | Five packets reconciled, 452 assessments. [Screen results](slm-strategy.md#screen-6-after-reference-review) |
 | Dec 18 | [Subagent integration](subagent-runs.md) | First attempts passed for J2-P001 direct and T2-P001 escalation. No provider calls. |
-| Dec 19 | Lock inputs, proxy protocol and model versions | Check GPU submission authority and freeze the cost grid. Save the run manifest. |
+| Dec 19 | Lock inputs, proxy protocol and model versions | GPU authority granted. [J2 v2](cloud-handoff.md) observed running after the zstd fix. Verify status and freeze the cost grid. Save the run manifest. |
 | Dec 24 | Baseline comparison | Run J2 first. Record small model selection and subagent reference scores. |
 | Dec 31 | Local demo | Link the launch command, demonstration receipts and tests. |
 | Jan 7 | Three verified improvements | Fill the change log below. |

@@ -14,6 +14,25 @@ from determinagent.models import FakeAdapter
 ROOT = Path(__file__).parent.parent
 
 
+@pytest.mark.parametrize("available", [True, False])
+def test_ollama_setup_checks_zstd(monkeypatch, available):
+    calls = []
+    monkeypatch.setattr(screen, "ollama_up", lambda: False)
+    monkeypatch.setattr(screen.shutil, "which", lambda tool: tool if tool == "zstd" and available else None)
+
+    def run(command):
+        calls.append(command)
+        return 1
+
+    monkeypatch.setattr(screen, "_sh", run)
+    with pytest.raises(SystemExit, match="ollama install failed" if available else "zstd unavailable"):
+        screen.ensure_ollama(True)
+    if available:
+        assert calls[0].startswith("curl ")
+    else:
+        assert calls == ["apt-get update -qq", "apt-get install -y --no-install-recommends zstd"]
+
+
 class Stop(Exception):
     """Stands in for a session that stops mid-run."""
 

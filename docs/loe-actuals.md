@@ -36,3 +36,4 @@ The baseline estimates are in [program-of-work.md](program-of-work.md#level-of-e
 | 0.9 Combined R1 and batch 2 | 11–18 | 1 | Reconciled 347 more agent rows, rescored R1 and screens 6–9, and checked sensitivity to disputed judgments. |
 | Feasibility planning and packet 05 | (not estimated) | 1 | Verified 35 additional reviews and recorded the scheduled comparison, demo and investment decision. |
 | Feasibility subagent simulation | (not estimated) | 1 | File exchange, replay checks and fresh direct J2 and escalated T2 smoke runs. Provider spend and latency remain unknown. |
+| Cloud handoff and J2 recovery | (not estimated) | 1 | Record GPU authority, recover the private run after missing zstd, and prepare cloud startup and verification. |

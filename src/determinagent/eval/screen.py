@@ -170,7 +170,12 @@ def ensure_ollama(install: bool) -> None:
     if not shutil.which("ollama"):
         if not install:
             raise SystemExit("ollama is not installed: pass --setup on a fresh VM, or install it")
-        _sh("apt-get -qq install -y zstd > /dev/null 2>&1 || true")
+        if not shutil.which("zstd"):
+            # Fresh Kaggle images may have empty apt indexes. Keep diagnostics
+            # visible and try the install even if an unrelated mirror is down.
+            _sh("apt-get update -qq")
+            if _sh("apt-get install -y --no-install-recommends zstd") or not shutil.which("zstd"):
+                raise SystemExit("zstd unavailable, cannot extract Ollama. Check the apt output above.")
         if _sh("curl -fsSL https://ollama.com/install.sh | sh > /tmp/ollama-install.log 2>&1") != 0:
             _sh("tail -20 /tmp/ollama-install.log")
             raise SystemExit("ollama install failed")
