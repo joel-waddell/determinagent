@@ -507,3 +507,12 @@ The estimated cost is under USD 3 for the 60 pilot cases and USD 15–30 for the
 
 - **API access for the baseline:** a key this environment can use, and a spending cap.
 - **Where the small models run:** Ollama on Joel's machine through a remote session, or a hosted provider with an OpenAI-style endpoint. This environment can't download model weights.
+
+## Screen 11 (prepared, development only)
+
+Run `screen-11-t2` for validation on Qwen3 8B (prompt 1.1.0), then `screen-11-t1` for generation on Qwen3 14B (1.5.0). Set SCREEN in the [notebook](../notebooks/slm-screen.ipynb) once the presets reach main. Use separate runs directories for CLI runs. Each preset selects 20 labelled pilot cases and 27 draft batch 2 cases. The manifest preserves the dev filter for scoring. Prior templates remain available as validation 1.0.0 and generation 1.4.0.
+
+- T2 distinguishes an edit that preserves meaning from a missing business decision. The worked examples draw on development cases T2-P009 and T2-P012 and provisional patterns in T2-B2-038 and T2-B2-040. Report recall for undetermined alongside false alarms on the other two forms. Report draft results separately.
+- T1 asks what anchors a period and which clause an exception affects. It tries the proposed subject conventions for restricted permissions, quantities and unnamed acts. Compare unnecessary questions, missed questions and subject errors with the previous prompt on the same cases. New rubric verdicts require Joel.
+
+Dry runs verify selection and rendering only. No new model quality result or change to the 85% target follows from them.

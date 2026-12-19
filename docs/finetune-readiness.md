@@ -4,11 +4,17 @@ The question this answers is whether we could fine-tune a small model for a task
 
 The verdict below is a draft. Two inputs are still open: where Joel wants production serving, and what the 0.4 screen shows about which tasks, if any, miss their targets.
 
+## Current evidence
+
+The [screening results](HANDOFF.md#model-screening-results-so-far) leave T1 (14B) and T3 (8B) below 85% on rubric scoring. T2 (8B) reaches 90% on the pilot but only 72.5% on provisional batch 2 labels. Revisit after R1, batch 2 labelling and screen 11. There is no demonstrated 14B training path in this assessment. Successful inference on a T4 does not establish training capacity.
+
+The separate J2 pilot has 27 labelled development cases. Its sandbox verification tests reference implementations and mutants. Model selection still requires a generation screen.
+
 ## Verdict
 
 | Resource | Verdict | Gap | LOE to close |
 | --- | --- | --- | --- |
-| Data | **Not ready** | 0 labelled cases so far, and 200 dev cases per task is too few on its own | 3–5 sessions for a checker-filtered synthetic pipeline, plus Joel's spot review |
+| Data | **Not ready** | 20 labelled dev cases per task in the pilot. The next 27 dev cases per task are drafts. Even the planned 200 per task are insufficient alone | 3–5 sessions for a checker-filtered synthetic pipeline, plus Joel's spot review |
 | Compute | **Ready for models up to about 4B; partly ready for 8B** | Free T4 sessions are time-limited, and 8B QLoRA on 16 GB is tight | 1 session to add checkpointing to the training notebook |
 | Skills | **Ready, if training is scripted** | Hyperparameter search needs a run budget | 2–3 sessions for a training and evaluation notebook |
 | Serving | **Ready for evaluation, not for production** | No always-on host yet | A decision from Joel, then 1–2 sessions |

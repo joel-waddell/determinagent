@@ -189,3 +189,34 @@ def test_seed_runs_skips_another_screen_and_keeps_existing_files(repo, tmp_path)
     assert (target / "qwen3_8b-arm-A.jsonl").read_text() == "mine\n"
     # An unpacked folder works the same way.
     assert "qwen3_8b-arm-A.jsonl" in screen.seed_runs(tmp_path / "from-dir", runs, "test")
+
+
+@pytest.mark.parametrize(
+    ("tag", "model", "old", "new"),
+    [("t1", "qwen3:14b", "1.4.0", "1.5.0"), ("t2", "qwen3:8b", "1.0.0", "1.1.0")],
+)
+def test_rulespeak_dev_screen(repo, tmp_path, tag, model, old, new):
+    from determinagent import prompts
+    from determinagent.eval.runner import prepare
+
+    name = f"screen-11-{tag}"
+    cfg = screen.resolve(
+        SimpleNamespace(screen=name, golden=None, tasks=None, models=None, arms=None, limit=None, retries=0)
+    )
+    assert cfg["models"] == [model]
+    cases = screen.load_cases(cfg)
+    assert cases and all(c["split"] == "dev" and c["id"].startswith(tag.upper() + "-") for c in cases)
+    assert prompts.load(cases[0]["task"], variant=old).version == f"v1/{old}"
+    assert all(prepare(c)[2].version == f"v1/{new}" for c in cases)
+
+    cfg["limit"] = 2
+    zp = tmp_path / "dev.zip"
+    screen.run_screen(cfg, tmp_path / "runs", zp, adapter_for=_adapter(), pull_models=False)
+    report = screen.score_zip(zp)
+    assert report["manifest"]["settings"]["splits"] == ["dev"]
+    assert next(iter(report["runs"].values()))["records"] == 2
+    screen.run_screen(cfg, tmp_path / "runs", zp, adapter_for=_adapter(), pull_models=False)
+    out = next((tmp_path / "runs").glob("*.jsonl"))
+    out.write_text(json.dumps({"case_id": "unrelated"}) + "\n")
+    with pytest.raises(ValueError, match="separate runs directory"):
+        screen.run_screen(cfg, tmp_path / "runs", zp, adapter_for=_adapter(), pull_models=False)

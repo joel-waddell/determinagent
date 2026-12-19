@@ -1,6 +1,6 @@
 # Handoff: where the program stands and what to do next
 
-Last updated 2026-12-17, at `main` b888f4b (PR 49 merged), with PR 50 open.
+Updated 2026-12-17 on the Phase 0 branches based on main 0951d08. PR 50 remains open. Merge the Windows fixes (#52), clarification contracts (#53), then the RuleSpeak screen changes in order.
 
 Read this first if you are picking up the work. It says what is done, what is waiting and on whom, which decisions are open, and where everything lives. Update it at the end of any session that changes the state below, in the same PR as the change.
 
@@ -36,10 +36,10 @@ How Joel runs a model screen: Kaggle, **Save Version → Save & Run All (Commit)
    - Write the result into rules-first-pipeline.md and slm-strategy.md, update the README status table and this file, and report to Joel with the outcome and what follows (R2 and the confirmation batch only if Supported; the confirmation batch if Unclear; stop if Not supported).
    - One known blinding leak: an output on T3-B2-027 titles a scenario "(business rule 2)", which hints at arm C or D. Mention it in the write-up.
 2. **If R1 is Supported:** set up R2 (arm E, T1 14B → T2 8B → T3 8B, no human review) as a screen preset, for Joel to run. Design in rules-first-pipeline.md, "R2".
-3. **Agent work that needs nobody, and should land before the v1 contract freeze:**
+3. **Contract work before the v1 freeze:**
    - Amendment 4 remains proposed. Optional question IDs, request history, prior request links and CLARIFICATION_LIMIT are implemented in the shared contracts. The two-round intake task is in intake-ux.md. Adoption, live user tests and the Phase 1 orchestrator remain open.
    - If R1 supports the pipeline: T3's optional `governing_rules` input (rules-first-pipeline.md, "Relation to other work").
-4. **Prompt work on dev cases only** (never tune on held-out): T2 worked examples of `undetermined` (both models miss all of them), T1 period and `except` ambiguity items, and the T1 subject conventions from the spaCy thread (a restricted permission governs the thing, not the actor; a limit is placed on the measured quantity; name the act when the intent has no noun for it). The subject-convention change was offered to Joel on 2026-12-02 and not yet answered; it is low risk to draft as a PR and test on the next T1 screen.
+4. **Screen 11 prepared.** Run `screen-11-t2` then `screen-11-t1` after the presets land on main. Each covers 47 dev cases only. Compare the new prompts with prior versions as described in [slm-strategy.md](slm-strategy.md#screen-11-prepared-development-only). No measured improvement yet. Keep the T1 subject conventions experimental.
 5. **Phase 0 close-out.** The exit gate is in program-of-work.md. A task may close as "model picked, below target, flagged for fine-tuning" (that is how Gherkin would close at 60%). Finalise the 0.5 readiness verdict once the 0.4 choices are recorded.
 
 ## Open decisions for Joel
@@ -57,7 +57,7 @@ None of these blocks the next agent steps above. Ask once, with a recommendation
 | The quality bar for charging for Gherkin (85% rubric and ≥ 10 points over Haiku 5.5 DIY, on held-out) | Proposed, not adopted | [economics/gherkin.md](economics/gherkin.md) |
 | Screen Qwen3 30B-A3B on Cloudflare Workers AI (the free host's model) | Needs Joel's Cloudflare token | [economics/gherkin.md](economics/gherkin.md) |
 | spaCy follow-up: a plural table in the RuleSpeak profile (both cores), or a one-session test of spaCy prefilling the intake form | spaCy stays out of the runtime because it is Python-only and the cores must agree; offline use is fine | Thread "Evaluate spaCy tradeoffs"; scripts in the shared folder `spacy-eval/` |
-| Kaggle CLI automation (agent pushes kernels and fetches output) | Needs a Kaggle API token as an environment secret and kaggle.com allowed in the environment's network settings | [colab-runs.md](colab-runs.md) |
+| Kaggle CLI automation (agent pushes kernels and fetches output) | Local Kaggle CLI read access verified on 2026-12-17. Joel still decides whether to delegate private GPU submissions. | [colab-runs.md](colab-runs.md) |
 
 ## Model screening results so far
 
@@ -71,6 +71,10 @@ Full write-ups are in [slm-strategy.md](slm-strategy.md). The short version, on 
 | J2 JavaScript generation | none yet | not run | J5 above |
 
 Screen 10 (the expectation rules, prompt 1.5.0) was never run on its own. R1's arm B is the same configuration in the same session, so R1 arm B's labels serve as screen 10's result.
+
+## R1 archive verified
+
+On 2026-12-17 the local Kaggle CLI retrieved `determinagent-r1.zip` from the December 2 notebook. SHA-256 is `2247a439d31cfd94fcb64648c6412e4a48c33f22b77dce735b42d9ecc9c49e16`. The manifest says complete. All four arms cover the same 60 distinct case IDs. Scoring reproduced A 97%, B 97%, C 95%, D 95% on deterministic checks. The partial rubric scores are unusable for the decision. Import both completed blind workbooks before interpreting them. Keep the archive outside version control.
 
 ## Local verification on Windows
 
@@ -95,4 +99,4 @@ The repository is the source of truth for code, specs, golden cases and results.
 
 ## Merged PR history, for orientation
 
-PRs 1 to 49 are merged. Milestones: 1 scaffold and both cores; 2 RuleSpeak profile v0.2.0 after Joel's review; 3 to 6 golden set, contracts, eval harness, model runner; 7 and 11 JavaScript contracts, profile and sandbox; 12 and 13 pilot labels and batch 2; 16 to 21 screens 2 to 5; 22 to 24 J2 pilot labels; 25 to 36 rubric checks and screens 6 to 9, expectation rules; 37, 39, 40, 43 Workstream E economics; 38, 42, 44, 45 rules-first pipeline and Amendment 4; 41 J2 screen set-up; 46 to 49 screen automation (Colab CLI, blind workbooks, 600 s timeout, Kaggle unattended). PR 50 (R1 rubric drafts) is open.
+PRs 1 to 49 and 51 (handoff) are merged. Milestones: 1 scaffold and both cores; 2 RuleSpeak profile v0.2.0 after Joel's review; 3 to 6 golden set, contracts, eval harness, model runner; 7 and 11 JavaScript contracts, profile and sandbox; 12 and 13 pilot labels and batch 2; 16 to 21 screens 2 to 5; 22 to 24 J2 pilot labels; 25 to 36 rubric checks and screens 6 to 9, expectation rules; 37, 39, 40, 43 Workstream E economics; 38, 42, 44, 45 rules-first pipeline and Amendment 4; 41 J2 screen set-up; 46 to 49 screen automation (Colab CLI, blind workbooks, 600 s timeout, Kaggle unattended). PR 50 (R1 rubric drafts) is open.
