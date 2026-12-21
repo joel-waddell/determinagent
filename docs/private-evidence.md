@@ -37,3 +37,7 @@ python -m determinagent.eval.evidence verify "$download" "$digest" --restore "$r
 ```
 
 - Rerun the artifact-specific verifier or offline replay from the restored copy. Record the private locator, version, archive and source hashes, file count, revision, UTC time and restore outcome in the owner's private recovery index. Record only a sanitized run ID, digest and recovery status in the handoff. A local ZIP, successful upload or an ignored directory alone is insufficient. Do not mark a run recoverable until an independent download and restore pass.
+
+## J2 screen recovery, December 21
+
+The [J2 screen 1 report](j2-screen1-results.md) records verified owner-only Drive backups and independent restores for the raw archive and scored report. Run ID `j2-screen-1-recovery-20261221`. Both packages restored three files; the restored raw archive passed the six-model validator. The private recovery index retains file IDs, revisions and commands. This closes custody for this screen only; reserve v1 and the original direct-pilot receipts remain unavailable.

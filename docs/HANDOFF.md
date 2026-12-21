@@ -6,6 +6,10 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Owner review, December 21
+
+[Owner review and priorities](owner-review-2026-12-21.md): six golden conflicts assessed and the 50-row PR #60 synthetic spot-check completed, with explicit agent provenance and six proposed wording fixes. Human labels remain unchanged. Kaggle J2 reports COMPLETE. After the environment update, download and archive validation succeeded: six models, 27 cases each. [Private backup and scoring are complete](j2-screen1-results.md): best Qwen3 8B 6/27; none meets 23/27. No duplicate job was submitted.
+
 ## Cloud progress, December 19
 
 The [direct pilot report](phase0-reference.md) is on #62 after #61. **Reserve v1 is unavailable** in this workspace. The original pin remains unchanged. Do not regenerate it. The [recovery record](private-evidence.md) includes the proposed independent v2 protocol and required private backup checks. Without a verified challenge, report pilot results only.
@@ -30,7 +34,7 @@ The 120 golden reviews changed four T2 form verdicts. Preserve both reference ve
 
 | # | Item | File | Next action |
 | --- | --- | --- | --- |
-| J5 | **Recover J2 screen 1**, six code models and 27 pilot cases. | Private Kaggle version 2, last seen running | Check live status, validate and score the ZIP per [cloud handoff](cloud-handoff.md). No labelling needed. |
+| J5 | **Recover J2 screen 1**, six code models and 27 pilot cases. | [Archive recovered, privately backed up, restored and scored](j2-screen1-results.md) | Investigate malformed-output and clarification failures on dev before any bounded retry; no candidate promoted per [cloud handoff](cloud-handoff.md). No labelling needed. |
 | J6 | **0.6 intake user tests** (step 4 of the sprint, needs real users) | [intake-ux.md](intake-ux.md#4-test-plan-needs-joel) | Picks the intake pattern, which unblocks the 0.7 contract freeze. |
 
 Joel authorized autonomous monitoring, private free GPU runs, retrieval and retries. Prefer Kaggle. Use Colab only if Kaggle capacity is insufficient and Colab is reasonably available. No paid compute, public notebooks, credential exposure or removal of existing user assets. Access must be verified in each environment.
@@ -69,7 +73,7 @@ Full write-ups are in [slm-strategy.md](slm-strategy.md). The short version, on 
 | T1 RuleSpeak generation | Qwen3 14B, prompt 1.4.0 (ambiguity checklist) | 85% deterministic on the pilot (screen 5); 70% with the rubric | Misses are scope, timing and completeness; subject errors about 9% |
 | T2 RuleSpeak validation | Qwen3 8B | 90% on the pilot; 75% on batch 2 (agent labels) | Screen 6 needs review of the system-wording convention |
 | T3 Gherkin | Qwen3 8B, prompt 1.5.0 with expectation rules (arm B) | 60% human rubric (36 of 60), screen 9; 14B ties | Prompt work has plateaued; R1 agent review did not support the rules-first input |
-| J2 JavaScript generation | none yet | awaiting J2 results | J5 above |
+| J2 JavaScript generation | none promoted | Qwen3 8B best at 6/27 (22.2%) | [Recovered screen 1](j2-screen1-results.md); no candidate meets 23/27 |
 
 Screen 10 (the expectation rules, prompt 1.5.0) was never run on its own. R1's arm B is the same configuration in the same session, so R1 arm B supplies the provisional screen 10 result (32/60, agent labels).
 
