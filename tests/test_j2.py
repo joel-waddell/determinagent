@@ -6,6 +6,7 @@ Needs the JS sandbox (Node 20+ and npm ci); see tests/test_sandbox.py.
 import copy
 import importlib.util
 import os
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -14,9 +15,17 @@ import yaml
 from determinagent import contracts, prompts, sandbox
 from determinagent.eval import baselines, score_run
 from determinagent.eval.gate import gate
-from determinagent.eval.runner import REPLY_SCHEMAS, prepare, run, run_case
+from determinagent.eval.runner import REPLY_SCHEMAS, prepare
+from determinagent.eval.runner import run as current_run
+from determinagent.eval.runner import run_case as current_run_case
 from determinagent.eval.score import js_tests
 from determinagent.models import FakeAdapter
+
+# The historical golden reply fixtures have the 1.1 three-field protocol.
+# Keep their execution regressions pinned; current decision-gate behavior has
+# dedicated synthetic tests in test_j2_clarification_runner.py.
+run = partial(current_run, prompt_variant="1.1.0")
+run_case = partial(current_run_case, prompt_variant="1.1.0")
 
 pytestmark = pytest.mark.skipif(
     not sandbox.available() and not os.environ.get("DETERMINAGENT_REQUIRE_SANDBOX"),
@@ -180,7 +189,7 @@ def test_prompt_renders_with_profile_facts_and_no_hidden_tests():
     for c in CASES:
         request, _, p = prepare(c)
         assert contracts.validate("request", request) == []
-        assert p.task == "js_generation" and p.version == "v1/1.1.0"
+        assert p.task == "js_generation" and p.version == "v1/1.2.0"
         assert "$" not in p.system.replace("$js", "")
         assert set(request["payload"]) == {"spec"} and request["payload"]["spec"] == c["input"]["spec"]
     _, _, p = prepare(BY_ID["J2-P001"])
@@ -188,7 +197,7 @@ def test_prompt_renders_with_profile_facts_and_no_hidden_tests():
     assert "slugify" in p.user and "Hello World" in p.user
 
 
-def test_oracle_replies_resolve_first_time():
+def test_legacy_oracle_replies_resolve_first_time():
     recs = run(CASES, FakeAdapter([reply_for(c) for c in CASES]))
     assert all(r["response"]["status"] == "resolved" for r in recs), [
         (r["case_id"], r["response"].get("reason")) for r in recs if r["response"]["status"] != "resolved"

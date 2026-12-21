@@ -27,6 +27,7 @@ import json
 import re
 import time
 from collections.abc import Iterable
+from importlib import resources
 from typing import Any
 
 import jsonschema
@@ -205,6 +206,25 @@ REPLY_SCHEMAS: dict[str, dict[str, Any]] = {
     },
 }
 
+# Prompt and reply protocol versions travel together. Archived J2 prompts keep
+# the original three-field reply contract; current J2 requires visible evidence.
+LEGACY_J2_REPLY_SCHEMA = REPLY_SCHEMAS["js_generation"]
+REPLY_SCHEMAS["js_generation"] = json.loads(
+    resources.files("determinagent.spec").joinpath("j2-clarification-reply.schema.json").read_text(encoding="utf-8")
+)
+
+
+def reply_schema(task: str, prompt_version: str) -> dict[str, Any]:
+    """Select the internal reply contract for an exact rendered prompt version."""
+    if task != "js_generation":
+        return REPLY_SCHEMAS[task]
+    if prompt_version in {"v1/1.0.0", "v1/1.1.0"}:
+        return LEGACY_J2_REPLY_SCHEMA
+    if prompt_version == "v1/1.2.0":
+        return REPLY_SCHEMAS[task]
+    raise ValueError(f"unsupported J2 prompt/reply protocol {prompt_version!r}")
+
+
 # Visible-example reports, keyed by (code, spec), so a reply is run once.
 _JS_REPORTS: dict[tuple[str, str], dict[str, Any]] = {}
 
@@ -264,10 +284,18 @@ def _checker_evidence(r: rulespeak.RuleSpeakResult) -> str:
     return json.dumps(brief, indent=2)
 
 
-def _problems(task: str, reply: dict[str, Any], request: dict[str, Any], n_criteria: int | None = None) -> list[str]:
+def _problems(
+    task: str,
+    reply: dict[str, Any],
+    request: dict[str, Any],
+    n_criteria: int | None = None,
+    *,
+    schema: dict[str, Any] | None = None,
+) -> list[str]:
     """Deterministic checks on a parsed reply. An empty list means accept."""
     pay = request["payload"]
-    errs = [e.message for e in jsonschema.Draft202012Validator(REPLY_SCHEMAS[task]).iter_errors(reply)]
+    schema = REPLY_SCHEMAS[task] if schema is None else schema
+    errs = [e.message for e in jsonschema.Draft202012Validator(schema).iter_errors(reply)]
     if errs:
         return [f"reply does not match the schema: {m}" for m in errs[:5]]
     bad_refs = {
@@ -347,6 +375,12 @@ def _problems(task: str, reply: dict[str, Any], request: dict[str, Any], n_crite
                 out.append(f"criteria numbers {bad} do not exist; the criteria are numbered 0 to {n - 1}")
             out += scenario_checks.problems(reply, pay["requirement"])
     elif task == "js_generation":
+        if "decision" in schema["properties"]:
+            # Evidence checks run before any generated module is executed. They
+            # establish grounding/consistency, not semantic sufficiency of prose.
+            decision_problems = sandbox.clarification_problems(reply, request)
+            if decision_problems:
+                return decision_problems
         code, qs = reply["code"].strip(), reply["questions"]
         if code and qs:
             return [
@@ -518,16 +552,28 @@ def _tidy_refs(node: Any) -> None:
             _tidy_refs(v)
 
 
-def _parse(task: str, text: str, request: dict[str, Any], n_criteria: int | None = None) -> tuple[Any, list[str], str]:
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"{value} is not a finite JSON value")
+
+
+def _parse(
+    task: str,
+    text: str,
+    request: dict[str, Any],
+    n_criteria: int | None = None,
+    *,
+    schema: dict[str, Any] | None = None,
+) -> tuple[Any, list[str], str]:
     """Parse and check one reply: (reply, problems, reason code if it fails)."""
     try:
-        reply = json.loads(text)
-    except json.JSONDecodeError as e:
+        reply = json.loads(text, parse_constant=_reject_json_constant) if task == "js_generation" else json.loads(text)
+    except ValueError as e:
         return None, [f"the reply is not valid JSON: {e}"], "OUTPUT_SCHEMA_INVALID"
     if not isinstance(reply, dict):
         return reply, ["the reply is not a JSON object"], "OUTPUT_SCHEMA_INVALID"
-    _tidy_refs(reply)
-    problems = _problems(task, reply, request, n_criteria)
+    if task != "js_generation":
+        _tidy_refs(reply)
+    problems = _problems(task, reply, request, n_criteria, schema=schema)
     schema_bad = bool(problems) and problems[0].startswith("reply does not match")
     return reply, problems, "OUTPUT_SCHEMA_INVALID" if schema_bad else "OUTPUT_NONCONFORMANT"
 
@@ -552,13 +598,19 @@ def _response(
 
 
 def prepare(
-    case: dict[str, Any], arm: arms.Arm | None = None, rules: dict[str, list[dict[str, Any]]] | None = None
+    case: dict[str, Any],
+    arm: arms.Arm | None = None,
+    rules: dict[str, list[dict[str, Any]]] | None = None,
+    *,
+    prompt_variant: str | None = None,
 ) -> tuple[dict[str, Any], rulespeak.RuleSpeakResult | None, prompts.Prompt]:
     """The request, the checker result (validation only) and the rendered prompt for a case.
 
     ``arm`` (T3 only) picks an R1 arm's prompt variant and criteria; ``rules`` are the frozen
     rules that arms C and D need.
     """
+    if prompt_variant is not None and (case["task"] != "js_generation" or prompt_variant not in {"1.0.0", "1.1.0"}):
+        raise ValueError("prompt_variant supports only archived J2 versions 1.0.0 and 1.1.0")
     request = to_request(case)
     if arm is not None:
         if case["task"] != "gherkin_requirements":
@@ -570,7 +622,7 @@ def prepare(
         pay = request["payload"]
         chk = rulespeak.check(pay["statements"][0]["text"], pay.get("vocabulary"))
         extra = {"checker": _checker_evidence(chk)}
-    return request, chk, prompts.render(case["task"], request, extra)
+    return request, chk, prompts.render(case["task"], request, extra, variant=prompt_variant)
 
 
 def run_case(
@@ -580,9 +632,11 @@ def run_case(
     retries: int = 2,
     arm: arms.Arm | None = None,
     rules: dict[str, list[dict[str, Any]]] | None = None,
+    prompt_variant: str | None = None,
 ) -> dict[str, Any]:
     task = case["task"]
-    request, chk, prompt = prepare(case, arm, rules)
+    request, chk, prompt = prepare(case, arm, rules, prompt_variant=prompt_variant)
+    schema = reply_schema(task, prompt.version)
     n_criteria = len(arms.criteria(case, arm, rules)) if arm is not None else None
     messages = [{"role": "user", "content": prompt.user}]
     record: dict[str, Any] = {
@@ -605,7 +659,7 @@ def run_case(
         record["attempts"] = attempt + 1
         t0 = time.perf_counter()
         try:
-            c = adapter.complete(prompt.system, messages, REPLY_SCHEMAS[task], task)
+            c = adapter.complete(prompt.system, messages, schema, task)
         except ModelError as e:
             record["latency_ms"] += (time.perf_counter() - t0) * 1000
             record["response"] = _response(case, "rejected", code="MODEL_ERROR", why=str(e))
@@ -628,7 +682,7 @@ def run_case(
                 "OUTPUT_SCHEMA_INVALID",
             )
         else:
-            reply, problems, code = _parse(task, c.text, request, n_criteria)
+            reply, problems, code = _parse(task, c.text, request, n_criteria, schema=schema)
         record["attempt_diagnostics"].append(
             {
                 "attempt": attempt + 1,
@@ -640,8 +694,28 @@ def run_case(
                 "problem_count": len(problems),
             }
         )
+        if task == "js_generation" and "decision" in schema["properties"]:
+            decision = reply.get("decision") if isinstance(reply, dict) else None
+            try:
+                encoded = json.dumps(decision, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            except (ValueError, TypeError):
+                encoded = ""
+            schema_valid = isinstance(reply, dict) and not list(
+                jsonschema.Draft202012Validator(schema).iter_errors(reply)
+            )
+            if (
+                schema_valid
+                and isinstance(decision, dict)
+                and encoded
+                and len(encoded.encode("utf-16-le", errors="surrogatepass")) // 2 <= 8000
+            ):
+                record["attempt_diagnostics"][-1]["decision"] = decision
+            else:
+                record["attempt_diagnostics"][-1]["decision_omitted"] = "missing, malformed or oversized"
         if not problems:
             record["first_pass_wellformed"] = attempt == 0
+            if task == "js_generation" and "decision" in schema["properties"]:
+                record["decision"] = reply["decision"]
             if task == "rulespeak_generation":
                 # Kept for diagnosis: which checklist items the model marked open.
                 record["ambiguity"] = {k: reply["ambiguity"][k]["words"] for k in _open_items(reply)}
@@ -677,6 +751,7 @@ def run(
     max_cost_usd: float | None = None,
     arm: arms.Arm | None = None,
     rules: dict[str, list[dict[str, Any]]] | None = None,
+    prompt_variant: str | None = None,
 ) -> list[dict[str, Any]]:
     """Run every case. Stops before the next case once ``max_cost_usd`` is spent.
 
@@ -686,7 +761,7 @@ def run(
     for case in cases:
         if max_cost_usd is not None and spent >= max_cost_usd:
             break
-        rec = run_case(case, adapter, retries=retries, arm=arm, rules=rules)
+        rec = run_case(case, adapter, retries=retries, arm=arm, rules=rules, prompt_variant=prompt_variant)
         spent += rec.get("cost_usd") or 0.0
         records.append(rec)
     return records

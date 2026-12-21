@@ -13,6 +13,7 @@
     "./conformance/gherkin": "./js/src/conformance/gherkin.js",
     "./contracts": "./js/src/contracts.js",
     "./conformance/javascript": "./js/src/conformance/javascript.js",
+    "./conformance/j2-clarification": "./js/src/conformance/j2-clarification.js",
     "./sandbox": "./js/src/sandbox/index.js"
   },
   "bin": {
@@ -23,6 +24,7 @@
     "js/bin",
     "js/src",
     "src/determinagent/spec/*.yaml",
+    "src/determinagent/spec/*.json",
     "src/determinagent/contracts/v1/*.json"
   ],
   "scripts": {

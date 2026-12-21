@@ -6,6 +6,10 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Offline J2 clarification fix, December 21
+
+[Offline increment validated](j2-clarification-offline.md): J2 now retains supplied clarification answers and requires a bounded decision record in prompt 1.2. The shared JS checker and Python bridge reject ungrounded or inconsistent evidence and exact repeats of answered questions before execution. Historical prompt/schema pairs remain available. Full regressions and independent review passed; semantic correctness and small-model improvement remain unmeasured. No GPU run or new schedule. A small fresh smoke is the next gate.
+
 ## Unattended J2 goal, December 21–23
 
 [Bounded validation complete](j2-smoke2-results.md): all four native smoke attempts completed normally, but neither model qualifies for the full dev run. Qwen3 passed P001 and failed to ask on P002; Coder asked unnecessarily on P001 and asked an irrelevant question on P002. Raw evidence was privately backed up and independently restored before scoring. No full run or retry. Recommendation: retain transport fixes, revise clarification decisions offline and stop further screening in this cycle. No new owner input is required.

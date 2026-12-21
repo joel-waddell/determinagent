@@ -73,6 +73,36 @@ def _call(payload: Any, *, concurrency: int = 4, timeout: float = 600.0) -> Any:
     return json.loads(p.stdout)
 
 
+def clarification_problems(reply: dict[str, Any], request: dict[str, Any]) -> list[str]:
+    """Check the J2 decision record in the JS core; never execute witness data."""
+    if not available():
+        raise SandboxUnavailable(f"the J2 clarification checker needs Node 20+ and `npm ci` in {js_root()}")
+    try:
+        payload = json.dumps({"reply": reply, "request": request}, allow_nan=False)
+    except (TypeError, ValueError):
+        return ["the decision record must contain only finite JSON values"]
+    try:
+        result = subprocess.run(
+            [_node(), str(js_root() / "js" / "bin" / "j2-clarification.js")],
+            input=payload,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            cwd=js_root(),
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SandboxUnavailable("the J2 clarification checker could not run") from exc
+    if result.returncode:
+        raise SandboxUnavailable(f"the J2 clarification checker failed ({result.returncode})")
+    try:
+        problems = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise SandboxUnavailable("the J2 clarification checker returned invalid JSON") from exc
+    if not isinstance(problems, list) or any(not isinstance(problem, str) for problem in problems):
+        raise SandboxUnavailable("the J2 clarification checker returned an invalid report")
+    return problems
+
+
 def tests_from_spec(spec: dict[str, Any] | None) -> list[dict[str, Any]]:
     """The spec's visible examples as sandbox tests, named "example 1", "example 2", ..."""
     tests = []

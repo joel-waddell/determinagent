@@ -96,7 +96,16 @@ def test_unavailable_and_blocked(tmp_path):
     error = FakeAdapter([ModelError("private backend detail")])
     result = demo.run(request, tmp_path / "b", error)
     assert result["status"] == "unresolved" and "private backend" not in json.dumps(result)
-    invalid = {"code": "export function double(x) { return Date.now() }", "assumptions": [], "questions": []}
+    invalid = {
+        "code": "export function double(x) { return Date.now() }",
+        "assumptions": [],
+        "questions": [],
+        "decision": {
+            "mode": "implement",
+            "settled": [{"topic": "result", "source": {"path": "/payload/spec/behavior", "quote": "Return twice x."}}],
+            "open": [],
+        },
+    }
     result = demo.run(request, tmp_path / "c", FakeAdapter([invalid, invalid]))
     assert result["status"] == "unresolved" and "output" not in result
 
@@ -145,6 +154,41 @@ def test_t2_model_question_and_answer(tmp_path):
 def test_blocked_module_not_exported(tmp_path):
     request, _ = demo.fixture("draft")
     code = "export function double(x) { return typeof process === 'object' ? 0 : 2 * x }"
-    result = demo.run(request, tmp_path, FakeAdapter([{"code": code, "questions": [], "assumptions": []}] * 2))
+    result = demo.run(
+        request,
+        tmp_path,
+        FakeAdapter(
+            [
+                {
+                    "code": code,
+                    "questions": [],
+                    "assumptions": [],
+                    "decision": {
+                        "mode": "implement",
+                        "settled": [
+                            {
+                                "topic": "result",
+                                "source": {"path": "/payload/spec/behavior", "quote": "Return twice x."},
+                            }
+                        ],
+                        "open": [],
+                    },
+                }
+            ]
+            * 2
+        ),
+    )
     assert result["status"] == "unresolved" and "output" not in result
     assert result["calls"][0]["checks"]
+
+
+def test_j2_demo_preserves_typed_clarification_history():
+    request, _ = demo.fixture("draft")
+    request["clarifications"] = [{"round": 1, "question": {"text": "Which scale?"}, "answer": "Two."}]
+    request["prior_request_id"] = "earlier"
+    case = demo.as_case(request)
+    assert case["input"]["spec"] == request["payload"]["spec"]
+    assert case["input"]["clarifications"] == request["clarifications"]
+    assert case["input"]["prior_request_id"] == "earlier"
+    case["input"]["clarifications"][0]["answer"] = "changed"
+    assert request["clarifications"][0]["answer"] == "Two."
