@@ -6,9 +6,13 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Clarification-fix GPU goal, December 21–23
+
+[Smoke 3 plan](j2-smoke3-plan.md): validate the tested PR #70 revision with Qwen3 8B and Coder 14B on P001/P002, prompt 1.2.0 and one repair. Private source custody and independent preflight review passed. Version 1 was submitted once at 22:39:52 UTC; provider readback confirmed RUNNING, private T4 settings and matching source. Reserve the full 90-minute allocation while elapsed runtime is unknown. Deadline December 23 at 22:45 UTC; four-hour total runtime cap. Expand once only for qualifying models after restored-evidence scoring and separate question-relevance review. Follow-ups run every two hours through the deadline. Check private dispatch state before any provider action. No new owner input is needed.
+
 ## Offline J2 clarification fix, December 21
 
-[Offline increment validated](j2-clarification-offline.md): J2 now retains supplied clarification answers and requires a bounded decision record in prompt 1.2. The shared JS checker and Python bridge reject ungrounded or inconsistent evidence and exact repeats of answered questions before execution. Historical prompt/schema pairs remain available. Full regressions and independent review passed; semantic correctness and small-model improvement remain unmeasured. No GPU run or new schedule. A small fresh smoke is the next gate.
+[Offline increment validated](j2-clarification-offline.md): J2 now retains supplied clarification answers and requires a bounded decision record in prompt 1.2. The shared JS checker and Python bridge reject ungrounded or inconsistent evidence and exact repeats of answered questions before execution. Historical prompt/schema pairs remain available. Full regressions and independent review passed; semantic correctness and small-model improvement remain unmeasured. The offline increment used no GPU. The authorized [smoke 3 cycle](j2-smoke3-plan.md) now measures live behavior.
 
 ## Unattended J2 goal, December 21–23
 
