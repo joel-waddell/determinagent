@@ -8,7 +8,7 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## Owner review, December 21
 
-[Owner review and priorities](owner-review-2026-12-21.md): six golden conflicts assessed and the 50-row PR #60 synthetic spot-check completed, with explicit agent provenance and six proposed wording fixes. Human labels remain unchanged. Kaggle J2 now reports COMPLETE; download is blocked by proxy 403 at `www.kaggleusercontent.com`. Archive validation, private backup and scoring remain pending. No duplicate job was submitted.
+[Owner review and priorities](owner-review-2026-12-21.md): six golden conflicts assessed and the 50-row PR #60 synthetic spot-check completed, with explicit agent provenance and six proposed wording fixes. Human labels remain unchanged. Kaggle J2 reports COMPLETE. After the environment update, download and archive validation succeeded: six models, 27 cases each. Private backup and scoring remain pending. No duplicate job was submitted.
 
 ## Cloud progress, December 19
 
@@ -34,7 +34,7 @@ The 120 golden reviews changed four T2 form verdicts. Preserve both reference ve
 
 | # | Item | File | Next action |
 | --- | --- | --- | --- |
-| J5 | **Recover J2 screen 1**, six code models and 27 pilot cases. | Private Kaggle job reports COMPLETE December 21; archive download blocked | Permit the download host, then validate and score the ZIP per [cloud handoff](cloud-handoff.md). No labelling needed. |
+| J5 | **Recover J2 screen 1**, six code models and 27 pilot cases. | Private Kaggle archive downloaded and verified December 21 | Verify durable private backup and independent restore, then score the ZIP per [cloud handoff](cloud-handoff.md). No labelling needed. |
 | J6 | **0.6 intake user tests** (step 4 of the sprint, needs real users) | [intake-ux.md](intake-ux.md#4-test-plan-needs-joel) | Picks the intake pattern, which unblocks the 0.7 contract freeze. |
 
 Joel authorized autonomous monitoring, private free GPU runs, retrieval and retries. Prefer Kaggle. Use Colab only if Kaggle capacity is insufficient and Colab is reasonably available. No paid compute, public notebooks, credential exposure or removal of existing user assets. Access must be verified in each environment.
