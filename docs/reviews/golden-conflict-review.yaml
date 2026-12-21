@@ -1,0 +1,61 @@
+reviewer: Codex (owner-delegated agent)
+date: '2026-12-21'
+source_commit: '1438641'
+status: agent_review_complete_not_human_benchmark
+scope: Reference adjudication only. Held-out findings must not be used for training
+  or prompt tuning. Prior private return text was unavailable; these assessments use
+  the tracked inputs and documented changes.
+reviews:
+- case_id: T2-B2-034
+  split: dev
+  original_status: draft
+  assessment: retain_original_form
+  reason: Retain undetermined under the existing human T2-P009 convention. System
+    wording is a principle review finding, not an automatic form error. Clarify account
+    lock scope and the failed-login counting period before rewriting.
+  reviewed_form: undetermined
+- case_id: T2-B2-036
+  split: heldout
+  original_status: draft
+  assessment: retain_original_form
+  reason: Retain undetermined. May after does not establish that prior consent is
+    a necessary restriction. Adding only changes policy without confirmation.
+  reviewed_form: undetermined
+- case_id: T2-B2-037
+  split: heldout
+  original_status: draft
+  assessment: retain_original_form
+  reason: Retain undetermined under T2-P009. A business-oriented rewrite is desirable,
+    but database wording alone does not prove a form defect. Confirm retention start,
+    scope and whether seven years is a minimum before rewriting.
+  reviewed_form: undetermined
+- case_id: T2-B2-039
+  split: heldout
+  original_status: draft
+  assessment: retain_original_form
+  reason: Retain undetermined. The statement does not settle maximum versus fixed
+    hours or the week definition. Do not impose an at-most policy in the label.
+  reviewed_form: undetermined
+- case_id: T3-B2-016
+  split: dev
+  original_status: draft
+  assessment: revise_reference
+  reason: 'Revise the draft reference: creation establishes a new order; submission
+    is an extra trigger. Replace marked as sent with the stated delivery outcome.
+    Preserve both original acceptance checks; do not add automatic sending on approval.'
+  proposed_reference_feature: "Feature: Purchase order approval\n\n  Scenario: New\
+    \ purchase order awaits approval\n    Given a buyer\n    When the buyer creates\
+    \ a purchase order\n    Then the purchase order is pending approval\n\n  Scenario:\
+    \ Approved purchase order can be sent\n    Given an approved purchase order\n\
+    \    When the buyer sends the purchase order to the supplier\n    Then the purchase\
+    \ order is sent to the supplier\n"
+- case_id: T3-B2-021
+  split: heldout
+  original_status: draft
+  assessment: revise_reference
+  reason: Revise publishes to attempts to publish. The original When asserts the outcome
+    that the Then denies. Preserve the original acceptance check; do not add error
+    messages or verified-seller behavior.
+  proposed_reference_feature: "Feature: Seller verification\n\n  Scenario: Unverified\
+    \ seller cannot publish\n    Given a seller who has not been verified\n    When\
+    \ the seller attempts to publish a listing\n    Then the listing is not published\n"
