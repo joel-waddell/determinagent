@@ -34,7 +34,7 @@ python -m determinagent.eval.screen run --screen screen-11-t1 --dry-run
 python tools/golden/j2_verify.py golden/v1/j2-pilot.yaml
 ```
 
-Require 27, 47 and 47 cases respectively and zero verifier problems. Before viewing model failures, lock a second executable J2 challenge. Use at least one new edge input for each implementation task, checked against the existing reference and contract. Keep it outside the prompts and development tests. Include clarification controls. A challenge passes only if the hybrid meets the same quality and safety thresholds on the strengthened suite. Do not count extra inputs as extra independent tasks.
+Require 27, 47 and 47 cases respectively and zero verifier problems. The original lock is [unavailable](private-evidence.md). Do not regenerate it. The original prospective requirement follows. Before viewing model failures, lock a second executable J2 challenge. Use at least one new edge input for each implementation task, checked against the existing reference and contract. Keep it outside the prompts and development tests. Include clarification controls. A challenge passes only if the hybrid meets the same quality and safety thresholds on the strengthened suite. Do not count extra inputs as extra independent tasks.
 
 The [subagent adapter](subagent-runs.md) handles direct and escalation calls. The next increment should add a repeatable comparison command using the existing adapter interface. Its offline test should run all three paths on fixtures, reject mismatched case manifests and produce a case ledger plus a summary. Store the manifest, raw receipts, per-case verdicts, costs and summary together under a unique run ID. Link sanitized evidence in the scorecard. Never commit private inputs or credentials.
 

@@ -486,6 +486,8 @@ Both columns are on Joel's labels. For 8B's 6 new screen 9 outputs he agreed wit
 
 ## J2 screen 1 (set up 2026-11-30): JavaScript generation
 
+**December 21 update:** the [recovered screen](j2-screen1-results.md) is privately backed up, independently restored and scored. Qwen3 8B is best at 6/27 (6/18 implementations, 0/9 clarifications); no candidate reaches the trial requirement. The setup below is historical, not an instruction to submit a duplicate run.
+
 The first J2 screen runs the 27 labelled pilot cases (`golden/v1/j2-pilot.yaml`): 18 functions to write and 9 cases where the spec leaves a decision open, so the right reply is a question. It uses the J2 prompt v1 with two retries. The retry feedback shows only the visible examples' sandbox results, never the hidden tests. Set `SCREEN = "screen-j2-1"` in [the notebook](../notebooks/slm-screen.ipynb) (now the default) and Run all on a free T4. The notebook installs Node 22 for the sandbox, and `sandbox-info.json` in the zip records whether Colab allowed a network namespace. If it did not, each module still runs in a child Node process with the permission model, an empty environment and the blocked-global traps.
 
 **Shortlist.** Code-tuned models are added for J2, because writing a correct module is a different skill from writing RuleSpeak or Gherkin. All six fit a T4 at Ollama's default 4-bit quantization, and all are Apache 2.0:

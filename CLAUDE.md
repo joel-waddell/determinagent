@@ -36,6 +36,8 @@ CI runs the same on Python 3.11 and 3.13 and Node 20 and 22, plus the J2 verifie
 
 ## Housekeeping per session
 
+- Follow [private evidence custody](docs/private-evidence.md) before creating indispensable evaluation artifacts and before ending a session. Require a durable private backup and an independent restore check. Never commit the underlying evidence. Reserve v1 is unavailable. Do not regenerate it or alter its checksum.
+
 - Add or update a row in [docs/loe-actuals.md](docs/loe-actuals.md). One agent session is one reviewed, committed increment.
 - Update the README status table and [docs/HANDOFF.md](docs/HANDOFF.md) when the state changes.
 - Workbooks and screen zips go in the project shared folder (`golden-set/`, `golden-set/screen-results/`), not in the repo. Joel's `RuleSpeak-Agent.md` ruleset stays out of the repo.
