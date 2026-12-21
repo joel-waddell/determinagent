@@ -8,11 +8,11 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## Unattended J2 goal, December 21–23
 
-[Bounded validation plan](j2-unattended-validation.md): independently reviewed fixes, a private two-case smoke, then at most one 27-case dev evaluation for models that pass the smoke. Four hours total notebook runtime, no spending, and a proceed/revise/stop report by December 23 at 15:30 UTC. Six-hour follow-ups are saved and inherit this Cloud environment. Private smoke version 1 was submitted once and read back QUEUED at 15:36 UTC on December 21. The reviewed job source has a verified private Drive restore. Check the latest private dispatch receipt and provider status before further work.
+[Bounded validation complete](j2-smoke2-results.md): all four native smoke attempts completed normally, but neither model qualifies for the full dev run. Qwen3 passed P001 and failed to ask on P002; Coder asked unnecessarily on P001 and asked an irrelevant question on P002. Raw evidence was privately backed up and independently restored before scoring. No full run or retry. Recommendation: retain transport fixes, revise clarification decisions offline and stop further screening in this cycle. No new owner input is required.
 
 ## J2 failure investigation, December 21
 
-[Investigation and local fixes](j2-failure-investigation.md): 91 Coder cases exhaust the token budget with unterminated JSON; Qwen3 has empty-answer and clarification failures as well as real semantic errors. Native non-thinking J2 requests, truncation-aware retries, exclusive code/question validation and prompt 1.1.0 are prepared. No live quality gain claimed. The subsequent bounded two-case smoke is queued; use its verified evidence before a full screen.
+[Investigation and local fixes](j2-failure-investigation.md): 91 Coder cases exhaust the token budget with unterminated JSON; Qwen3 has empty-answer and clarification failures as well as real semantic errors. Native non-thinking J2 requests, truncation-aware retries, exclusive code/question validation and prompt 1.1.0 are prepared. No live quality gain claimed. The subsequent [two-case smoke](j2-smoke2-results.md) verified transport on four calls but failed the behavioral advancement gate.
 
 ## Owner review, December 21
 
