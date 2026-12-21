@@ -49,6 +49,13 @@ import yaml
 # in one session. A = prompt 1.4.0, B = 1.5.0 with the expectation rules, C = 1.6.0-rules with
 # the frozen RuleSpeak rules, D = 1.6.0-prose with the same rules as plain sentences.
 PRESETS: dict[str, dict[str, Any]] = {
+    # Separate from the immutable transfer archive. Run --limit 2 before a full screen.
+    "screen-j2-2": {
+        "golden": ["golden/v1/j2-pilot.yaml"],
+        "tasks": ["js_generation"],
+        "models": ["qwen3:8b", "qwen2.5-coder:14b"],
+        "splits": ["dev"],
+    },
     # Dev only. Keep the two candidates separate to avoid a model/task cross product.
     **{
         f"screen-11-{tag}": {
@@ -430,6 +437,17 @@ def run_screen(
 
     runs.mkdir(parents=True, exist_ok=True)
     cases = load_cases(cfg)
+    if "js_generation" in cfg["tasks"]:
+        from .. import prompts
+
+        # Never resume old J2 outputs under a new prompt/transport protocol.
+        # Check before writing a manifest, pulling a model or spending quota.
+        version = prompts.load("js_generation").version
+        for model in cfg["models"]:
+            for suffix in RUN_FILE_SUFFIXES:
+                path = runs / f"{stem_for(model, None)}{suffix}"
+                if path.exists() and any(r.get("prompt_version") != version for r in _read_jsonl(path)):
+                    raise ValueError("J2 prompt changed; use a fresh runs directory and preserve the old archive")
     if cfg.get("splits"):
         # A shared runs directory may still contain another screen's outputs.
         from .. import prompts

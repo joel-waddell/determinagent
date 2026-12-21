@@ -180,7 +180,7 @@ def test_prompt_renders_with_profile_facts_and_no_hidden_tests():
     for c in CASES:
         request, _, p = prepare(c)
         assert contracts.validate("request", request) == []
-        assert p.task == "js_generation" and p.version == "v1/1.0.0"
+        assert p.task == "js_generation" and p.version == "v1/1.1.0"
         assert "$" not in p.system.replace("$js", "")
         assert set(request["payload"]) == {"spec"} and request["payload"]["spec"] == c["input"]["spec"]
     _, _, p = prepare(BY_ID["J2-P001"])
@@ -235,3 +235,65 @@ def test_reply_schema_is_strict():
     s = REPLY_SCHEMAS["js_generation"]
     assert s["additionalProperties"] is False and set(s["required"]) == set(s["properties"])
     assert "js_generation" in prompts.TASKS
+
+
+def test_mixed_code_and_questions_require_repair_without_executing(monkeypatch):
+    from determinagent.eval import runner
+
+    case = BY_ID["J2-P019"]
+    mixed = {
+        "code": "export function splitBill() { return 0; }",
+        "assumptions": [],
+        "questions": [{"text": "Who receives the leftover cents?", "alternatives": []}],
+    }
+    monkeypatch.setattr(runner, "_visible_report", lambda *a: pytest.fail("ambiguous code must not execute"))
+    fake = FakeAdapter([mixed, reply_for(case)])
+    rec = run_case(case, fake)
+    assert rec["attempts"] == 2 and rec["response"]["status"] == "resolved"
+    assert "module" not in rec["response"]["output"]
+    assert "either a module" in fake.calls[1]["messages"][-1]["content"]
+
+
+def test_truncated_reply_retries_from_visible_request_and_retains_usage():
+    import json
+
+    from determinagent.models import Completion
+
+    case = BY_ID["J2-P019"]
+
+    class TruncatedAdapter:
+        name = "truncated-test"
+
+        def __init__(self):
+            self.calls = []
+
+        def complete(self, system, messages, schema, schema_name):
+            self.calls.append(list(messages))
+            # Even parseable JSON with a length stop is not a completed response.
+            return Completion(
+                text=json.dumps(reply_for(case)),
+                output_tokens=4096,
+                stop_reason="length" if len(self.calls) == 1 else "stop",
+            )
+
+    fake = TruncatedAdapter()
+    rec = run_case(case, fake)
+    assert rec["attempts"] == 2 and rec["output_tokens"] == 8192
+    assert [m["role"] for m in fake.calls[1]] == ["user", "user"]
+    assert fake.calls[1][0] == fake.calls[0][0]
+    assert "token limit" in fake.calls[1][-1]["content"]
+    assert rec["attempt_diagnostics"][0]["truncated"] is True
+    assert rec["attempt_diagnostics"][1]["stop_reason"] == "stop"
+    rejected = run_case(case, TruncatedAdapter(), retries=0)
+    assert rejected["response"]["status"] == "violated"
+    assert rec["response"]["status"] == "resolved"
+
+
+def test_original_j2_prompt_is_preserved():
+    assert prompts.load("js_generation", variant="1.0.0").version == "v1/1.0.0"
+
+
+def test_blank_clarification_is_not_resolved():
+    bad = {"code": "", "assumptions": [], "questions": [{"text": "  ", "alternatives": []}]}
+    rec = run_case(BY_ID["J2-P019"], FakeAdapter([bad]), retries=0)
+    assert rec["response"]["status"] == "violated"

@@ -348,6 +348,13 @@ def _problems(task: str, reply: dict[str, Any], request: dict[str, Any], n_crite
             out += scenario_checks.problems(reply, pay["requirement"])
     elif task == "js_generation":
         code, qs = reply["code"].strip(), reply["questions"]
+        if code and qs:
+            return [
+                "return either a module with no questions, or questions with an empty code string; "
+                "do not implement an unresolved business decision"
+            ]
+        if any(not q["text"].strip() for q in qs):
+            return ["each clarification question needs non-empty text"]
         if not code and not qs:
             out.append("return a module or at least one question")
         if len(reply["code"]) > 20000:
@@ -590,6 +597,7 @@ def run_case(
         "output_tokens": 0,
         "attempts": 0,
         "first_pass_wellformed": False,
+        "attempt_diagnostics": [],
     }
     problems: list[str] = []
     code = "OUTPUT_NONCONFORMANT"
@@ -609,7 +617,29 @@ def run_case(
             record["cost_usd"] += c.cost_usd
         record["input_tokens"] += c.input_tokens
         record["output_tokens"] += c.output_tokens
-        reply, problems, code = _parse(task, c.text, request, n_criteria)
+        truncated = c.stop_reason in {"length", "max_tokens"}
+        if truncated:
+            reply, problems, code = (
+                None,
+                [
+                    "generation reached the output token limit; return a shorter complete JSON object"
+                    + (", without tests, usage examples or explanatory comments" if task == "js_generation" else "")
+                ],
+                "OUTPUT_SCHEMA_INVALID",
+            )
+        else:
+            reply, problems, code = _parse(task, c.text, request, n_criteria)
+        record["attempt_diagnostics"].append(
+            {
+                "attempt": attempt + 1,
+                "stop_reason": c.stop_reason,
+                "input_tokens": c.input_tokens,
+                "output_tokens": c.output_tokens,
+                "reply_chars": len(c.text),
+                "truncated": truncated,
+                "problem_count": len(problems),
+            }
+        )
         if not problems:
             record["first_pass_wellformed"] = attempt == 0
             if task == "rulespeak_generation":
@@ -621,8 +651,11 @@ def run_case(
                 resp = _response(case, "violated", code="OUTPUT_SCHEMA_INVALID", why="; ".join(map(str, errs[:3])))
             record["response"] = resp
             return record
-        messages += [
-            {"role": "assistant", "content": c.text},
+        if truncated:
+            # A clipped answer is not a useful repair example. Retain the original
+            # visible request without replaying a growing chain of incomplete text.
+            messages = [{"role": "user", "content": prompt.user}]
+        messages += ([] if truncated else [{"role": "assistant", "content": c.text}]) + [
             {
                 "role": "user",
                 "content": "Your reply was checked and has these problems:\n- "

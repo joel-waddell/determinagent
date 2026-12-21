@@ -239,3 +239,20 @@ def test_rulespeak_dev_screen(repo, tmp_path, tag, model, old, new):
     out.write_text(json.dumps({"case_id": "unrelated"}) + "\n")
     with pytest.raises(ValueError, match="separate runs directory"):
         screen.run_screen(cfg, tmp_path / "runs", zp, adapter_for=_adapter(), pull_models=False)
+
+
+@pytest.mark.parametrize("suffix", [".jsonl", ".jsonl.partial"])
+def test_j2_resume_refuses_old_prompt_before_manifest_write(repo, tmp_path, suffix):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    old = runs / ("qwen3_8b" + suffix)
+    old.write_text(json.dumps({"case_id": "J2-P001", "prompt_version": "v1/1.0.0"}) + "\n")
+    manifest = runs / screen.MANIFEST
+    manifest.write_text("original manifest")
+    cfg = _cfg(golden=["golden/v1/j2-pilot.yaml"], tasks=["js_generation"], arms=[])
+    with pytest.raises(ValueError, match="fresh runs directory"):
+        screen.run_screen(
+            cfg, runs, tmp_path / "out.zip", adapter_for=lambda _: pytest.fail("no calls"), pull_models=False
+        )
+    assert manifest.read_text() == "original manifest"
+    assert "v1/1.0.0" in old.read_text()

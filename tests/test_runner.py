@@ -425,3 +425,68 @@ def test_should_keeps_binding_open():
     reply = dict(oracle_reply(case), ambiguity=checklist(binding="should"))
     rec = run_case(case, FakeAdapter([reply]), retries=0)
     assert rec["response"]["status"] == "resolved" and rec["ambiguity"] == {"binding": "should"}
+
+
+def test_j2_ollama_uses_native_non_thinking_schema(monkeypatch):
+    sent = {}
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps(
+                {
+                    "message": {"content": "{}", "thinking": "not returned"},
+                    "done": True,
+                    "done_reason": "length",
+                    "prompt_eval_count": 31,
+                    "eval_count": 4096,
+                }
+            ).encode()
+
+    def urlopen(req, timeout):
+        sent["url"], sent["body"] = req.full_url, json.loads(req.data)
+        return Resp()
+
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    monkeypatch.delenv("DETERMINAGENT_EXTRA_BODY", raising=False)
+    monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
+    adapter = from_spec("ollama:qwen3:8b")
+    schema = {"type": "object"}
+    result = adapter.complete("system", [{"role": "user", "content": "visible spec"}], schema, "js_generation")
+    assert sent["url"] == "http://localhost:11434/api/chat"
+    assert sent["body"]["think"] is False and sent["body"]["stream"] is False
+    assert sent["body"]["format"] == schema
+    assert sent["body"]["options"] == {"temperature": 0.0, "num_predict": 4096}
+    assert result.text == "{}" and result.stop_reason == "length"
+    assert result.input_tokens == 31 and result.output_tokens == 4096
+
+
+def test_j2_native_ollama_refuses_ambiguous_overrides(monkeypatch):
+    monkeypatch.setenv("DETERMINAGENT_EXTRA_BODY", '{"temperature": 1}')
+    with pytest.raises(ModelError, match="overrides"):
+        from_spec("ollama:x").complete("s", [], {}, "js_generation")
+
+
+@pytest.mark.parametrize(
+    "data", [[], {"done": False, "message": {"content": "{}"}}, {"done": True, "message": {"content": None}}]
+)
+def test_native_ollama_rejects_incomplete_or_malformed_response(monkeypatch, data):
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return json.dumps(data).encode()
+
+    monkeypatch.delenv("DETERMINAGENT_EXTRA_BODY", raising=False)
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **kw: Resp())
+    with pytest.raises(ModelError):
+        from_spec("ollama:x").complete("s", [], {}, "js_generation")
