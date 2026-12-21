@@ -9,6 +9,8 @@ the runner still validates every reply, so an adapter without it also works.
 * ``OpenAICompatAdapter``: any server with an OpenAI-style chat completions
   endpoint. This covers the open-weight candidates served by Ollama, vLLM,
   llama.cpp server or a hosted inference provider.
+* ``OllamaAdapter``: native non-thinking structured output for J2, with the
+  OpenAI-compatible path retained for other tasks.
 * ``AnthropicAdapter``: Claude models through the official ``anthropic`` SDK,
   used for the LLM baseline that the SLM cost target is measured against.
 """
@@ -142,6 +144,56 @@ class OpenAICompatAdapter:
         )
 
 
+@dataclass
+class OllamaAdapter(OpenAICompatAdapter):
+    """Use Ollama's explicit non-thinking structured-output API for J2 only."""
+
+    def complete(self, system, messages, schema, schema_name):
+        if schema_name != "js_generation":
+            return super().complete(system, messages, schema, schema_name)
+        # OpenAI-compatible extra fields do not necessarily map to native options.
+        # Refuse ambiguous overrides rather than silently ignoring experiment settings.
+        if self.extra_body:
+            raise ModelError("J2 native Ollama does not accept DETERMINAGENT_EXTRA_BODY overrides")
+        body = {
+            "model": self.model,
+            "messages": [{"role": "system", "content": system}, *messages],
+            "format": schema,
+            "stream": False,
+            "think": False,
+            "options": {"temperature": self.temperature, "num_predict": self.max_tokens},
+        }
+        base = self.base_url.rstrip("/")
+        if base.endswith("/v1"):
+            base = base[:-3]
+        req = urllib.request.Request(
+            base + "/api/chat", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
+        )
+        t0 = time.perf_counter()
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+                data = json.loads(resp.read())
+            if not isinstance(data, dict):
+                raise ValueError("invalid native reply")
+            if data.get("error"):
+                raise ModelError(f"{self.name}: native Ollama returned an error")
+            text = data["message"]["content"]
+            if not isinstance(text, str) or data.get("done") is not True:
+                raise ValueError("incomplete or invalid native reply")
+            tin, tout = int(data.get("prompt_eval_count", 0)), int(data.get("eval_count", 0))
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, TypeError) as e:
+            raise ModelError(f"{self.name}: {type(e).__name__}") from e
+        return Completion(
+            text=text,
+            input_tokens=tin,
+            output_tokens=tout,
+            cost_usd=(tin * self.price_in + tout * self.price_out) / 1e6,
+            latency_ms=(time.perf_counter() - t0) * 1000,
+            model=data.get("model", self.model),
+            stop_reason=data.get("done_reason"),
+        )
+
+
 def strip_thinking(text: str) -> str:
     """Drop a leading <think>...</think> block. Reasoning models served locally
     (Qwen3, for one) may put their thinking in the content field."""
@@ -255,7 +307,7 @@ def from_spec(spec: str) -> Adapter:
     }
     if kind == "ollama" and rest:
         base = env.get("OLLAMA_BASE_URL", "http://localhost:11434/v1")
-        return OpenAICompatAdapter(base, rest, name=f"ollama:{rest}", **opts)
+        return OllamaAdapter(base, rest, name=f"ollama:{rest}", **opts)
     if kind == "openai-compat" and "@" in rest:
         model, _, url = rest.partition("@")
         return OpenAICompatAdapter(url, model, api_key=env.get("DETERMINAGENT_API_KEY"), **opts)

@@ -30,3 +30,5 @@ Run ID: `j2-screen-1-recovery-20261221`. The private recovery index contains Dri
 | Scored-evidence checkpoint v1 | `b31dc3dd7c53ee86edd134b878f6b17bcc7274238b5f81de3f186e1461a3a971` | Three files restored; report JSON matches generated report |
 
 These checkpoints cover this J2 archive, its log, recovery manifest and derived reports only. They do not recover the missing v1 reserve or direct-pilot receipts, or back up every older local artifact. Keep those gaps visible in the [custody record](private-evidence.md). Preserve these Drive files as separate versions; do not overwrite them.
+
+The follow-up [failure investigation](j2-failure-investigation.md) separates generation, clarification and implementation failures and records local fixes before any repeat run. Historical scores above remain unchanged.

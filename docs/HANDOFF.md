@@ -6,6 +6,14 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Unattended J2 goal, December 21–23
+
+[Bounded validation complete](j2-smoke2-results.md): all four native smoke attempts completed normally, but neither model qualifies for the full dev run. Qwen3 passed P001 and failed to ask on P002; Coder asked unnecessarily on P001 and asked an irrelevant question on P002. Raw evidence was privately backed up and independently restored before scoring. No full run or retry. Recommendation: retain transport fixes, revise clarification decisions offline and stop further screening in this cycle. No new owner input is required.
+
+## J2 failure investigation, December 21
+
+[Investigation and local fixes](j2-failure-investigation.md): 91 Coder cases exhaust the token budget with unterminated JSON; Qwen3 has empty-answer and clarification failures as well as real semantic errors. Native non-thinking J2 requests, truncation-aware retries, exclusive code/question validation and prompt 1.1.0 are prepared. No live quality gain claimed. The subsequent [two-case smoke](j2-smoke2-results.md) verified transport on four calls but failed the behavioral advancement gate.
+
 ## Owner review, December 21
 
 [Owner review and priorities](owner-review-2026-12-21.md): six golden conflicts assessed and the 50-row PR #60 synthetic spot-check completed, with explicit agent provenance and six proposed wording fixes. Human labels remain unchanged. Kaggle J2 reports COMPLETE. After the environment update, download and archive validation succeeded: six models, 27 cases each. [Private backup and scoring are complete](j2-screen1-results.md): best Qwen3 8B 6/27; none meets 23/27. No duplicate job was submitted.
