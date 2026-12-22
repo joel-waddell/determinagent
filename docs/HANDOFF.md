@@ -8,7 +8,7 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## Clarification-fix GPU goal, December 21–23
 
-[Smoke 3 plan](j2-smoke3-plan.md): validate the tested PR #70 revision with Qwen3 8B and Coder 14B on P001/P002, prompt 1.2.0 and one repair. Private source custody and independent preflight review passed. Version 1 was submitted once at 22:39:52 UTC; provider readback confirmed RUNNING, private T4 settings and matching source. Reserve the full 90-minute allocation while elapsed runtime is unknown. Deadline December 23 at 22:45 UTC; four-hour total runtime cap. Expand once only for qualifying models after restored-evidence scoring and separate question-relevance review. Follow-ups run every two hours through the deadline. Check private dispatch state before any provider action. No new owner input is needed.
+[Smoke 3 complete](j2-smoke3-results.md): neither model qualifies. Qwen3 failed P001 after repeating the same response on repair and implemented P002 without clarifying; Coder asked unnecessary questions on both cases. Deterministic scores are 0/2 and 1/2 respectively, with neither passing question relevance. All five native attempts completed normally. Private raw evidence was independently restored before review. A verifier-only Node-version comparison correction preserves all substantive checks. Stop expansion and further retries; retain the caller-history fix and revise the clarification approach offline. The conservative 90-minute allocation is retained; no full run or retry. No new owner input is needed.
 
 ## Offline J2 clarification fix, December 21
 
