@@ -125,5 +125,6 @@ def render(
     elif task == "js_generation":
         values.update(_js_facts(pay["spec"]))
         values["spec"] = json.dumps(pay["spec"], indent=2, ensure_ascii=False)
+        values["clarifications"] = json.dumps(request.get("clarifications", []), indent=2, ensure_ascii=False)
     values.update(extra or {})
     return Prompt(task, t.version, t.system.substitute(values), t.user.substitute(values))

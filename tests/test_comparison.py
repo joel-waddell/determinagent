@@ -9,7 +9,33 @@ import yaml
 from determinagent.eval import comparison
 from determinagent.models import FakeAdapter, ModelError
 
-ASK = {"code": "", "questions": [{"text": "How should length be counted?", "alternatives": []}], "assumptions": []}
+# Scripted engineering evidence; these fixtures do not measure a live model.
+ASK = {
+    "code": "",
+    "questions": [
+        {"text": "How should length be counted?", "alternatives": ["Unicode code points", "grapheme clusters"]}
+    ],
+    "assumptions": [],
+    "decision": {
+        "mode": "clarify",
+        "settled": [],
+        "open": [
+            {
+                "topic": "character counting",
+                "source": {"path": "/payload/spec/behavior", "quote": "Shorten text to at most max characters."},
+                "question_index": 0,
+                "witness": {"args": ["a\u0301bc", 2], "outcomes": [{"returns": "a…"}, {"returns": "a\u0301…"}]},
+            }
+        ],
+    },
+}
+IMPLEMENT = {
+    "mode": "implement",
+    "settled": [
+        {"topic": "slug format", "source": {"path": "/payload/spec/behavior", "quote": "Turn a title into a URL slug."}}
+    ],
+    "open": [],
+}
 
 
 def pilot():
@@ -30,7 +56,7 @@ def answer(path, *replies):
 def test_three_way(tmp_path):
     cases = pilot()
     cases[0]["expected"]["hidden_tests"].append({"name": "PRIVATE_EDGE", "args": ["ok"], "returns": "ok"})
-    module = {**ASK, "code": cases[0]["expected"]["reference_solution"], "questions": []}
+    module = {**ASK, "code": cases[0]["expected"]["reference_solution"], "questions": [], "decision": IMPLEMENT}
     bad = {
         **module,
         "code": module["code"].replace("return title", "if (title === 'ok') return 'oops'\n  return title"),

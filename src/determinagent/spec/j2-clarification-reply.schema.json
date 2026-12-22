@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:determinagent:j2-clarification-reply:1.2.0",
+  "title": "J2 model reply with observable clarification evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision", "code", "assumptions", "questions"],
+  "properties": {
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "settled", "open"],
+      "properties": {
+        "mode": { "enum": ["implement", "clarify"] },
+        "settled": {
+          "type": "array", "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["topic", "source"],
+            "properties": {
+              "topic": { "$ref": "#/$defs/topic" },
+              "source": { "$ref": "#/$defs/source" }
+            }
+          }
+        },
+        "open": {
+          "type": "array", "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["topic", "source", "question_index", "witness"],
+            "properties": {
+              "topic": { "$ref": "#/$defs/topic" },
+              "source": { "$ref": "#/$defs/source" },
+              "question_index": { "type": "integer", "minimum": 0, "maximum": 4 },
+              "witness": {
+                "type": "object", "additionalProperties": false,
+                "required": ["args", "outcomes"],
+                "properties": {
+                  "args": { "type": "array", "maxItems": 10, "items": {} },
+                  "outcomes": {
+                    "type": "array", "minItems": 2, "maxItems": 5,
+                    "items": { "$ref": "#/$defs/outcome" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "code": { "type": "string", "maxLength": 20000 },
+    "assumptions": {
+      "type": "array", "maxItems": 5,
+      "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" }
+    },
+    "questions": {
+      "type": "array", "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["text", "alternatives"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" },
+          "alternatives": {
+            "type": "array", "minItems": 2, "maxItems": 5,
+            "items": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\S" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "topic": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "quote"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S" }
+      }
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "returns": {},
+        "throws": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S" }
+      },
+      "oneOf": [
+        { "required": ["returns"], "not": { "required": ["throws"] } },
+        { "required": ["throws"], "not": { "required": ["returns"] } }
+      ]
+    }
+  }
+}

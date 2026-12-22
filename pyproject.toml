@@ -27,7 +27,7 @@ determinagent = "determinagent.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"determinagent.spec" = ["*.yaml"]
+"determinagent.spec" = ["*.yaml", "*.json"]
 "determinagent.contracts.v1" = ["*.json"]
 "determinagent.prompts" = ["v1/*.md"]
 

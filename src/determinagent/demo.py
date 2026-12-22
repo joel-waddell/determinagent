@@ -38,9 +38,11 @@ def as_case(request):
     payload = request["payload"]
     if request["task"] == "js_generation":
         data = {"spec": dict(payload["spec"])}
-        for item in request.get("clarifications", []):
-            answer = item.get("answer", item.get("chosen_alternative"))
-            data["spec"]["behavior"] += f"\nQuestion: {item['question']['text']}\nAnswer: {answer}"
+        # Preserve typed history so the prompt and repeat-question check see
+        # the same caller-supplied answers without rewriting the specification.
+        for key in ("clarifications", "prior_request_id"):
+            if key in request:
+                data[key] = deepcopy(request[key])
     else:
         data = {"statement": payload["statements"][0]["text"], "vocabulary": payload.get("vocabulary", [])}
     return {"id": request["request_id"], "task": request["task"], "input": data}
@@ -204,7 +206,16 @@ def fixture(mode):
             }
         },
     }
-    module = {"code": "export function double(x) { return 2 * x }", "assumptions": [], "questions": []}
+    module = {
+        "code": "export function double(x) { return 2 * x }",
+        "assumptions": [],
+        "questions": [],
+        "decision": {
+            "mode": "implement",
+            "settled": [{"topic": "result", "source": {"path": "/payload/spec/behavior", "quote": "Return twice x."}}],
+            "open": [],
+        },
+    }
     replies = {"draft": [module], "repair": [{}, module], "escalate": [{}, {}]}
     return to_request(case), FakeAdapter(replies[mode])
 
