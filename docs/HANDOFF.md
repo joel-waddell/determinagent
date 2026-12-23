@@ -6,6 +6,10 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Fully specified J2 smoke, December 23–24
+
+[Smoke 4 plan](j2-smoke4-plan.md): test the frozen PR #71 revision on two answered engineering intake choices and the unchanged P001 implementation control, separately reported. Only models passing all three may expand once to the 18 implementation development cases. Deadline December 24 at 10:30 UTC, four-hour total runtime cap; private free Kaggle only. Source custody and independent review passed. Private version 1 was submitted once at December 23 08:29:10 UTC; the 08:29:37 readback was queued with matching source/settings. Reserve 90 minutes; no result scored or expansion submitted. Two-hour follow-ups are saved. Check private dispatch state before any provider action. No new owner input is needed.
+
 ## Explicit J2 intake, December 23
 
 [Offline workflow validated](j2-explicit-intake.md): caller-declared required choices now pause the demo before inference, exact selections enter typed answer history, and the CLI retains the intake plan across follow-ups. The real runner and sandbox are exercised with scripted engineering replies, including repeated questions and ineffective repairs. Full regressions and independent review passed. Public contracts, prompts and benchmarks are unchanged. This does not infer arbitrary prose ambiguity or establish live model quality. No GPU job or new schedule; a later implementation-only smoke needs its own bounded plan. No new owner input is needed.
