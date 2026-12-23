@@ -135,7 +135,7 @@ def test_legacy_prompts_keep_original_reply_contract(variant, monkeypatch):
     assert runner.run([case()], FakeAdapter([legacy]), prompt_variant=variant)[0]["prompt_version"] == f"v1/{variant}"
 
 
-@pytest.mark.parametrize("variant", ["1.2.0", "unknown", "1.3.0"])
+@pytest.mark.parametrize("variant", ["unknown", "1.3.0"])
 def test_unknown_or_nonhistorical_variant_rejected_before_calls(variant):
     fake = FakeAdapter([])
     with pytest.raises(ValueError, match="archived J2"):

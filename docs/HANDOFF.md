@@ -6,6 +6,10 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## J2 generation and repair, offline December 23
+
+[Offline generation workflow](j2-offline-generation.md): explicit caller implementation policy survives intake, generation, repair and escalation. Prompt 1.3 binds citations to present fields and repair feedback includes failing visible arguments and expected results. Legacy 1.2 remains archived. Full regressions and independent review passed; an owner-only 150-file checkpoint was independently restored and replayed. Private recorded-response replays retain failures, while separately scripted corrections pass the full workflow. No live model-quality improvement is claimed. No GPU run or new schedule; any later experiment needs a fresh pinned plan and 1.3-aware verifier. No new owner input is needed.
+
 ## Fully specified J2 smoke, December 23–24
 
 [Smoke 4 complete](j2-smoke4-results.md): neither model advances. Qwen3 passed both answered engineering probes (2/2) but failed the implementation control (0/1) after ineffective repair. Coder passed one probe (1/2), repeated an invalid decision citation on the other, and asked unnecessarily on the control (0/1). All eight native attempts completed normally. Private raw evidence was independently restored before unchanged scoring and independent review. Stop expansion and retries; revise generation/repair offline. Retain the conservative 90-minute allocation. No new owner input is needed.

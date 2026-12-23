@@ -64,6 +64,7 @@ def trace(record, directory):
         "status": response["status"],
         "reason": response.get("reason_code"),
         **{k: record[k] for k in ("attempts", "requests", "latency_ms", "input_tokens", "output_tokens", "cost_usd")},
+        **({"generation_mode": record["generation_mode"]} if "generation_mode" in record else {}),
     }
 
 
@@ -117,6 +118,9 @@ def run(request, path, backend=None, *, settings=None, escalate=False, intake_pl
             return ask(assessment["question"], source="intake")
         if assessment["status"] != "ready":
             return finish(assessment["status"], reason=assessment["reason"])
+    # This is an explicit caller policy, never inferred from answered choices
+    # or an empty declaration. The intake gate above still runs first.
+    generation_mode = intake_plan.get("generation_mode", "auto") if intake_plan is not None else "auto"
     case = as_case(request)
     if contracts.validate("request", to_request(case)):
         return finish("rejected", reason="Invalid request after clarification")
@@ -129,7 +133,9 @@ def run(request, path, backend=None, *, settings=None, escalate=False, intake_pl
     if backend is None:
         return finish("unresolved", reason="No local candidate configured")
     try:
-        record = comparison.attempt(case, path / "local", backend, retries=POLICY["repairs"])
+        record = comparison.attempt(
+            case, path / "local", backend, retries=POLICY["repairs"], generation_mode=generation_mode
+        )
         report["calls"].append(trace(record, path / "local"))
         if record["response"]["status"] != "resolved":
             if not escalate or not POLICY["escalations"]:
@@ -137,7 +143,7 @@ def run(request, path, backend=None, *, settings=None, escalate=False, intake_pl
             if SECRET.search(json.dumps(report)):
                 return finish("blocked", reason="Possible credentials in feedback")
             delegate._freeze(path / "escalation.json", report)
-            record = comparison.attempt(case, path / "exchange", retries=0)
+            record = comparison.attempt(case, path / "exchange", retries=0, generation_mode=generation_mode)
             report["calls"].append(trace(record, path / "exchange"))
     except delegate.Pending as pending:
         return {**report, "status": "pending", "request_stem": str(pending)}
@@ -269,7 +275,9 @@ def main():
     source.add_argument("--request", type=Path)
     source.add_argument("--fixture", choices=["draft", "repair", "escalate"])
     source.add_argument("--follow", type=Path, help="Previous result.json")
-    parser.add_argument("--intake-plan", type=Path, help="Caller-declared required J2 choices (JSON)")
+    parser.add_argument(
+        "--intake-plan", type=Path, help="Required J2 choices and optional generation_mode auto/implement (JSON)"
+    )
     parser.add_argument("--ollama", help="Installed local tag, pinned by digest on the first call")
     parser.add_argument("--delegate", action="store_true", help="Queue one fresh Codex worker on local failure")
     parser.add_argument("--review", action="store_true")

@@ -54,6 +54,22 @@ test('no plan preserves legacy behavior and declares no ambiguity-detection guar
   assert.equal(assess(request(), null).status, 'ready')
 })
 
+test('generation mode is explicit and never bypasses a required choice', () => {
+  for (const mode of ['auto', 'implement']) {
+    const declaration = { ...plan(), generation_mode: mode }
+    assert.deepEqual(validatePlan(declaration), [])
+    assert.equal(assess(request(), declaration).status, 'clarify')
+    assert.equal(assess(answered(declaration.questions, ['First entry', 'Return null']), declaration).status, 'ready')
+    assert.equal(assess(request(), { version: '1.0', questions: [], generation_mode: mode }).status, 'ready')
+  }
+  for (const mode of [null, true, 1, '', 'IMPLEMENT', 'guess', [], {}]) {
+    const declaration = { ...plan(), generation_mode: mode }
+    assert.ok(validatePlan(declaration).length)
+    assert.equal(assess(request(), declaration).reason, 'INTAKE_PLAN_INVALID')
+  }
+  assert.equal(assess({ ...request(), task: 'rulespeak_validation' }, { version: '1.0', questions: [], generation_mode: 'implement' }).reason, 'INTAKE_REQUEST_INVALID')
+})
+
 test('malformed declarations and public requests fail closed', () => {
   for (const declaration of [false, [], 'text', {}, { version: '2.0', questions: [] },
     { ...plan(), extra: true }, { ...plan(), questions: [...plan().questions, plan().questions[0]] },

@@ -189,7 +189,7 @@ def test_prompt_renders_with_profile_facts_and_no_hidden_tests():
     for c in CASES:
         request, _, p = prepare(c)
         assert contracts.validate("request", request) == []
-        assert p.task == "js_generation" and p.version == "v1/1.2.0"
+        assert p.task == "js_generation" and p.version == "v1/1.3.0"
         assert "$" not in p.system.replace("$js", "")
         assert set(request["payload"]) == {"spec"} and request["payload"]["spec"] == c["input"]["spec"]
     _, _, p = prepare(BY_ID["J2-P001"])
