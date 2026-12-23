@@ -6,6 +6,10 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
+## Explicit J2 intake, December 22
+
+[Offline workflow validated](j2-explicit-intake.md): caller-declared required choices now pause the demo before inference, exact selections enter typed answer history, and the CLI retains the intake plan across follow-ups. The real runner and sandbox are exercised with scripted engineering replies, including repeated questions and ineffective repairs. Full regressions and independent review passed. Public contracts, prompts and benchmarks are unchanged. This does not infer arbitrary prose ambiguity or establish live model quality. No GPU job or new schedule; a later implementation-only smoke needs its own bounded plan. No new owner input is needed.
+
 ## Clarification-fix GPU goal, December 21–23
 
 [Smoke 3 complete](j2-smoke3-results.md): neither model qualifies. Qwen3 failed P001 after repeating the same response on repair and implemented P002 without clarifying; Coder asked unnecessary questions on both cases. Deterministic scores are 0/2 and 1/2 respectively, with neither passing question relevance. All five native attempts completed normally. Private raw evidence was independently restored before review. A verifier-only Node-version comparison correction preserves all substantive checks. Stop expansion and further retries; retain the caller-history fix and revise the clarification approach offline. The conservative 90-minute allocation is retained; no full run or retry. No new owner input is needed.

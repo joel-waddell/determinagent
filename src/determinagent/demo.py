@@ -11,6 +11,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from . import contracts, sandbox
+from . import intake as explicit_intake
 from .eval import comparison, delegate, screen
 from .golden import to_request
 from .models import FakeAdapter
@@ -66,14 +67,17 @@ def trace(record, directory):
     }
 
 
-def run(request, path, backend=None, *, settings=None, escalate=False):
+def run(request, path, backend=None, *, settings=None, escalate=False, intake_plan=None):
     start = time.monotonic()
-    if SECRET.search(json.dumps(request)) or SECRET.search(json.dumps(settings)):
+    if any(SECRET.search(json.dumps(value)) for value in (request, settings, intake_plan)):
         return {"status": "rejected", "reason": "Remove credentials before using the demo"}
+    request, intake_plan = deepcopy(request), deepcopy(intake_plan)
     (decision,) = route([request])
     if decision["rule"] == "invalid":
         return {"status": "rejected", "route": decision, "calls": []}
     report = {"request": request, "policy": POLICY, "route": decision, "calls": [], "settings": settings}
+    if intake_plan is not None:
+        report["intake_plan"] = intake_plan
     path.mkdir(parents=True, exist_ok=True)
     delegate._freeze(path / "intake.json", {**report, "delegate": escalate, "model": backend.name if backend else None})
 
@@ -87,13 +91,32 @@ def run(request, path, backend=None, *, settings=None, escalate=False):
             delegate._freeze(timing, {"local_elapsed_ms": round((time.monotonic() - start) * 1000)})
         return {**result, **json.loads(timing.read_text())}
 
-    def ask(text):
+    def ask(question, *, source="model"):
+        # Retain IDs and alternatives so a follow-up answers the actual question.
+        question = deepcopy(question)
+        for previous in request.get("clarifications", []) if source == "model" else []:
+            prior = previous["question"]
+            same_id = question.get("id") and question.get("id") == prior.get("id")
+            same_text = " ".join(question["text"].split()).casefold() == " ".join(prior["text"].split()).casefold()
+            answered = (previous.get("answer") or previous.get("chosen_alternative") or "").strip()
+            if answered and (same_id or same_text):
+                return finish("review", reason="REPEATED_QUESTION", question=question)
         if len(request.get("clarifications", [])) >= POLICY["clarification_rounds"]:
             return finish("review", reason="CLARIFICATION_LIMIT")
-        return finish("clarify", question={"text": text})
+        return finish("clarify", question=question, question_source=source)
 
     if "task" not in decision:
         return finish("review" if decision["rule"] == "review-limit" else "rejected")
+    if intake_plan is not None:
+        try:
+            assessment = explicit_intake.assess(request, intake_plan)
+        except sandbox.SandboxUnavailable:
+            return finish("blocked", reason="Intake checker unavailable")
+        report["intake"] = assessment
+        if assessment["status"] == "clarify":
+            return ask(assessment["question"], source="intake")
+        if assessment["status"] != "ready":
+            return finish(assessment["status"], reason=assessment["reason"])
     case = as_case(request)
     if contracts.validate("request", to_request(case)):
         return finish("rejected", reason="Invalid request after clarification")
@@ -102,7 +125,7 @@ def run(request, path, backend=None, *, settings=None, escalate=False):
         if backend is None:
             return finish("review", question={"text": "What wording states the intended obligation or permission?"})
     elif not case["input"]["spec"].get("examples"):
-        return ask("What example input and expected result should the function satisfy?")
+        return ask({"text": "What example input and expected result should the function satisfy?"}, source="example")
     if backend is None:
         return finish("unresolved", reason="No local candidate configured")
     try:
@@ -127,10 +150,10 @@ def run(request, path, backend=None, *, settings=None, escalate=False):
         item = output["results"][0]
         item["statement_id"] = request["payload"]["statements"][0]["id"]
         if item.get("questions"):
-            return ask(item["questions"][0]["text"])
+            return ask(item["questions"][0])
         return finish("review", output=output)
     if output["questions"]:
-        return ask(output["questions"][0]["text"])
+        return ask(output["questions"][0])
     return finish("draft", output=output)
 
 
@@ -152,19 +175,38 @@ def review(result, decision, correction=None):
     return export
 
 
-def follow_up(result, answer, examples=None):
-    if result["status"] != "clarify" or not answer.strip():
-        raise ValueError("An open question and a nonempty answer are required")
+def follow_up(result, answer=None, examples=None, *, chosen_alternative=None):
+    if result["status"] != "clarify" or (answer is None) == (chosen_alternative is None):
+        raise ValueError("An open question and exactly one answer or chosen alternative are required")
+    question = result["question"]
+    if chosen_alternative is not None:
+        if not isinstance(chosen_alternative, str) or chosen_alternative not in question.get("alternatives", []):
+            raise ValueError("Choose an exact offered alternative")
+        response = {"chosen_alternative": chosen_alternative}
+    else:
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("A nonempty answer is required")
+        response = {"answer": answer}
+    plan = result.get("intake_plan")
+    if plan is not None:
+        assessment = explicit_intake.assess(result["request"], plan)
+        if assessment["status"] not in ("ready", "clarify"):
+            raise ValueError("Invalid prior intake state")
+        if assessment["status"] == "clarify":
+            if assessment["question"] != question or chosen_alternative is None:
+                raise ValueError("Answer the declared intake choice with an offered alternative")
+    elif result.get("question_source") == "intake":
+        raise ValueError("The declared intake plan must be retained")
     request = deepcopy(result["request"])
     request["prior_request_id"] = request["request_id"]
     request["request_id"] = uuid4().hex
     request["submitted_at"] = datetime.now(UTC).isoformat()
     history = request.setdefault("clarifications", [])
-    history.append({"round": len(history) + 1, "question": result["question"], "answer": answer})
+    history.append({"round": len(history) + 1, "question": deepcopy(question), **response})
     if request["task"] == "rulespeak_validation":
-        request["payload"]["statements"][0]["text"] = answer
+        request["payload"]["statements"][0]["text"] = answer or chosen_alternative
     elif examples is not None:
-        request["payload"]["spec"]["examples"] = examples
+        request["payload"]["spec"]["examples"] = deepcopy(examples)
     return request
 
 
@@ -227,6 +269,7 @@ def main():
     source.add_argument("--request", type=Path)
     source.add_argument("--fixture", choices=["draft", "repair", "escalate"])
     source.add_argument("--follow", type=Path, help="Previous result.json")
+    parser.add_argument("--intake-plan", type=Path, help="Caller-declared required J2 choices (JSON)")
     parser.add_argument("--ollama", help="Installed local tag, pinned by digest on the first call")
     parser.add_argument("--delegate", action="store_true", help="Queue one fresh Codex worker on local failure")
     parser.add_argument("--review", action="store_true")
@@ -236,8 +279,14 @@ def main():
     path = STORE / args.run_id
     if path.is_symlink():
         parser.error("Use a dedicated directory")
-    backend = settings = None
+    backend = settings = intake_plan = None
     try:
+        if args.follow and args.intake_plan:
+            parser.error("Follow-ups retain the previous intake plan; use a fresh request to change it")
+        if args.intake_plan:
+            intake_plan = json.loads(args.intake_plan.read_text(encoding="utf-8"))
+            if not isinstance(intake_plan, dict):
+                parser.error("An intake plan must be a JSON object")
         if args.fixture:
             if args.ollama:
                 parser.error("Fixtures cannot use a live model")
@@ -247,23 +296,34 @@ def main():
             request = json.loads(args.request.read_text(encoding="utf-8"))
         elif args.follow:
             previous = json.loads(args.follow.read_text(encoding="utf-8"))
+            intake_plan = previous.get("intake_plan")
             print(json.dumps(previous["question"]["text"]))
             if previous["request"]["task"] == "js_generation":
-                answer = input("Answer > ")
+                selection = previous.get("question_source") == "intake"
+                if previous["question"].get("alternatives"):
+                    print(json.dumps(previous["question"]["alternatives"], ensure_ascii=False))
+                answer = input("Choose an exact alternative > " if selection else "Answer > ")
                 examples = input("Revised examples as JSON (blank to keep) > ")
-                request = follow_up(previous, answer, json.loads(examples) if examples else None)
+                response = {"chosen_alternative": answer} if selection else {"answer": answer}
+                request = follow_up(previous, examples=json.loads(examples) if examples else None, **response)
             else:
                 request = follow_up(previous, input("Revised statement > "))
         elif (path / "intake.json").exists():
-            request = json.loads((path / "intake.json").read_text(encoding="utf-8"))["request"]
+            saved = json.loads((path / "intake.json").read_text(encoding="utf-8"))
+            request = saved["request"]
+            if intake_plan is None:
+                intake_plan = saved.get("intake_plan")
         else:
             request = intake()
         if args.ollama and args.ollama not in screen.PRESETS["screen-j2-1"]["models"]:
             parser.error("Use a local candidate from the trial screen")
         if args.ollama:
-            backend, settings = comparison.local_model(args.ollama, parser)
-            settings["mode"] = "local"
-        result = run(request, path, backend, settings=settings, escalate=args.delegate)
+            # A required intake question needs no model server or installed weights.
+            readiness = explicit_intake.assess(request, intake_plan)
+            if readiness["status"] == "ready":
+                backend, settings = comparison.local_model(args.ollama, parser)
+                settings["mode"] = "local"
+        result = run(request, path, backend, settings=settings, escalate=args.delegate, intake_plan=intake_plan)
         print(json.dumps(result, indent=2))
         if result["status"] == "pending":
             print("Worker packet", path / "exchange" / (result["request_stem"] + ".request.json"))
@@ -274,7 +334,7 @@ def main():
             delegate._freeze(path / "export.json", review(result, choice, correction))
         if path.exists():
             print("Local receipts", path)
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError, sandbox.SandboxUnavailable) as exc:
         parser.error(f"Could not complete request ({type(exc).__name__}). Check input, runtime and run ID.")
 
 
