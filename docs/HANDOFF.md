@@ -8,7 +8,7 @@ The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are 
 
 ## Fully specified J2 smoke, December 23–24
 
-[Smoke 4 plan](j2-smoke4-plan.md): test the frozen PR #71 revision on two answered engineering intake choices and the unchanged P001 implementation control, separately reported. Only models passing all three may expand once to the 18 implementation development cases. Deadline December 24 at 10:30 UTC, four-hour total runtime cap; private free Kaggle only. Source custody and independent review passed. Private version 1 was submitted once at December 23 08:29:10 UTC; the 08:29:37 readback was queued with matching source/settings. Reserve 90 minutes; no result scored or expansion submitted. Two-hour follow-ups are saved. Check private dispatch state before any provider action. No new owner input is needed.
+[Smoke 4 complete](j2-smoke4-results.md): neither model advances. Qwen3 passed both answered engineering probes (2/2) but failed the implementation control (0/1) after ineffective repair. Coder passed one probe (1/2), repeated an invalid decision citation on the other, and asked unnecessarily on the control (0/1). All eight native attempts completed normally. Private raw evidence was independently restored before unchanged scoring and independent review. Stop expansion and retries; revise generation/repair offline. Retain the conservative 90-minute allocation. No new owner input is needed.
 
 ## Explicit J2 intake, December 23
 

@@ -1,5 +1,7 @@
 # J2 smoke 4: implement fully specified requests
 
+**Completed December 23:** [results and diagnosis](j2-smoke4-results.md). Neither model qualifies; expansion and retries are stopped. The frozen plan and historical dispatch checkpoints below remain the preregistration record.
+
 Joel authorized a small private GPU smoke after the [explicit-intake offline increment](j2-explicit-intake.md). Deliver an evidence-backed proceed, revise or stop recommendation by **December 24, 2026 at 10:30 UTC**. A negative result or a documented external blocker is a valid completion. This cycle tests implementation after declared choices have been answered; it does not test discovery of arbitrary ambiguity.
 
 ## Frozen experiment
