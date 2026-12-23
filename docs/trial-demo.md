@@ -14,6 +14,8 @@ Choose accept, correct or decline. A correction gets its own form check. Inspect
 
 ## Try function generation
 
+For declared required choices, use the [offline intake-to-generation workflow](j2-explicit-intake.md). It pauses before inference, preserves exact selections in typed history and keeps the plan across follow-ups. The two scripted demonstration commands exercise the real runner and sandbox without a model server.
+
 ```sh
 python -m determinagent.demo example --fixture draft
 python -m determinagent.demo retry --fixture repair
