@@ -62,3 +62,7 @@ Only explicitly conflicting selections are detected. The gate cannot determine w
 The two-round limit is frozen for this trial in both the declared-choice gate and `config/trial.json`; revise them together if that policy changes.
 
 The next possible GPU experiment would isolate implementation of fully specified requests under a new bounded plan. This offline result alone does not authorize or require another model-quality run. The December 31 demo and January 16 investment decision remain separate milestones; real-user intake observations still remain to be done.
+
+## Private receipt checkpoint
+
+On December 23, the scripted demo receipts and exact source snapshot were uploaded to owner-only Drive and independently downloaded/restored: 29 files, SHA-256 `c6cd62700f75daa69b509ca0d0c1619d404b3899effea742a5362cea2d0e3bcf`. Both restored modules reproduced their passing visible execution tests. The private manifest records source hashes, provenance, the initial dependency-install interruption and successful rerun; no live model evidence is claimed. The run-directory labels contain `20261222`, but their manifests and actual execution timestamps are December 23. Private locators remain outside Git.

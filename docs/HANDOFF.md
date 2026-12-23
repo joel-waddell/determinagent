@@ -6,7 +6,7 @@ Read this first if you are picking up the work. It says what is done, what is wa
 
 The plan itself is [program-of-work.md](program-of-work.md). Effort actuals are in [loe-actuals.md](loe-actuals.md). Working rules for agents are in [CLAUDE.md](../CLAUDE.md).
 
-## Explicit J2 intake, December 22
+## Explicit J2 intake, December 23
 
 [Offline workflow validated](j2-explicit-intake.md): caller-declared required choices now pause the demo before inference, exact selections enter typed answer history, and the CLI retains the intake plan across follow-ups. The real runner and sandbox are exercised with scripted engineering replies, including repeated questions and ineffective repairs. Full regressions and independent review passed. Public contracts, prompts and benchmarks are unchanged. This does not infer arbitrary prose ambiguity or establish live model quality. No GPU job or new schedule; a later implementation-only smoke needs its own bounded plan. No new owner input is needed.
 
