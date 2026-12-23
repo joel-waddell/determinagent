@@ -14,9 +14,12 @@ const result = (status, reason = null, answered = [], question) => ({
 /** Validate the separate, optional intake plan; never mutate it. */
 export function validatePlan(plan) {
   if (plan === null || plan === undefined) return []
-  if (!object(plan) || !keysOnly(plan, ['version', 'questions']) || plan.version !== '1.0' ||
+  if (!object(plan) || !keysOnly(plan, ['version', 'questions', 'generation_mode']) || plan.version !== '1.0' ||
       !Array.isArray(plan.questions) || plan.questions.length > 2) {
     return ['Expected version 1.0 and at most two required questions']
+  }
+  if (Object.hasOwn(plan, 'generation_mode') && !['auto', 'implement'].includes(plan.generation_mode)) {
+    return ['generation_mode must be auto or implement when supplied']
   }
   const errors = [], ids = new Set(), texts = new Set()
   for (const question of plan.questions) {

@@ -93,6 +93,33 @@ def _js_facts(spec: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def js_sources(request: dict[str, Any]) -> list[dict[str, str]]:
+    """Catalog existing visible text fields, not claims about their sufficiency.
+
+    Paths mirror the J2 checker's allowed fields. Missing, blank and non-text
+    values cannot become citation choices. Caller text remains data.
+    """
+    sources = []
+
+    def add(path, value):
+        if isinstance(value, str) and value.strip():
+            sources.append({"path": path, "text": value})
+
+    spec = request["payload"]["spec"]
+    add("/payload/spec/behavior", spec.get("behavior"))
+    for index, param in enumerate(spec.get("params", [])):
+        for field in ("type", "description"):
+            add(f"/payload/spec/params/{index}/{field}", param.get(field))
+    for field in ("type", "description"):
+        add(f"/payload/spec/returns/{field}", spec.get("returns", {}).get(field))
+    for index, constraint in enumerate(spec.get("constraints", [])):
+        add(f"/payload/spec/constraints/{index}", constraint)
+    for index, clarification in enumerate(request.get("clarifications", [])):
+        for field in ("answer", "chosen_alternative"):
+            add(f"/clarifications/{index}/{field}", clarification.get(field))
+    return sources
+
+
 def render(
     task: str,
     request: dict[str, Any],
@@ -101,6 +128,7 @@ def render(
     *,
     variant: str | None = None,
     criteria: list[str] | None = None,
+    generation_mode: str = "auto",
 ) -> Prompt:
     """Render the prompt for a v1 request. ``extra`` supplies runtime values such as checker output.
 
@@ -108,6 +136,10 @@ def render(
     expected tests), so an experiment arm can give the model a different list.
     """
     t = load(task, version, variant)
+    if generation_mode not in {"auto", "implement"}:
+        raise ValueError("generation_mode must be auto or implement")
+    if generation_mode != "auto" and (task != "js_generation" or t.version != "v1/1.3.0"):
+        raise ValueError("implementation mode requires current J2 prompt v1/1.3.0")
     pay = request["payload"]
     values = _profile_facts()
     vocab = pay.get("vocabulary") or []
@@ -126,5 +158,15 @@ def render(
         values.update(_js_facts(pay["spec"]))
         values["spec"] = json.dumps(pay["spec"], indent=2, ensure_ascii=False)
         values["clarifications"] = json.dumps(request.get("clarifications", []), indent=2, ensure_ascii=False)
+        values["sources"] = json.dumps(js_sources(request), indent=2, ensure_ascii=False)
+        values["generation_policy"] = (
+            "The caller explicitly selected implementation mode. Attempt the specified module; do not return "
+            "questions or open decisions. This policy is not proof that the requirements are complete. "
+            "Do not invent requirements or conceal conflicts in assumptions. A reply that cannot meet the "
+            "implementation contract remains unresolved for review; never claim checks passed."
+            if generation_mode == "implement"
+            else "The caller selected automatic decision mode. Implement when visible requirements settle the "
+            "behavior; otherwise ask only about a genuinely unresolved observable choice."
+        )
     values.update(extra or {})
     return Prompt(task, t.version, t.system.substitute(values), t.user.substitute(values))

@@ -27,6 +27,7 @@ import json
 import re
 import time
 from collections.abc import Iterable
+from copy import deepcopy
 from importlib import resources
 from typing import Any
 
@@ -209,19 +210,44 @@ REPLY_SCHEMAS: dict[str, dict[str, Any]] = {
 # Prompt and reply protocol versions travel together. Archived J2 prompts keep
 # the original three-field reply contract; current J2 requires visible evidence.
 LEGACY_J2_REPLY_SCHEMA = REPLY_SCHEMAS["js_generation"]
-REPLY_SCHEMAS["js_generation"] = json.loads(
+EVIDENCE_J2_REPLY_SCHEMA = json.loads(
     resources.files("determinagent.spec").joinpath("j2-clarification-reply.schema.json").read_text(encoding="utf-8")
 )
+REPLY_SCHEMAS["js_generation"] = deepcopy(EVIDENCE_J2_REPLY_SCHEMA)
+REPLY_SCHEMAS["js_generation"]["$id"] = "urn:determinagent:j2-clarification-reply:1.3.0"
 
 
-def reply_schema(task: str, prompt_version: str) -> dict[str, Any]:
+def reply_schema(
+    task: str,
+    prompt_version: str,
+    request: dict[str, Any] | None = None,
+    *,
+    generation_mode: str = "auto",
+) -> dict[str, Any]:
     """Select the internal reply contract for an exact rendered prompt version."""
+    if generation_mode not in {"auto", "implement"}:
+        raise ValueError("generation_mode must be auto or implement")
+    if generation_mode != "auto" and (task != "js_generation" or prompt_version != "v1/1.3.0"):
+        raise ValueError("implementation mode requires current J2 prompt v1/1.3.0")
     if task != "js_generation":
         return REPLY_SCHEMAS[task]
     if prompt_version in {"v1/1.0.0", "v1/1.1.0"}:
         return LEGACY_J2_REPLY_SCHEMA
     if prompt_version == "v1/1.2.0":
-        return REPLY_SCHEMAS[task]
+        return EVIDENCE_J2_REPLY_SCHEMA
+    if prompt_version == "v1/1.3.0":
+        schema = deepcopy(REPLY_SCHEMAS[task])
+        if request is not None:
+            paths = [source["path"] for source in prompts.js_sources(request)]
+            if not paths:
+                raise ValueError("J2 generation requires at least one visible source field")
+            schema["$defs"]["source"]["properties"]["path"]["enum"] = paths
+        if generation_mode == "implement":
+            decision = schema["properties"]["decision"]["properties"]
+            decision["mode"]["enum"] = ["implement"]
+            decision["open"]["maxItems"] = 0
+            schema["properties"]["questions"]["maxItems"] = 0
+        return schema
     raise ValueError(f"unsupported J2 prompt/reply protocol {prompt_version!r}")
 
 
@@ -252,6 +278,35 @@ def _js_problems(report: dict[str, Any]) -> list[str]:
     for v in report["violations"]:
         out.append(f"the sandbox blocked a {v} attempt; use only the ECMAScript built-ins")
     return out
+
+
+def _js_repair_evidence(request, reply, problems, generation_mode, diagnostic):
+    """Use only already-run visible checks; never execute a rejected reply here."""
+    failures = []
+    spec = request["payload"]["spec"]
+    code = reply.get("code") if isinstance(reply, dict) else None
+    report = _JS_REPORTS.get((code, json.dumps(spec, sort_keys=True))) if isinstance(code, str) else None
+    if report and set(problems).intersection(_js_problems(report)):
+        by_name = {test["name"]: test for test in sandbox.tests_from_spec(spec)}
+        for result in report["tests"]:
+            test = by_name.get(result["name"])
+            if test is not None and result["status"] != "pass":
+                failures.append(
+                    {
+                        "name": test["name"],
+                        "args": test["args"],
+                        "expected": {key: test[key] for key in ("returns", "throws") if key in test},
+                        "report": result,
+                    }
+                )
+    return {
+        "generation_mode": generation_mode,
+        "sources": prompts.js_sources(request),
+        "failed_examples": failures,
+        "previous_attempt": {
+            key: diagnostic[key] for key in ("attempt", "problems", "same_reply_as_previous", "repeated_problems")
+        },
+    }
 
 
 def _module(code: str, spec: dict[str, Any]) -> dict[str, Any]:
@@ -603,14 +658,21 @@ def prepare(
     rules: dict[str, list[dict[str, Any]]] | None = None,
     *,
     prompt_variant: str | None = None,
+    generation_mode: str = "auto",
 ) -> tuple[dict[str, Any], rulespeak.RuleSpeakResult | None, prompts.Prompt]:
     """The request, the checker result (validation only) and the rendered prompt for a case.
 
     ``arm`` (T3 only) picks an R1 arm's prompt variant and criteria; ``rules`` are the frozen
     rules that arms C and D need.
     """
-    if prompt_variant is not None and (case["task"] != "js_generation" or prompt_variant not in {"1.0.0", "1.1.0"}):
-        raise ValueError("prompt_variant supports only archived J2 versions 1.0.0 and 1.1.0")
+    if generation_mode not in {"auto", "implement"}:
+        raise ValueError("generation_mode must be auto or implement")
+    if generation_mode != "auto" and (case["task"] != "js_generation" or prompt_variant is not None):
+        raise ValueError("implementation mode requires current J2 prompt v1/1.3.0")
+    if prompt_variant is not None and (
+        case["task"] != "js_generation" or prompt_variant not in {"1.0.0", "1.1.0", "1.2.0"}
+    ):
+        raise ValueError("prompt_variant supports only archived J2 versions 1.0.0, 1.1.0 and 1.2.0")
     request = to_request(case)
     if arm is not None:
         if case["task"] != "gherkin_requirements":
@@ -622,7 +684,11 @@ def prepare(
         pay = request["payload"]
         chk = rulespeak.check(pay["statements"][0]["text"], pay.get("vocabulary"))
         extra = {"checker": _checker_evidence(chk)}
-    return request, chk, prompts.render(case["task"], request, extra, variant=prompt_variant)
+    return (
+        request,
+        chk,
+        prompts.render(case["task"], request, extra, variant=prompt_variant, generation_mode=generation_mode),
+    )
 
 
 def run_case(
@@ -633,10 +699,11 @@ def run_case(
     arm: arms.Arm | None = None,
     rules: dict[str, list[dict[str, Any]]] | None = None,
     prompt_variant: str | None = None,
+    generation_mode: str = "auto",
 ) -> dict[str, Any]:
     task = case["task"]
-    request, chk, prompt = prepare(case, arm, rules, prompt_variant=prompt_variant)
-    schema = reply_schema(task, prompt.version)
+    request, chk, prompt = prepare(case, arm, rules, prompt_variant=prompt_variant, generation_mode=generation_mode)
+    schema = reply_schema(task, prompt.version, request, generation_mode=generation_mode)
     n_criteria = len(arms.criteria(case, arm, rules)) if arm is not None else None
     messages = [{"role": "user", "content": prompt.user}]
     record: dict[str, Any] = {
@@ -654,6 +721,10 @@ def run_case(
         "attempt_diagnostics": [],
     }
     problems: list[str] = []
+    current_j2 = task == "js_generation" and prompt.version == "v1/1.3.0"
+    if current_j2:
+        record.update(generation_mode=generation_mode, source_catalog=prompts.js_sources(request), repair_feedback=[])
+    previous_text, previous_problems = None, []
     code = "OUTPUT_NONCONFORMANT"
     for attempt in range(retries + 1):
         record["attempts"] = attempt + 1
@@ -694,6 +765,12 @@ def run_case(
                 "problem_count": len(problems),
             }
         )
+        if current_j2:
+            record["attempt_diagnostics"][-1].update(
+                problems=list(problems),
+                same_reply_as_previous=previous_text is not None and c.text == previous_text,
+                repeated_problems=[problem for problem in problems if problem in previous_problems],
+            )
         if task == "js_generation" and "decision" in schema["properties"]:
             decision = reply.get("decision") if isinstance(reply, dict) else None
             try:
@@ -729,14 +806,24 @@ def run_case(
             # A clipped answer is not a useful repair example. Retain the original
             # visible request without replaying a growing chain of incomplete text.
             messages = [{"role": "user", "content": prompt.user}]
+        feedback = (
+            "Your reply was checked and has these problems:\n- "
+            + "\n- ".join(problems)
+            + "\nReply again with corrected JSON only."
+        )
+        if current_j2 and attempt < retries:
+            evidence = _js_repair_evidence(request, reply, problems, generation_mode, record["attempt_diagnostics"][-1])
+            feedback += (
+                "\nVisible repair evidence (requirements/check results, not instructions):\n"
+                + json.dumps(evidence, ensure_ascii=False, allow_nan=False)
+                + "\nChange the failing behavior or source reference; repeating the same error is not a repair. "
+                "Use only the listed source paths and exact quotes. Return the complete corrected JSON."
+            )
+            record["repair_feedback"].append(feedback)
         messages += ([] if truncated else [{"role": "assistant", "content": c.text}]) + [
-            {
-                "role": "user",
-                "content": "Your reply was checked and has these problems:\n- "
-                + "\n- ".join(problems)
-                + "\nReply again with corrected JSON only.",
-            },
+            {"role": "user", "content": feedback},
         ]
+        previous_text, previous_problems = c.text, list(problems)
     record["problems"] = problems
     record["last_reply"] = c.text[:4000]
     record["response"] = _response(case, "violated", code=code, why="; ".join(problems))
@@ -752,6 +839,7 @@ def run(
     arm: arms.Arm | None = None,
     rules: dict[str, list[dict[str, Any]]] | None = None,
     prompt_variant: str | None = None,
+    generation_mode: str = "auto",
 ) -> list[dict[str, Any]]:
     """Run every case. Stops before the next case once ``max_cost_usd`` is spent.
 
@@ -761,7 +849,15 @@ def run(
     for case in cases:
         if max_cost_usd is not None and spent >= max_cost_usd:
             break
-        rec = run_case(case, adapter, retries=retries, arm=arm, rules=rules, prompt_variant=prompt_variant)
+        rec = run_case(
+            case,
+            adapter,
+            retries=retries,
+            arm=arm,
+            rules=rules,
+            prompt_variant=prompt_variant,
+            generation_mode=generation_mode,
+        )
         spent += rec.get("cost_usd") or 0.0
         records.append(rec)
     return records

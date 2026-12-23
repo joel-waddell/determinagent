@@ -116,10 +116,27 @@ class RecordedSmall:
         return Completion(**data)
 
 
-def attempt(case, path, backend=None, retries=1):
+def attempt(case, path, backend=None, retries=1, *, generation_mode="auto"):
+    request, _, prompt = runner.prepare(case, generation_mode=generation_mode)
+    schema = runner.reply_schema(case["task"], prompt.version, request, generation_mode=generation_mode)
     path.mkdir(exist_ok=True)
+    identity = path / f"{delegate._digest(case['id'])}.attempt.json"
+    if not identity.exists() and any(path.iterdir()) and not any(path.glob("*.attempt.json")):
+        raise ValueError("Unversioned attempt directory; preserve it and use a fresh run")
+    delegate._freeze(
+        identity,
+        {
+            "case_id": case["id"],
+            "case_sha256": delegate._digest(case),
+            "generation_mode": generation_mode,
+            "retries": retries,
+            "adapter": backend.name if backend is not None else Worker.name,
+            "prompt_sha256": delegate._digest(vars(prompt)),
+            "reply_schema_sha256": delegate._digest(schema),
+        },
+    )
     adapter = RecordedSmall(path, case["id"], backend) if backend is not None else Worker(path, case["id"])
-    record = runner.run_case(case, adapter, retries=retries)
+    record = runner.run_case(case, adapter, retries=retries, generation_mode=generation_mode)
     record["requests"] = adapter.calls
     record["cost_usd"] = record["routing_latency_ms"] = None
     if backend is None or record["response"].get("reason_code") == "MODEL_ERROR":
